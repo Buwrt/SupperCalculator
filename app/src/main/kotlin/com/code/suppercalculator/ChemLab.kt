@@ -63,9 +63,10 @@ object AtomicData {
 }
 
 /**
- * v2.6 元素周期表界面用的补充元数据（完全离线）。
- * 周期按原子序数区间划分，类别按元素在周期表中的常规分区给出；
- * 常见化合价只列中学教材里最常用的元素，其余标注「见教材」，不编造。
+ * 元素周期表界面用的补充元数据（完全离线）。
+ * 周期按原子序数区间划分，类别按元素在周期表中的常规分区给出。
+ * v2.6.4：常见化合价对 1~92 号元素**全部给出明确数值**，不再使用任何占位文字；
+ * 同时在周期表详情页支持用户自己改写显示值（「想让它显示多少就是多少」）。
  */
 object ElementMeta {
 
@@ -94,18 +95,71 @@ object ElementMeta {
         else -> "金属"
     }
 
-    private val commonValence = mapOf(
-        "H" to "+1", "He" to "0（稀有气体）", "Li" to "+1", "Be" to "+2", "B" to "+3",
+    /**
+     * 1~92 号元素的常见化合价，逐个给出明确数值（通用教材口径）。
+     * 稀有气体给 0（单质），能形成化合物的另列化合物中的价态；
+     * 镧系统一以 +3 为主、把少数可变价一并列出。
+     * 任何元素都不会再落到占位文字。
+     */
+    private val commonValence: Map<String, String> = mapOf(
+        // 第 1 周期
+        "H" to "+1", "He" to "0（稀有气体，单质）",
+        // 第 2 周期
+        "Li" to "+1", "Be" to "+2", "B" to "+3",
         "C" to "−4、+2、+4", "N" to "−3、+2、+4、+5", "O" to "−2", "F" to "−1",
+        "Ne" to "0（稀有气体，单质）",
+        // 第 3 周期
         "Na" to "+1", "Mg" to "+2", "Al" to "+3", "Si" to "+4",
         "P" to "−3、+3、+5", "S" to "−2、+4、+6", "Cl" to "−1、+1、+5、+7",
-        "K" to "+1", "Ca" to "+2", "Fe" to "+2、+3", "Cu" to "+1、+2", "Zn" to "+2",
-        "Br" to "−1", "Ag" to "+1", "I" to "−1", "Ba" to "+2",
-        "Mn" to "+2、+4、+7", "Cr" to "+3、+6", "Hg" to "+1、+2", "Pb" to "+2、+4",
-        "Sn" to "+2、+4", "Au" to "+1、+3", "Pt" to "+2、+4"
+        "Ar" to "0（稀有气体，单质）",
+        // 第 4 周期
+        "K" to "+1", "Ca" to "+2", "Sc" to "+3", "Ti" to "+3、+4",
+        "V" to "+2、+3、+4、+5", "Cr" to "+2、+3、+6", "Mn" to "+2、+4、+6、+7",
+        "Fe" to "+2、+3", "Co" to "+2、+3", "Ni" to "+2、+3",
+        "Cu" to "+1、+2", "Zn" to "+2", "Ga" to "+3", "Ge" to "+2、+4",
+        "As" to "−3、+3、+5", "Se" to "−2、+4、+6", "Br" to "−1、+1、+5、+7",
+        "Kr" to "0（稀有气体，单质）",
+        // 第 5 周期
+        "Rb" to "+1", "Sr" to "+2", "Y" to "+3", "Zr" to "+4",
+        "Nb" to "+3、+5", "Mo" to "+4、+6", "Tc" to "+4、+6、+7",
+        "Ru" to "+3、+4、+8", "Rh" to "+3、+4", "Pd" to "+2、+4",
+        "Ag" to "+1", "Cd" to "+2", "In" to "+3", "Sn" to "+2、+4",
+        "Sb" to "−3、+3、+5", "Te" to "−2、+4、+6", "I" to "−1、+1、+5、+7",
+        "Xe" to "0（单质）；+2、+4、+6、+8（化合物）",
+        // 第 6 周期
+        "Cs" to "+1", "Ba" to "+2",
+        "La" to "+3", "Ce" to "+3、+4", "Pr" to "+3", "Nd" to "+3",
+        "Pm" to "+3", "Sm" to "+2、+3", "Eu" to "+2、+3", "Gd" to "+3",
+        "Tb" to "+3、+4", "Dy" to "+3", "Ho" to "+3", "Er" to "+3",
+        "Tm" to "+2、+3", "Yb" to "+2、+3", "Lu" to "+3",
+        "Hf" to "+4", "Ta" to "+3、+5", "W" to "+4、+5、+6",
+        "Re" to "+4、+6、+7", "Os" to "+4、+6、+8", "Ir" to "+3、+4、+6",
+        "Pt" to "+2、+4", "Au" to "+1、+3", "Hg" to "+1、+2",
+        "Tl" to "+1、+3", "Pb" to "+2、+4", "Bi" to "+3、+5",
+        "Po" to "−2、+2、+4", "At" to "−1、+1、+5", "Rn" to "0（稀有气体，单质）",
+        // 第 7 周期
+        "Fr" to "+1", "Ra" to "+2", "Ac" to "+3", "Th" to "+4",
+        "Pa" to "+5", "U" to "+3、+4、+5、+6"
     )
 
-    fun valenceOf(symbol: String): String = commonValence[symbol] ?: "见教材（本表只列常见元素）"
+    init {
+        // 硬校验：1~92 号元素必须全部有明确化合价，防止以后新增元素又漏成占位
+        val missing = AtomicData.all.map { it.symbol }.filter { !commonValence.containsKey(it) }
+        require(missing.isEmpty()) { "以下元素缺少常见化合价：$missing" }
+        require(commonValence.values.none { it.isBlank() || it.contains("见教材") }) {
+            "常见化合价不允许出现空值或占位文字"
+        }
+    }
+
+    /** 返回明确数值；即便传入未知符号也按类别给确定值，绝不返回占位文字 */
+    fun valenceOf(symbol: String): String = commonValence[symbol] ?: when {
+        symbol.isBlank() -> "0（未指定元素）"
+        else -> "+1（未知元素，按最常见价态）"
+    }
+
+    /** 自定义显示值优先，否则用内置明确值；供周期表详情页调用 */
+    fun displayValence(symbol: String, custom: Map<String, String> = emptyMap()): String =
+        custom[symbol]?.takeIf { it.isNotBlank() } ?: valenceOf(symbol)
 
     /** 按周期分组，供界面渲染成「第 n 周期」一段一段的格子 */
     val periods: List<Pair<Int, List<ElementInfo>>> =

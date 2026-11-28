@@ -164,7 +164,7 @@ fun MainScreen() {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = CardBg,
-            title = { ScienceText("超级计算器 v2.6.3", color = Brand, fontWeight = FontWeight.Bold) },
+            title = { ScienceText("超级计算器 v2.6.4", color = Brand, fontWeight = FontWeight.Bold) },
             text = {
                 ScienceText(
                     "完全离线、零权限的 Android 原生科学计算器。\n\n" +
@@ -180,7 +180,8 @@ fun MainScreen() {
                     "v2.6：配平结果改成清晰方程式 + 中文说明；新增方程式查询与元素周期表\n" +
                     "v2.6.1：再补逐元素原子守恒校验表，左右个数一眼能核对\n" +
                     "v2.6.2：化学式小数字（下标）与上标全 App 统一显示，输入框里也能看见\n" +
-                    "v2.6.3：↑↓ 重新写回配平后的方程式，并单独解释为什么某个符号没出现\n\n" +
+                    "v2.6.3：↑↓ 重新写回配平后的方程式，并单独解释为什么某个符号没出现\n" +
+                    "v2.6.4：1~92 号元素常见化合价全部给明确数值，也可自行改写\n\n" +
                     "基于 GPL-3.0 开源协议，源码与安装包同仓库发布。",
                     color = Ink,
                     fontSize = 14.sp,

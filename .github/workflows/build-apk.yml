@@ -97,7 +97,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.6.3-apk
+          name: SupperCalculator-v2.6.4-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,9 +130,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.6.3 · 气体与沉淀符号回到方程式
+            ## 超级计算器 v2.6.4 · 常见化合价全部给确定值
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.6.4**：1~92 号元素的常见化合价全部改成明确数值，不再使用任何占位文字；元素详情页点「改」还能把显示值改成你想要的写法。
 
             **v2.6.3**：↑↓ 重新写回配平后的方程式（紧跟对应化学式），新增「气体与沉淀标注」卡片逐条解释符号含义，并说明为什么本题没出现另一个符号。
 

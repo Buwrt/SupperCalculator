@@ -169,6 +169,48 @@ class ChemistryToolsTest {
         assertTrue(a.checks.all { it.ok })
     }
 
+    // ==================== v2.6.4：化合价全部给确定值，可自定义 ====================
+
+    @Test fun `92 种元素的常见化合价全部是明确数值且无占位文字`() {
+        AtomicData.all.forEach { e ->
+            val v = ElementMeta.valenceOf(e.symbol)
+            assertTrue("${e.symbol} 的化合价不应为空", v.isNotBlank())
+            assertFalse("${e.symbol} 不应再出现占位文字，实际：$v", v.contains("见教材"))
+            assertTrue("${e.symbol} 应给出明确数字，实际：$v", v.any { it.isDigit() })
+        }
+        assertEquals("92 种元素都应返回明确值", 92,
+            AtomicData.all.count { ElementMeta.valenceOf(it.symbol).isNotBlank() })
+    }
+
+    @Test fun `代表性元素化合价与教材口径一致`() {
+        assertEquals("+1", ElementMeta.valenceOf("H"))
+        assertEquals("−2", ElementMeta.valenceOf("O"))
+        assertEquals("−4、+2、+4", ElementMeta.valenceOf("C"))
+        assertEquals("+2、+3", ElementMeta.valenceOf("Fe"))
+        assertEquals("+2、+4", ElementMeta.valenceOf("Pb"))
+        assertEquals("+3", ElementMeta.valenceOf("La"))
+        assertEquals("+3、+4、+5、+6", ElementMeta.valenceOf("U"))
+        assertTrue("稀有气体也要给确定值", ElementMeta.valenceOf("He").contains("0"))
+        assertTrue("氙在化合物中的价态也要列出", ElementMeta.valenceOf("Xe").contains("+8"))
+    }
+
+    @Test fun `自定义显示值优先于内置值且可恢复`() {
+        val custom = mapOf("Fe" to "+6（我指定的）", "O" to "−1")
+        assertEquals("+6（我指定的）", ElementMeta.displayValence("Fe", custom))
+        assertEquals("−1", ElementMeta.displayValence("O", custom))
+        assertEquals("+1", ElementMeta.displayValence("Na", custom))
+        assertEquals("+2、+3", ElementMeta.displayValence("Fe", emptyMap()))
+        assertFalse("空白自定义值不应生效",
+            ElementMeta.displayValence("Fe", mapOf("Fe" to "  ")).contains("我指定的"))
+    }
+
+    @Test fun `未知符号也返回确定值而不是占位`() {
+        val v = ElementMeta.valenceOf("Xx")
+        assertTrue(v.isNotBlank())
+        assertFalse(v.contains("见教材"))
+        assertTrue(v.any { it.isDigit() })
+    }
+
     @Test fun `元素周期表数据完整且中文名齐全`() {
         assertEquals(92, AtomicData.all.size)
         assertTrue("所有元素都要有中文名", AtomicData.all.all { it.nameCn != it.symbol && it.nameCn.isNotBlank() })
