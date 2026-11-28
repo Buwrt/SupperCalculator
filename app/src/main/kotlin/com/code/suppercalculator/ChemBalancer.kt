@@ -3,59 +3,222 @@ package com.code.suppercalculator
 // v2.0：元素白名单统一改为引用 AtomicData（离线周期表 1~92），避免两处数据不一致
 val validElements: Set<String> get() = AtomicData.weights.keys
 
-// 常见气体集合（生成物包含这些则加 ↑）
+// 常见气体集合（生成物包含这些则单独标注 ↑，不再插进化学方程式里）
 val commonGases = setOf("H2", "O2", "N2", "Cl2", "CO2", "SO2", "NH3", "CH4", "NO", "NO2", "H2S")
 
-// 常见沉淀集合（生成物包含这些则加 ↓）
+// 常见沉淀集合（生成物包含这些则单独标注 ↓）
 val commonPrecipitates = setOf("AgCl", "BaSO4", "CaCO3", "BaCO3", "Cu(OH)2", "Fe(OH)3", "Mg(OH)2", "Al(OH)3", "Ag2CO3", "BaSO3")
+
+/** 常见物质中文名，用于把配平结果讲成人话 */
+val SUBSTANCE_CN: Map<String, String> = mapOf(
+    "H2" to "氢气",
+    "O2" to "氧气",
+    "N2" to "氮气",
+    "Cl2" to "氯气",
+    "O3" to "臭氧",
+    "CO" to "一氧化碳",
+    "CO2" to "二氧化碳",
+    "SO2" to "二氧化硫",
+    "SO3" to "三氧化硫",
+    "NO" to "一氧化氮",
+    "NO2" to "二氧化氮",
+    "NH3" to "氨气",
+    "CH4" to "甲烷",
+    "C2H6" to "乙烷",
+    "C2H4" to "乙烯",
+    "C2H2" to "乙炔",
+    "C2H5OH" to "乙醇",
+    "H2O" to "水",
+    "H2O2" to "过氧化氢",
+    "H2S" to "硫化氢",
+    "HCl" to "氯化氢（盐酸）",
+    "H2SO4" to "硫酸",
+    "HNO3" to "硝酸",
+    "H2CO3" to "碳酸",
+    "H3PO4" to "磷酸",
+    "NaOH" to "氢氧化钠",
+    "KOH" to "氢氧化钾",
+    "Ca(OH)2" to "氢氧化钙（熟石灰）",
+    "Cu(OH)2" to "氢氧化铜",
+    "Fe(OH)3" to "氢氧化铁",
+    "Mg(OH)2" to "氢氧化镁",
+    "Al(OH)3" to "氢氧化铝",
+    "Ba(OH)2" to "氢氧化钡",
+    "NaCl" to "氯化钠",
+    "KCl" to "氯化钾",
+    "CaCl2" to "氯化钙",
+    "MgCl2" to "氯化镁",
+    "BaCl2" to "氯化钡",
+    "FeCl2" to "氯化亚铁",
+    "FeCl3" to "氯化铁",
+    "ZnCl2" to "氯化锌",
+    "AgCl" to "氯化银",
+    "CuCl2" to "氯化铜",
+    "NH4Cl" to "氯化铵",
+    "CaCO3" to "碳酸钙",
+    "Na2CO3" to "碳酸钠",
+    "NaHCO3" to "碳酸氢钠",
+    "K2CO3" to "碳酸钾",
+    "BaCO3" to "碳酸钡",
+    "Ag2CO3" to "碳酸银",
+    "MgCO3" to "碳酸镁",
+    "Na2SO4" to "硫酸钠",
+    "BaSO4" to "硫酸钡",
+    "CuSO4" to "硫酸铜",
+    "FeSO4" to "硫酸亚铁",
+    "ZnSO4" to "硫酸锌",
+    "K2SO4" to "硫酸钾",
+    "CaSO4" to "硫酸钙",
+    "Ag2SO4" to "硫酸银",
+    "AgNO3" to "硝酸银",
+    "NaNO3" to "硝酸钠",
+    "KNO3" to "硝酸钾",
+    "Cu(NO3)2" to "硝酸铜",
+    "KMnO4" to "高锰酸钾",
+    "K2MnO4" to "锰酸钾",
+    "KClO3" to "氯酸钾",
+    "MnO2" to "二氧化锰",
+    "CaO" to "氧化钙（生石灰）",
+    "MgO" to "氧化镁",
+    "CuO" to "氧化铜",
+    "Fe2O3" to "氧化铁",
+    "Fe3O4" to "四氧化三铁",
+    "Al2O3" to "氧化铝",
+    "SiO2" to "二氧化硅",
+    "ZnO" to "氧化锌",
+    "P2O5" to "五氧化二磷",
+    "Fe" to "铁",
+    "Cu" to "铜",
+    "Zn" to "锌",
+    "Mg" to "镁",
+    "Al" to "铝",
+    "Na" to "钠",
+    "K" to "钾",
+    "Ca" to "钙",
+    "Ag" to "银",
+    "Ba" to "钡",
+    "C" to "碳",
+    "S" to "硫",
+    "P" to "磷",
+    "NaClO" to "次氯酸钠",
+    "Fe2(SO4)3" to "硫酸铁"
+)
+
+/** 配平后的一种物质：系数 + 化学式（均为结构化数据，界面自己排版） */
+data class BalancedSubstance(val coefficient: Int, val formula: String)
+
+/**
+ * 结构化配平结果。
+ * 旧版直接返回 "Ca(OH)2 + CO2 ==> CaCO3↓ + H2O" 这种串，
+ * 界面用 22sp 洋红粗体把每个数字都压成下标，结果系数、↓、==> 全挤在一起，用户看不懂。
+ * 现在把系数/化学式/标注拆开，由界面清晰排版。
+ */
+data class BalanceOutcome(
+    val ok: Boolean,
+    val equation: String = "",                 // "Ca(OH)2 + CO2 → CaCO3 + H2O"（不含 ↑↓）
+    val left: List<BalancedSubstance> = emptyList(),
+    val right: List<BalancedSubstance> = emptyList(),
+    val notes: List<String> = emptyList(),     // 中文说明
+    val marks: List<String> = emptyList(),     // 气体/沉淀标注（只作说明，不进方程式）
+    val substances: List<String> = emptyList(),// 物质中文对照行
+    val message: String = ""                   // 失败时的中文原因
+)
 
 object ChemBalancer {
 
-    // 主入口：传入如 "C2H6 + O2 = CO2 + H2O"
+    /** 兼容旧调用：返回可读方程式 + 中文标注，不再出现 ==> 或插在式子里的 ↓ */
     fun balance(input: String): String {
+        val r = balanceDetailed(input)
+        if (!r.ok) return r.message
+        val mark = r.marks.joinToString("；")
+        return if (mark.isEmpty()) r.equation else "${r.equation}（$mark）"
+    }
+
+    /** 主入口：结构化结果 */
+    fun balanceDetailed(input: String): BalanceOutcome {
         try {
-            // 统一符号
             val cleanStr = input.replace(" ", "")
                 .replace("->", "=")
                 .replace("→", "=")
                 .replace("====", "=")
                 .replace("==", "=")
 
-            if (!cleanStr.contains("=")) return "错误：缺少等号（=）"
+            if (!cleanStr.contains("=")) return BalanceOutcome(false, message = "缺少等号：请用 = 或 → 把反应物与生成物分开，例如 C2H6 + O2 = CO2 + H2O")
             val parts = cleanStr.split("=")
-            if (parts.size != 2) return "错误：只能包含一个等号"
+            if (parts.size != 2) return BalanceOutcome(false, message = "只能包含一个等号，且两边都要有物质")
 
             val reactants = parts[0].split("+").filter { it.isNotEmpty() }
             val products = parts[1].split("+").filter { it.isNotEmpty() }
+            if (reactants.isEmpty() || products.isEmpty())
+                return BalanceOutcome(false, message = "反应物或生成物为空，请检查输入")
 
             val totalMolecules = reactants.size + products.size
             // 穷举试凑的复杂度随物质数指数增长，6 种是本地体验上限
-            if (totalMolecules > 6) return "错误：物质过多，超出本地计算极限（最多6种）"
+            if (totalMolecules > 6) return BalanceOutcome(false, message = "物质过多，超出本地计算极限（最多 6 种）")
 
             val rComps = reactants.map { parseFormula(it) }
             val pComps = products.map { parseFormula(it) }
 
             val maxCoef = 20
             val coefs = IntArray(totalMolecules) { 1 }
+            if (!solve(0, totalMolecules, maxCoef, coefs, rComps, pComps))
+                return BalanceOutcome(false, message = "配平失败：该反应无解，或所需系数超过 20（请检查化学式是否写对）")
 
-            if (solve(0, totalMolecules, maxCoef, coefs, rComps, pComps)) {
-                val resR = reactants.mapIndexed { i, s ->
-                    "${if (coefs[i] == 1) "" else coefs[i]}$s"
+            val left = reactants.mapIndexed { i, s -> BalancedSubstance(coefs[i], s) }
+            val right = products.mapIndexed { i, s -> BalancedSubstance(coefs[reactants.size + i], s) }
+
+            val equation = formatSide(left) + " → " + formatSide(right)
+            val notes = mutableListOf<String>()
+            val marks = mutableListOf<String>()
+            // 化学书写规范：反应物里已有气体时，生成的气体不再标 ↑（如燃烧反应）
+            val reactantHasGas = reactants.any { commonGases.contains(it) }
+            right.forEach { sub ->
+                val f = sub.formula
+                val cn = SUBSTANCE_CN[f] ?: f
+                when {
+                    commonGases.contains(f) && !reactantHasGas -> marks += "$cn（$f）是气体，用 ↑ 表示"
+                    commonPrecipitates.contains(f) -> marks += "$cn（$f）是沉淀，用 ↓ 表示"
                 }
-
-                val resP = products.mapIndexed { i, s ->
-                    val coef = if (coefs[reactants.size + i] == 1) "" else coefs[reactants.size + i].toString()
-                    val suffix = if (commonGases.contains(s)) "↑"
-                    else if (commonPrecipitates.contains(s)) "↓" else ""
-                    "$coef$s$suffix"
-                }
-
-                return "${resR.joinToString(" + ")} ==> ${resP.joinToString(" + ")}"
-            } else {
-                return "配平失败：无解或所需系数过大（最大支持20）"
             }
+            if (marks.isNotEmpty()) notes += "标注：" + marks.joinToString("；")
+            if (reactantHasGas && right.any { commonGases.contains(it.formula) })
+                notes += "反应物中已有气体，按化学书写习惯，生成物里的气体不再标注 ↑。"
+            notes += "系数已化为最简整数比；等号两边每种元素的原子总数相等。"
+            notes += reactionTypeNote(reactants, products, rComps, pComps)
+            notes += "系数为 1 时按习惯省略不写，例如式子里的 1 × 物质只写化学式。"
+
+            val substances = (left + right).map { sub ->
+                val cn = SUBSTANCE_CN[sub.formula] ?: sub.formula
+                "${sub.coefficient} × $cn（${sub.formula}）"
+            }
+
+            return BalanceOutcome(true, equation, left, right, notes, marks, substances)
         } catch (e: Exception) {
-            return e.message ?: "解析异常：格式不符合化学规则"
+            return BalanceOutcome(false, message = e.message ?: "解析异常：请检查化学式大小写与括号，例如 Ca 不能写成 CA")
+        }
+    }
+
+    private fun formatSide(side: List<BalancedSubstance>): String =
+        side.joinToString(" + ") { "${if (it.coefficient == 1) "" else it.coefficient}${it.formula}" }
+
+    /** 用中文讲清这是哪一类反应，帮用户读懂方程式 */
+    private fun reactionTypeNote(
+        reactants: List<String>, products: List<String>,
+        rComps: List<Map<String, Int>>, pComps: List<Map<String, Int>>
+    ): String {
+        val hasO2 = reactants.contains("O2")
+        val makesCO2orH2O = products.contains("CO2") || products.contains("H2O")
+        val rSingle = rComps.count { it.size == 1 }
+        val pSingle = pComps.count { it.size == 1 }
+        return when {
+            hasO2 && makesCO2orH2O && reactants.size >= 2 -> "反应类型：燃烧 / 氧化反应（与氧气反应生成氧化物）。"
+            reactants.size == 1 && products.size >= 2 -> "反应类型：分解反应（一种物质生成两种或两种以上物质）。"
+            reactants.size >= 2 && products.size == 1 -> "反应类型：化合反应（多种物质生成一种物质）。"
+            rSingle > 0 && pSingle > 0 && rComps.size >= 2 && pComps.size >= 2 ->
+                "反应类型：置换反应（单质 + 化合物 → 新单质 + 新化合物）。"
+            rSingle == 0 && pSingle == 0 && reactants.size >= 2 && products.size >= 2 ->
+                "反应类型：复分解反应（两种化合物互相交换成分）。"
+            else -> "反应类型：按原子守恒配平的普通化学反应。"
         }
     }
 
@@ -111,7 +274,7 @@ object ChemBalancer {
                 }
                 // 防呆校验：元素是否存在（统一以离线周期表为准）
                 if (!AtomicData.weights.containsKey(elem)) {
-                    throw IllegalArgumentException("错误：未知元素 $elem（请检查大小写）")
+                    throw IllegalArgumentException("未知元素 $elem：请检查大小写（例如 Ca 不能写成 CA）")
                 }
 
                 var numStr = ""

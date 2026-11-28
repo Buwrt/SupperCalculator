@@ -1,0 +1,111 @@
+package com.code.suppercalculator
+
+import org.junit.Assert.*
+import org.junit.Test
+
+/** v2.6：化学页三处改动（结果可读性、方程式查询、周期表）的回归测试 */
+class ChemistryToolsTest {
+
+    private val limewater = "Ca(OH)2 + CO2 = CaCO3 + H2O"
+
+    @Test fun `澄清石灰水配平结果清晰可读`() {
+        val r = ChemBalancer.balanceDetailed(limewater)
+        assertTrue(r.ok)
+        assertEquals("Ca(OH)2 + CO2 → CaCO3 + H2O", r.equation)
+        assertFalse("不应再出现 ==> ", r.equation.contains("==>"))
+        assertFalse("↑↓ 不应插在方程式本体里", r.equation.contains("↓") || r.equation.contains("↑"))
+        assertEquals(2, r.left.size)
+        assertEquals(2, r.right.size)
+        assertTrue("系数应为最简整数", r.left.all { it.coefficient == 1 } && r.right.all { it.coefficient == 1 })
+        assertTrue("应说明碳酸钙是沉淀，实际：${r.notes}", r.notes.any { it.contains("碳酸钙") && it.contains("沉淀") })
+        assertTrue("物质对照应含中文名，实际：${r.substances}",
+            r.substances.any { it.contains("氢氧化钙") } && r.substances.any { it.contains("二氧化碳") })
+        assertTrue("应给出反应类型说明", r.notes.any { it.contains("反应类型") })
+    }
+
+    @Test fun `兼容旧调用的 balance 也用中文箭头`() {
+        val s = ChemBalancer.balance(limewater)
+        assertTrue(s.contains("→"))
+        assertFalse(s.contains("==>"))
+        assertTrue(s.contains("沉淀"))
+        assertEquals("2H2 + O2 → 2H2O", ChemBalancer.balance("H2 + O2 = H2O"))
+        val d = ChemBalancer.balanceDetailed("H2 + O2 = H2O")
+        assertEquals(2, d.left[0].coefficient)
+        assertEquals(2, d.right[0].coefficient)
+    }
+
+    @Test fun `错误输入给中文提示而不是崩溃`() {
+        val noEq = ChemBalancer.balanceDetailed("Ca(OH)2 + CO2")
+        assertFalse(noEq.ok)
+        assertTrue(noEq.message.contains("等号"))
+
+        val badCase = ChemBalancer.balanceDetailed("CA + O2 = CAO")
+        assertFalse(badCase.ok)
+        assertTrue("应提示大小写，实际：${badCase.message}",
+            badCase.message.contains("大小写") || badCase.message.contains("未知元素"))
+
+        val empty = ChemBalancer.balanceDetailed("")
+        assertFalse(empty.ok)
+        assertTrue(empty.message.isNotBlank())
+    }
+
+    @Test fun `反应物已有气体时生成气体不再标上升箭头`() {
+        val r = ChemBalancer.balanceDetailed("C2H6 + O2 = CO2 + H2O")
+        assertTrue(r.ok)
+        assertTrue("应解释为什么 CO2 不标 ↑，实际：${r.notes}", r.notes.any { it.contains("不再标注") })
+        assertFalse("燃烧反应不应给 CO2 标 ↑", r.notes.any { it.contains("二氧化碳（CO2）是气体，用 ↑ 表示") })
+    }
+
+    @Test fun `方程式库可搜索且条目完整`() {
+        assertTrue("应内置不少于 40 条反应，实际 ${EquationLibrary.all.size}", EquationLibrary.all.size >= 40)
+        assertTrue(EquationLibrary.search("石灰石").any { it.id == "caco3_hcl" })
+        assertTrue(EquationLibrary.search("石灰石").any { it.id == "caco3_dec" })
+        assertTrue(EquationLibrary.search("二氧化碳").isNotEmpty())
+        assertTrue(EquationLibrary.search("CO2").isNotEmpty())
+        val neutral = EquationLibrary.search("", "中和反应")
+        assertTrue(neutral.isNotEmpty())
+        assertTrue(neutral.all { it.category == "中和反应" })
+        assertTrue(EquationLibrary.search("不存在的反应xyz").isEmpty())
+        assertTrue(EquationLibrary.readingGuide.size >= 5)
+    }
+
+    @Test fun `库里每条反应的化学式都能被配平器解析`() {
+        EquationLibrary.all.forEach { e ->
+            val substances = e.raw.replace("=", "+").split("+").map { it.trim() }.filter { it.isNotEmpty() }
+            substances.forEach { f ->
+                try {
+                    assertTrue("「${e.name}」里的 $f 解析后应非空", ChemBalancer.parseFormula(f).isNotEmpty())
+                } catch (ex: Exception) {
+                    fail("「${e.name}」里的化学式 $f 无法解析：${ex.message}")
+                }
+            }
+        }
+    }
+
+    @Test fun `代表性反应都能配平成功`() {
+        listOf("caco3_hcl", "limewater_co2", "h2_o2", "naoh_hcl", "fe_cuso4", "kmno4_dec", "ch4_burn")
+            .forEach { id ->
+                val e = EquationLibrary.all.first { it.id == id }
+                val r = ChemBalancer.balanceDetailed(e.raw)
+                assertTrue("「${e.name}」应能配平，实际：${r.message}", r.ok)
+                assertTrue("「${e.name}」应给出可读方程式", r.equation.contains("→"))
+            }
+    }
+
+    @Test fun `元素周期表数据完整且中文名齐全`() {
+        assertEquals(92, AtomicData.all.size)
+        assertTrue("所有元素都要有中文名", AtomicData.all.all { it.nameCn != it.symbol && it.nameCn.isNotBlank() })
+        assertEquals("铁", AtomicData.info("Fe")?.nameCn)
+        assertEquals("钙", AtomicData.info("Ca")?.nameCn)
+        assertEquals(20, AtomicData.info("Ca")?.number)
+        assertEquals(7, ElementMeta.periods.size)
+        assertEquals(1, ElementMeta.periodOf(1))
+        assertEquals(3, ElementMeta.periodOf(11))
+        assertEquals(6, ElementMeta.periodOf(57))
+        assertEquals(7, ElementMeta.periodOf(89))
+        assertEquals("卤素", ElementMeta.categoryOf(17))
+        assertEquals("稀有气体", ElementMeta.categoryOf(10))
+        assertTrue(ElementMeta.search("铁").any { it.symbol == "Fe" })
+        assertTrue(ElementMeta.search("卤素").size >= 5)
+    }
+}

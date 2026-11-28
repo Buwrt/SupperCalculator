@@ -65,13 +65,20 @@ fun MathSubjectScreen() = MathLabScreen()
 @Composable
 fun ChemSubjectScreen() {
     var sub by remember { mutableStateOf(0) }
-    val labels = listOf("方程式配平", "定量计算")
+    // v2.6：配平输入框提升到这一层，方程式查询点「带入配平」后能自动切回并带上式子
+    var chemInput by remember { mutableStateOf("Ca(OH)2 + CO2 = CaCO3 + H2O") }
+    val labels = listOf("方程式配平", "定量计算", "方程式查询", "元素周期表")
     Column(Modifier.fillMaxSize()) {
         SubTabs(labels, sub) { sub = it }
         HorizontalDivider(color = Hairline)
         when (sub) {
-            0 -> ChemistryScreen()
+            0 -> ChemistryScreen(chemInput) { chemInput = it }
             1 -> ChemLabScreen()
+            2 -> EquationLibraryScreen(onUse = { raw ->
+                chemInput = raw
+                sub = 0          // 带入后直接回到配平页，用户不用再自己切
+            })
+            3 -> PeriodicTableScreen()
         }
     }
 }

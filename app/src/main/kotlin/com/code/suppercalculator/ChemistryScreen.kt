@@ -1,114 +1,177 @@
 package com.code.suppercalculator
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * v2.6 配平页：
+ * 旧版把 "Ca(OH)2 + CO2 ==> CaCO3↓ + H2O" 整串用 22sp 洋红粗体渲染，
+ * 系数被压成下标、↓ 插在式子中间、==> 像乱码，用户看不懂。
+ * 现在改成「结构化方程式 + 中文说明 + 物质对照」，箭头统一 →，↑↓ 只在说明里出现。
+ */
 @Composable
-fun ChemistryScreen() {
-    var input by remember { mutableStateOf("Ca(OH)2 + CO2 = CaCO3 + H2O") }
-    var result by remember { mutableStateOf("等待输入...") }
+fun ChemistryScreen(input: String, onInputChange: (String) -> Unit) {
+    var outcome by remember { mutableStateOf<BalanceOutcome?>(null) }
+    var guideOpen by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            "化学方程式配平", 
-            color = Brand, 
-            fontFamily = FontFamily.Default, 
-            fontSize = 22.sp, 
-            fontWeight = FontWeight.Bold, 
-            modifier = Modifier.padding(top = 20.dp, bottom = 20.dp)
-        )
-        
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("化学方程式配平", color = Brand, fontSize = 21.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 8.dp, bottom = 5.dp))
+        Text("输入反应式，自动配平并用人话讲清楚每个符号",
+            color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(bottom = 14.dp))
+
         OutlinedTextField(
-            value = input, 
-            onValueChange = { input = it }, 
-            label = { Text("输入方程式 (如 C2H6 + O2 = CO2 + H2O)") }, 
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, fontFamily = FontFamily.Default), 
-            modifier = Modifier.fillMaxWidth(), 
-            shape = RoundedCornerShape(12.dp), 
+            value = input,
+            onValueChange = onInputChange,
+            label = { Text("输入方程式（如 C2H6 + O2 = CO2 + H2O）", fontSize = 12.sp) },
+            textStyle = LocalTextStyle.current.copy(fontSize = 15.sp),
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand, unfocusedBorderColor = Hairline)
         )
-        
-        Spacer(Modifier.height(30.dp))
-        
-        Button(
-            onClick = { 
-                // 调用算法引擎
-                result = ChemBalancer.balance(input) 
-            }, 
-            modifier = Modifier.fillMaxWidth().height(50.dp), 
-            shape = RoundedCornerShape(12.dp), 
-            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.2f))
-        ) { 
-            Text("配平", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
+
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = { outcome = ChemBalancer.balanceDetailed(input) },
+                modifier = Modifier.weight(2f).height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.18f))
+            ) { Text("配平并讲解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+            Button(
+                onClick = { onInputChange(""); outcome = null },
+                modifier = Modifier.weight(1f).height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = PageBg)
+            ) { Text("清空", color = InkSoft, fontSize = 14.sp) }
         }
-        
-        Spacer(Modifier.height(40.dp))
-        
-        Box(
-            Modifier.fillMaxWidth().weight(1f).background(CardBg, RoundedCornerShape(12.dp)).padding(16.dp), 
-            contentAlignment = Alignment.Center
+
+        Spacer(Modifier.height(14.dp))
+
+        // ================= 结果区 =================
+        val r = outcome
+        if (r == null) {
+            ResultCard {
+                Text("等待输入…", color = InkSoft, fontSize = 14.sp)
+                Text("想查常见反应，请切到上方「方程式查询」；想看元素，请切到「元素周期表」。",
+                    color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
+                    modifier = Modifier.padding(top = 8.dp))
+            }
+        } else if (!r.ok) {
+            ResultCard {
+                Text("没能配平", color = Accent, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(r.message, color = Ink, fontSize = 14.sp, lineHeight = 21.sp,
+                    modifier = Modifier.padding(top = 8.dp))
+                Text("正确写法示例：C2H6 + O2 = CO2 + H2O；用 + 连接物质，用 = 或 → 分开两边，元素大小写要写对（Ca 不是 CA）。",
+                    color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
+                    modifier = Modifier.padding(top = 10.dp))
+            }
+        } else {
+            ResultCard {
+                Text("配平后的方程式", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(14.dp)) {
+                    Text(
+                        text = buildEquation(r),
+                        color = Ink,
+                        fontSize = 17.sp,
+                        lineHeight = 28.sp,
+                        fontWeight = FontWeight.Normal,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("中文说明", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                r.notes.forEach { n ->
+                    Text("· $n", color = Ink, fontSize = 12.sp, lineHeight = 19.sp,
+                        modifier = Modifier.padding(top = 6.dp))
+                }
+                Spacer(Modifier.height(12.dp))
+                Text("物质对照（系数 × 中文名）", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                r.substances.forEach { s ->
+                    Text("· $s", color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
+                        modifier = Modifier.padding(top = 4.dp))
+                }
+                Text("提示：↑ 表示气体、↓ 表示沉淀，只作标注，不写进方程式本体，也不参与配平。",
+                    color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                    modifier = Modifier.padding(top = 10.dp))
+            }
+        }
+
+        // ================= 读法说明 =================
+        Spacer(Modifier.height(12.dp))
+        Card(
+            colors = CardDefaults.cardColors(containerColor = CardBg),
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            // 🔥 使用富文本组件渲染结果
-            ChemicalRichText(
-                text = result,
-                color = Accent,
-                fontSize = 22.sp
-            )
+            Column(Modifier.padding(14.dp)) {
+                Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp))
+                    .clickable { guideOpen = !guideOpen }.padding(12.dp)) {
+                    Text(if (guideOpen) "▾ 收起「怎么读化学方程式」" else "▸ 展开「怎么读化学方程式」",
+                        color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+                if (guideOpen) {
+                    EquationLibrary.readingGuide.forEach { g ->
+                        Text("· $g", color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
+                            modifier = Modifier.padding(top = 7.dp))
+                    }
+                }
+            }
         }
+        Spacer(Modifier.height(20.dp))
     }
 }
 
-// ================= 智能富文本转换器 =================
 @Composable
-fun ChemicalRichText(text: String, color: Color, fontSize: TextUnit) {
-    val annotatedString = buildAnnotatedString {
-        for (i in text.indices) {
-            val char = text[i]
-            if (char.isDigit()) {
-                // 如果数字前面是字母或右括号，则判定为化学式里的下标，自动缩小并下沉
-                val prevChar = if (i > 0) text[i - 1] else ' '
-                if (prevChar.isLetter() || prevChar == ')') {
-                    withStyle(
-                        style = SpanStyle(
-                            baselineShift = BaselineShift.Subscript, 
-                            fontSize = fontSize * 0.75f
-                        )
-                    ) {
-                        append(char)
+private fun ResultCard(content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = CardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(Modifier.padding(16.dp), content = content)
+    }
+}
+
+/**
+ * 由结构化数据拼富文本：系数正常大小，化学式里的数字才做下标。
+ * 这样不会出现「2H2 的两个 2 都变成下标」或「↓ 挤在 CaCO3 中间」。
+ */
+private fun buildEquation(r: BalanceOutcome): AnnotatedString = buildAnnotatedString {
+    val base = 17.sp
+    listOf(r.left, r.right).forEachIndexed { sideIndex, side ->
+        if (sideIndex == 1) append("  →  ")
+        side.forEachIndexed { i, sub ->
+            if (i > 0) append(" + ")
+            if (sub.coefficient > 1) append(sub.coefficient.toString())   // 系数：正常大小
+            for (c in sub.formula) {
+                if (c.isDigit()) {
+                    withStyle(SpanStyle(baselineShift = BaselineShift.Subscript, fontSize = base * 0.72f)) {
+                        append(c)
                     }
-                } else {
-                    append(char) // 系数，正常大小显示
-                }
-            } else {
-                append(char)
+                } else append(c)
             }
         }
     }
-    
-    Text(
-        text = annotatedString,
-        color = color,
-        fontSize = fontSize,
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth()
-    )
 }

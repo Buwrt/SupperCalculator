@@ -97,7 +97,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.5-apk
+          name: SupperCalculator-v2.6-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,11 +130,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.5 · 一题多问 · 识别修正
+            ## 超级计算器 v2.6 · 化学页重做
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.5**：修复含原子量标注题目被误判为方程、石灰石三问被错套理想气体模板；一道题的多个子问题现在逐问作答，结果区单独列「逐问解答」。
+            **v2.6**：配平结果改为清晰方程式 + 中文说明与物质对照；新增「方程式查询」（44 条离线反应）与「元素周期表」（1~92 号，可搜索可点选）；化学 Tab 扩为 4 个二级页。
 
             **v2.3.1**：安装包同时提交到仓库 `apk/app-release.apk` 与本 Release，源码和 APK 同库可取。
 

@@ -37,8 +37,17 @@ object AtomicData {
         "S" to "硫", "Cl" to "氯", "Ar" to "氩", "K" to "钾", "Ca" to "钙",
         "Sc" to "钪", "Ti" to "钛", "V" to "钒", "Cr" to "铬", "Mn" to "锰",
         "Fe" to "铁", "Co" to "钴", "Ni" to "镍", "Cu" to "铜", "Zn" to "锌",
-        "Br" to "溴", "I" to "碘", "Ag" to "银", "Sn" to "锡", "Ba" to "钡",
-        "Pt" to "铂", "Au" to "金", "Hg" to "汞", "Pb" to "铅", "W" to "钨", "U" to "铀"
+        "Ga" to "镓", "Ge" to "锗", "As" to "砷", "Se" to "硒", "Br" to "溴", "Kr" to "氪",
+        "Rb" to "铷", "Sr" to "锶", "Y" to "钇", "Zr" to "锆", "Nb" to "铌", "Mo" to "钼",
+        "Tc" to "锝", "Ru" to "钌", "Rh" to "铑", "Pd" to "钯", "Ag" to "银", "Cd" to "镉",
+        "In" to "铟", "Sn" to "锡", "Sb" to "锑", "Te" to "碲", "I" to "碘", "Xe" to "氙",
+        "Cs" to "铯", "Ba" to "钡", "La" to "镧", "Ce" to "铈", "Pr" to "镨", "Nd" to "钕",
+        "Pm" to "钷", "Sm" to "钐", "Eu" to "铕", "Gd" to "钆", "Tb" to "铽", "Dy" to "镝",
+        "Ho" to "钬", "Er" to "铒", "Tm" to "铥", "Yb" to "镱", "Lu" to "镥",
+        "Hf" to "铪", "Ta" to "钽", "W" to "钨", "Re" to "铼", "Os" to "锇", "Ir" to "铱",
+        "Pt" to "铂", "Au" to "金", "Hg" to "汞", "Tl" to "铊", "Pb" to "铅", "Bi" to "铋",
+        "Po" to "钋", "At" to "砹", "Rn" to "氡", "Fr" to "钫", "Ra" to "镭",
+        "Ac" to "锕", "Th" to "钍", "Pa" to "镤", "U" to "铀"
     )
 
     init { require(symbols.size == masses.size) { "元素符号与原子量数量不一致" } }
@@ -50,6 +59,67 @@ object AtomicData {
     }
     fun info(symbol: String): ElementInfo? = weights[symbol]?.let {
         ElementInfo(symbol, numbers.getValue(symbol), it, namesCn[symbol] ?: symbol)
+    }
+}
+
+/**
+ * v2.6 元素周期表界面用的补充元数据（完全离线）。
+ * 周期按原子序数区间划分，类别按元素在周期表中的常规分区给出；
+ * 常见化合价只列中学教材里最常用的元素，其余标注「见教材」，不编造。
+ */
+object ElementMeta {
+
+    fun periodOf(z: Int): Int = when (z) {
+        in 1..2 -> 1
+        in 3..10 -> 2
+        in 11..18 -> 3
+        in 19..36 -> 4
+        in 37..54 -> 5
+        in 55..86 -> 6
+        else -> 7
+    }
+
+    fun categoryOf(z: Int): String = when (z) {
+        1 -> "非金属"
+        2, 10, 18, 36, 54, 86 -> "稀有气体"
+        3, 11, 19, 37, 55, 87 -> "碱金属"
+        4, 12, 20, 38, 56, 88 -> "碱土金属"
+        9, 17, 35, 53, 85 -> "卤素"
+        5, 14, 32, 33, 51, 52, 84 -> "类金属"
+        6, 7, 8, 15, 16, 34 -> "非金属"
+        in 21..30, in 39..48, in 72..80 -> "过渡金属"
+        in 57..71 -> "镧系元素"
+        in 89..92 -> "锕系元素"
+        13, 31, 49, 50, 81, 82, 83 -> "主族金属"
+        else -> "金属"
+    }
+
+    private val commonValence = mapOf(
+        "H" to "+1", "He" to "0（稀有气体）", "Li" to "+1", "Be" to "+2", "B" to "+3",
+        "C" to "−4、+2、+4", "N" to "−3、+2、+4、+5", "O" to "−2", "F" to "−1",
+        "Na" to "+1", "Mg" to "+2", "Al" to "+3", "Si" to "+4",
+        "P" to "−3、+3、+5", "S" to "−2、+4、+6", "Cl" to "−1、+1、+5、+7",
+        "K" to "+1", "Ca" to "+2", "Fe" to "+2、+3", "Cu" to "+1、+2", "Zn" to "+2",
+        "Br" to "−1", "Ag" to "+1", "I" to "−1", "Ba" to "+2",
+        "Mn" to "+2、+4、+7", "Cr" to "+3、+6", "Hg" to "+1、+2", "Pb" to "+2、+4",
+        "Sn" to "+2、+4", "Au" to "+1、+3", "Pt" to "+2、+4"
+    )
+
+    fun valenceOf(symbol: String): String = commonValence[symbol] ?: "见教材（本表只列常见元素）"
+
+    /** 按周期分组，供界面渲染成「第 n 周期」一段一段的格子 */
+    val periods: List<Pair<Int, List<ElementInfo>>> =
+        AtomicData.all.groupBy { periodOf(it.number) }.toSortedMap().map { (k, v) -> k to v }
+
+    fun search(query: String): List<ElementInfo> {
+        val q = query.trim().lowercase()
+        if (q.isEmpty()) return AtomicData.all
+        return AtomicData.all.filter {
+            it.symbol.lowercase().contains(q) ||
+                it.nameCn.contains(q) ||
+                it.number.toString() == q ||
+                categoryOf(it.number).contains(q)
+        }
     }
 }
 
