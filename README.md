@@ -1,8 +1,8 @@
-# SupperCalculator · 数理化实验室 v2.0
+# SupperCalculator · 超级计算器 v2.1
 
 一个**完全离线、零权限**的 Android 原生科学计算器。纯 Kotlin + Jetpack Compose，不申请任何网络权限，无广告、无后台追踪。
 
-在 v1.0 五个模块（表达式解析、无限画布绘图、精确分数、方程求解、化学配平）之上，v2.0 增加「**数理化实验室**」，从数学、化学、物理三个学科补齐「算得更深」与「算完能用起来」的能力。
+在 v1.0 五个模块之上，v2.0 从数学、化学、物理三个学科补齐「算得更深」与「算完能用起来」的能力；**v2.1 把界面整个重做了一遍**：全中文文案、清爽浅色卡片、正常字体、底部四 Tab 导航。
 
 ---
 
@@ -17,15 +17,30 @@
 | 3 | 表达式引擎 `Float → Double` | 新增微积分/物理数值工具需要双精度；保留 `evaluate(Float)` 兼容原 5 个页面 |
 | 4 | 隐式乘 + 新函数 | 支持 `2x`、`3(1+2)`、`(a)(b)`；新增 asin/acos/atan、双曲、lb、cbrt、exp、取整、tau/phi |
 | 5 | 新增三学科模块 | `MathLab.kt` / `ChemLab.kt` / `PhysicsLab.kt`，纯 Kotlin、无 Android 依赖、可 JVM 单测 |
-| 6 | 新增 `SubjectHubScreen.kt` | 底部第 6 个 Tab「实验室」，内部 TabRow 切 数学 / 化学 / 物理 |
+| 6 | 新增 `SubjectHubScreen.kt` | 三学科实验室 UI，提供数学 / 化学 / 物理三个独立页面 |
 | 7 | 配平器改造 | `parseFormula` 由 private 改 public，元素白名单统一到离线周期表，**配平与算料共用一套解析规则** |
 | 8 | 单元测试 + CI | 3 个 JVM 测试类 + GitHub Actions 自动跑测试、构建 APK、发布 Release |
+| 9 | **v2.1 界面重做** | 全中文文案、浅色卡片配色、正常字体、底部 4 Tab 导航、应用名改「超级计算器」 |
+| 10 | 新增 `NavigationScreens.kt` | 首页二级 Tab 收纳 5 个基础工具（含原本没有入口的根式化简），化学再分「配平 / 定量计算」 |
 
 > `app/module.toml` 作为历史描述文件保留，**实际构建一律以 Gradle 为准**。
 
 ---
 
-## 二、v2.0 新增功能
+## 二、v2.1 界面与交互重做
+
+| 项目 | 之前 | 现在 |
+|---|---|---|
+| 文案 | PLOT / SOLVE / BALANCE / SETTINGS / MATH LAB、READY、SYSTEM READY、ERROR、EXECUTE | 全部中文化，连错误提示和设置项一起改；只保留 sin/cos/tan、DEG/RAD、化学式等国际通用符号 |
+| 配色 | 深黑底 + 霓虹青/粉 | 浅灰白底 + 白色圆角卡片 + 青蓝主色 + 洋红点缀，1dp 轻阴影 |
+| 字体 | 全屏等宽字体 | 系统正常字体，标题 20~22sp、正文层级分明，加大留白与行高 |
+| 导航 | 底部硬塞 6 个 Tab | 底部 4 个：**首页 / 数学 / 化学 / 物理**；首页二级 Tab 放基础计算、函数绘图、精确分数、方程求解、根式化简；化学再分「方程式配平 / 定量计算」 |
+| 应用名 | SuperCalculator | 超级计算器 |
+| 遗漏 | 根式化简页写好了却从未挂到入口 | 已补进首页二级 Tab |
+
+系统处于深色模式时也固定使用这套浅色主题，避免冷启动闪一下暗底。设置页的角度制/弧度制改为「角度制 DEG」「弧度制 RAD」并补了说明文字。
+
+## 三、功能清单（三学科）
 
 ### 🔢 数学（MATH LAB）
 - **复数**：`a+bi` 四则、模、辐角、共轭、整数次幂
@@ -52,7 +67,7 @@
 
 ---
 
-## 三、工程结构
+## 四、工程结构
 
 ```
 ├── settings.gradle.kts / build.gradle.kts / gradle.properties
@@ -63,13 +78,14 @@
 │   └── src/
 │       ├── main/kotlin/com/code/suppercalculator/
 │       │   ├── MathEngine.kt            # 表达式引擎（Double 化）
-│       │   ├── MainActivity.kt          # 6 Tab 导航
+│       │   ├── MainActivity.kt          # 浅色主题 + 4 Tab 导航
+│       │   ├── NavigationScreens.kt     # ★ 首页/数学/化学/物理四个容器
 │       │   ├── BasicCalculator / Plot / Fraction / Equation / Chemistry / Radical  ← 原有
 │       │   ├── ChemBalancer.kt          # 配平器（解析函数已公开）
 │       │   ├── MathLab.kt               # ★ 数学算法
 │       │   ├── ChemLab.kt               # ★ 化学算法 + 周期表
 │       │   ├── PhysicsLab.kt            # ★ 物理公式与单位换算
-│       │   └── SubjectHubScreen.kt      # ★ 三学科 UI
+│       │   └── SubjectHubScreen.kt      # ★ 三学科实验室 UI（三个公开页面）
 │       └── test/kotlin/.../            # ★ 3 个 JVM 单元测试
 ├── tools/verify_algorithms.py           # 63 项公式数值自检（Python，无需 Android 环境）
 ├── tools/push_to_github.sh              # 一键推送脚本
@@ -78,7 +94,7 @@
 
 ---
 
-## 四、构建 APK
+## 五、构建 APK
 
 ### 方式 A：GitHub Actions（推荐，无需本地 Android 环境）
 推送 `main` 会跑单测并构建 APK 存到 **Actions Artifacts**；推送 `v*` 标签会额外创建 **Release 并把 .apk 作为 Asset 上传**。
@@ -97,9 +113,9 @@
 
 ---
 
-## 五、上传到 Buwrt/SupperCalculator
+## 六、上传到 Buwrt/SupperCalculator
 
-当前线上状态（已验证）：`main` 已包含全部源码、`v2.0.0` 标签已推送、GitHub Actions **单测与 assembleRelease 全部通过**、Release `v2.0.0` 已附带 `app-release.apk`（约 6.6 MB）。APK 可在仓库 **Releases** 页直接下载，无需本地 Android 环境。
+当前线上状态（已验证）：`main` 已包含全部源码、`v2.1.0` 标签已推送、GitHub Actions **单测与 assembleRelease 全部通过**、Release `v2.1.0` 已附带 `app-release.apk`（约 6.6 MB）。APK 可在仓库 **Releases** 页直接下载，无需本地 Android 环境。
 
 源码已在本目录整理好（含本地提交）。推送需要**具备该仓库写权限的 GitHub 令牌**：
 
@@ -108,7 +124,7 @@ export GITHUB_TOKEN="<你的新令牌，需 repo 权限>"
 bash tools/push_to_github.sh
 ```
 
-脚本会：推送 `main` → 打标签 `v2.0.0` → 推送标签 → 触发 CI 自动构建 APK 并发布 Release。令牌通过 `http.extraHeader` 临时传递，**不写进 `.git/config`、不落盘、不进仓库**。
+脚本会：推送 `main` → 打标签 `v2.1.0` → 推送标签 → 触发 CI 自动构建 APK 并发布 Release。令牌通过 `http.extraHeader` 临时传递，**不写进 `.git/config`、不落盘、不进仓库**。
 
 > 🔐 **安全提醒**：任何粘贴到聊天/日志里的令牌都应视为已泄露，请立即在
 > GitHub → Settings → Developer settings → Personal access tokens 撤销并重生成。
@@ -117,14 +133,14 @@ bash tools/push_to_github.sh
 
 ---
 
-## 六、安装与权限
+## 七、安装与权限
 
 - Android 8.0（API 26）及以上，下载 `.apk` 后允许「未知来源」安装。
 - `AndroidManifest.xml` **未申请任何网络或敏感权限**，全部计算与周期表数据都在本地。
 
 ---
 
-## 七、已知限制
+## 八、已知限制
 
 - 化学配平仍是**穷举试凑**（物质 ≤ 6、系数 ≤ 20），复杂方程可能偏慢；后续可换成「元素守恒线性方程组 + 有理数零空间求最小整数解」。
 - 氧化数采用简化规则，含多个可变价元素的物质会提示人工判断。

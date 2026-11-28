@@ -30,7 +30,7 @@ fun PlotScreen() {
     var expression by remember { mutableStateOf("sin(x)") }
     var activeExpression by remember { mutableStateOf("sin(x)") }
     var tapX by remember { mutableStateOf<Float?>(null) }
-    var infoText by remember { mutableStateOf("SYSTEM READY. 输入函数表达式并点击 PLOT...") }
+    var infoText by remember { mutableStateOf("就绪 · 输入函数表达式后点击「绘制」") }
     val scrollState = rememberScrollState()
 
     var scale by remember { mutableStateOf(1f) }
@@ -47,15 +47,15 @@ fun PlotScreen() {
             OutlinedTextField(
                 value = expression, onValueChange = { expression = it },
                 label = { Text("输入函数 (如 sin(x), x^2)") }, modifier = Modifier.weight(1f),
-                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace), singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NeonCyan, unfocusedBorderColor = GridGray)
+                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default), singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand, unfocusedBorderColor = Hairline)
             )
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = { activeExpression = expression; tapX = null; infoText = "已绘制 y = $expression" },
-                colors = ButtonDefaults.buttonColors(containerColor = NeonPink.copy(alpha = 0.2f)),
+                colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.12f)),
                 shape = RoundedCornerShape(12.dp), modifier = Modifier.height(56.dp)
-            ) { Text("PLOT", color = NeonPink, fontWeight = FontWeight.Bold) }
+            ) { Text("绘制", color = Accent, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         }
         
         // 快捷输入按钮
@@ -69,7 +69,7 @@ fun PlotScreen() {
         Spacer(Modifier.height(12.dp))
         
         // 无限画布
-        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).background(SurfaceDark)
+        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(12.dp)).background(CardBg)
             .pointerInput(Unit) { detectTransformGestures { _, pan, zoom, _ -> scale = (scale * zoom).coerceIn(0.05f, 100f); offset += pan } }
             .pointerInput(activeExpression, scale, offset) {
                 detectTapGestures { tapOffset ->
@@ -98,14 +98,14 @@ fun PlotScreen() {
                 
                 // 画网格
                 var gridX = floor(xLeft / gridStep) * gridStep
-                while (gridX <= xRight) { val px = toPixel(gridX, 0f, w, h).x; drawLine(GridGray, Offset(px, 0f), Offset(px, h), strokeWidth = 1f); gridX += gridStep }
+                while (gridX <= xRight) { val px = toPixel(gridX, 0f, w, h).x; drawLine(Hairline, Offset(px, 0f), Offset(px, h), strokeWidth = 1f); gridX += gridStep }
                 var gridY = floor(yBottom / gridStep) * gridStep
-                while (gridY <= yTop) { val py = toPixel(0f, gridY, w, h).y; drawLine(GridGray, Offset(0f, py), Offset(w, py), strokeWidth = 1f); gridY += gridStep }
+                while (gridY <= yTop) { val py = toPixel(0f, gridY, w, h).y; drawLine(Hairline, Offset(0f, py), Offset(w, py), strokeWidth = 1f); gridY += gridStep }
                 
                 // 画坐标轴
                 val origin = toPixel(0f, 0f, w, h)
-                if (origin.x in 0f..w) drawLine(NeonCyan.copy(alpha = 0.5f), Offset(origin.x, 0f), Offset(origin.x, h), strokeWidth = 2f)
-                if (origin.y in 0f..h) drawLine(NeonCyan.copy(alpha = 0.5f), Offset(0f, origin.y), Offset(w, origin.y), strokeWidth = 2f)
+                if (origin.x in 0f..w) drawLine(Brand.copy(alpha = 0.5f), Offset(origin.x, 0f), Offset(origin.x, h), strokeWidth = 2f)
+                if (origin.y in 0f..h) drawLine(Brand.copy(alpha = 0.5f), Offset(0f, origin.y), Offset(w, origin.y), strokeWidth = 2f)
                 
                 // 绘制曲线
                 val path = Path(); var started = false; val stepX = (xRight - xLeft) / 500
@@ -118,13 +118,13 @@ fun PlotScreen() {
                     } else started = false
                     x += stepX
                 }
-                drawPath(path, NeonCyan.copy(alpha = 0.3f), style = Stroke(width = 8f)); drawPath(path, NeonCyan, style = Stroke(width = 3f))
+                drawPath(path, Brand.copy(alpha = 0.18f), style = Stroke(width = 8f)); drawPath(path, Brand, style = Stroke(width = 3f))
                 
                 // 画吸附红点
                 tapX?.let { tx ->
                     val ty = calcY(tx)
                     if (!ty.isNaN() && !ty.isInfinite()) {
-                        val p = toPixel(tx, ty, w, h); drawCircle(NeonPink.copy(alpha = 0.3f), radius = 18f, center = p); drawCircle(NeonPink, radius = 8f, center = p)
+                        val p = toPixel(tx, ty, w, h); drawCircle(Accent.copy(alpha = 0.3f), radius = 18f, center = p); drawCircle(Accent, radius = 8f, center = p)
                     }
                 }
             }
@@ -132,8 +132,8 @@ fun PlotScreen() {
         
         // 底部信息栏
         Spacer(Modifier.height(12.dp))
-        Box(Modifier.fillMaxWidth().height(50.dp).background(SurfaceDark, RoundedCornerShape(8.dp)), contentAlignment = Alignment.CenterStart) {
-            Text(infoText, fontFamily = FontFamily.Monospace, color = NeonCyan, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 12.dp).horizontalScroll(scrollState))
+        Box(Modifier.fillMaxWidth().height(50.dp).background(CardBg, RoundedCornerShape(8.dp)), contentAlignment = Alignment.CenterStart) {
+            Text(infoText, fontFamily = FontFamily.Default, color = Brand, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 12.dp).horizontalScroll(scrollState))
         }
     }
 }
@@ -141,7 +141,7 @@ fun PlotScreen() {
 // 专属的快捷按钮
 @Composable
 fun PlotQuickBtn(text: String, onClick: () -> Unit) {
-    Box(Modifier.background(SurfaceDark, RoundedCornerShape(6.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Text(text, color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+    Box(Modifier.background(CardBg, RoundedCornerShape(6.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
+        Text(text, color = Brand, fontFamily = FontFamily.Default, fontSize = 14.sp)
     }
 }

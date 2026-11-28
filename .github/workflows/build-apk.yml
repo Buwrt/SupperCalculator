@@ -93,7 +93,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.0-apk
+          name: SupperCalculator-v2.1-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -102,19 +102,21 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "SuperCalculator ${{ github.ref_name }} · 数理化实验室"
+          name: "超级计算器 ${{ github.ref_name }} · 清爽浅色卡片"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## SuperCalculator v2.0 · 数理化实验室
+            ## 超级计算器 v2.1 · 清爽浅色卡片
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.0 新增**
+            **v2.1 界面重做**：全中文文案、浅色卡片、正常字体、底部四 Tab（首页 / 数学 / 化学 / 物理）。
+
+            **三学科功能（v2.0）**
             - 数学：复数、矩阵/线性方程组、微积分数值工具、数论与组合、统计回归
             - 化学：离线周期表(1~92)、摩尔质量与定量、限量试剂与产率、溶液/ pH / 理想气体、氧化数
             - 物理：24 个可反解公式、单位换算、物理常量表
 
-            原有五模块（表达式解析 / 无限画布绘图 / 精确分数 / 方程求解 / 化学配平）保持不变。
+            原有五模块保持不变，根式化简页也补进了首页。
             APK 由本 workflow 自动构建并附带签名（debug 签名，可直接侧载安装）。
 
             安装：Android 8.0+，下载 .apk 后允许「未知来源」即可。

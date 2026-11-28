@@ -14,8 +14,8 @@ android {
         applicationId = "com.code.suppercalculator"
         minSdk = 26          // Android 8.0，与 README 安装说明一致
         targetSdk = 35
-        versionCode = 2
-        versionName = "2.0"
+        versionCode = 3
+        versionName = "2.1"
     }
 
     buildTypes {

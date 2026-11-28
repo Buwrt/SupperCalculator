@@ -27,10 +27,10 @@ fun ChemistryScreen() {
 
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            "SMART BALANCER", 
-            color = NeonCyan, 
-            fontFamily = FontFamily.Monospace, 
-            fontSize = 20.sp, 
+            "化学方程式配平", 
+            color = Brand, 
+            fontFamily = FontFamily.Default, 
+            fontSize = 22.sp, 
             fontWeight = FontWeight.Bold, 
             modifier = Modifier.padding(top = 20.dp, bottom = 20.dp)
         )
@@ -39,10 +39,10 @@ fun ChemistryScreen() {
             value = input, 
             onValueChange = { input = it }, 
             label = { Text("输入方程式 (如 C2H6 + O2 = CO2 + H2O)") }, 
-            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, fontFamily = FontFamily.Monospace), 
+            textStyle = LocalTextStyle.current.copy(fontSize = 16.sp, fontFamily = FontFamily.Default), 
             modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(12.dp), 
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NeonCyan, unfocusedBorderColor = GridGray)
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand, unfocusedBorderColor = Hairline)
         )
         
         Spacer(Modifier.height(30.dp))
@@ -54,22 +54,22 @@ fun ChemistryScreen() {
             }, 
             modifier = Modifier.fillMaxWidth().height(50.dp), 
             shape = RoundedCornerShape(12.dp), 
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan.copy(alpha = 0.2f))
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.2f))
         ) { 
-            Text("BALANCE", color = NeonCyan, fontWeight = FontWeight.Bold) 
+            Text("配平", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
         }
         
         Spacer(Modifier.height(40.dp))
         
         Box(
-            Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(12.dp)).padding(16.dp), 
+            Modifier.fillMaxWidth().weight(1f).background(CardBg, RoundedCornerShape(12.dp)).padding(16.dp), 
             contentAlignment = Alignment.Center
         ) {
             // 🔥 使用富文本组件渲染结果
             ChemicalRichText(
                 text = result,
-                color = NeonPink,
-                fontSize = 20.sp
+                color = Accent,
+                fontSize = 22.sp
             )
         }
     }
@@ -106,7 +106,7 @@ fun ChemicalRichText(text: String, color: Color, fontSize: TextUnit) {
         text = annotatedString,
         color = color,
         fontSize = fontSize,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = FontFamily.Default,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth()

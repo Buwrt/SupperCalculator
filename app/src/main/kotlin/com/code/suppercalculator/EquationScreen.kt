@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun EquationScreen() {
     var equation by remember { mutableStateOf("x^2 - 5x + 6 = 0") }
-    var result by remember { mutableStateOf("READY") }
+    var result by remember { mutableStateOf("等待输入") }
 
     fun solveEquation(eq: String): String {
         try {
@@ -68,16 +68,16 @@ fun EquationScreen() {
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("EQUATION SOLVER", color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
+        Text("方程求解", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
         
         OutlinedTextField(
             value = equation, 
             onValueChange = { equation = it }, 
             label = { Text("输入方程 (例: x^2 - 5x + 6 = 0)") }, 
-            textStyle = LocalTextStyle.current.copy(fontSize = 18.sp, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center), 
+            textStyle = LocalTextStyle.current.copy(fontSize = 18.sp, fontFamily = FontFamily.Default, textAlign = TextAlign.Center), 
             modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(12.dp), 
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = NeonCyan, unfocusedBorderColor = GridGray)
+            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand, unfocusedBorderColor = Hairline)
         )
         
         Spacer(Modifier.height(30.dp))
@@ -86,18 +86,18 @@ fun EquationScreen() {
             onClick = { result = solveEquation(equation) }, 
             modifier = Modifier.fillMaxWidth().height(50.dp), 
             shape = RoundedCornerShape(12.dp), 
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan.copy(alpha = 0.2f))
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.2f))
         ) { 
-            Text("SOLVE", color = NeonCyan, fontWeight = FontWeight.Bold) 
+            Text("求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
         }
         
         Spacer(Modifier.height(40.dp))
         
         Box(
-            Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(12.dp)), 
+            Modifier.fillMaxWidth().weight(1f).background(CardBg, RoundedCornerShape(12.dp)), 
             contentAlignment = Alignment.Center
         ) {
-            Text(result, fontSize = 24.sp, fontFamily = FontFamily.Monospace, color = NeonPink, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            Text(result, fontSize = 24.sp, fontFamily = FontFamily.Default, color = Accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }

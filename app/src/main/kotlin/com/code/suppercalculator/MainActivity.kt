@@ -17,19 +17,31 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ================= 全局赛博朋克配色 =================
-val BgDark = Color(0xFF0F111A)
-val NeonCyan = Color(0xFF00E5FF)
-val NeonPink = Color(0xFFFF007F)
-val GridGray = Color(0xFF2A2D3A)
-val TextPrimary = Color(0xFFE2E8F0)
-val SurfaceDark = Color(0xFF1E2233)
+// ================= v2.1 清爽浅色卡片配色 =================
+// 浅灰白底 + 白色圆角卡片 + 青蓝主色 + 洋红点缀，正常字体、加大留白。
+val PageBg = Color(0xFFF3F6FA)        // 页面底色
+val CardBg = Color(0xFFFFFFFF)        // 卡片/面板
+val Brand = Color(0xFF0E7490)         // 青蓝主色（白底可读）
+val Accent = Color(0xFFBE185D)        // 结果与强调
+val Hairline = Color(0xFFDCE3EC)      // 分隔线 / 网格
+val Ink = Color(0xFF1F2937)           // 正文
+val InkSoft = Color(0xFF64748B)       // 次级文字
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(background = BgDark, surface = SurfaceDark, primary = NeonCyan)) {
+            MaterialTheme(
+                colorScheme = lightColorScheme(
+                    background = PageBg,
+                    surface = CardBg,
+                    primary = Brand,
+                    secondary = Accent,
+                    onBackground = Ink,
+                    onSurface = Ink,
+                    onPrimary = Color.White
+                )
+            ) {
                 Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
                     MainScreen()
                 }
@@ -43,125 +55,134 @@ class MainActivity : ComponentActivity() {
 fun MainScreen() {
     var selectedTab by remember { mutableStateOf(0) }
 
-    // 控制弹窗和“关于”对话框
     var showSettingsSheet by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = PageBg,
             bottomBar = {
-                NavigationBar(containerColor = SurfaceDark) {
-                    TabItem("计算", selectedTab == 0) { selectedTab = 0 }
-                    TabItem("绘图", selectedTab == 1) { selectedTab = 1 }
-                    TabItem("分数", selectedTab == 2) { selectedTab = 2 }
-                    TabItem("方程", selectedTab == 3) { selectedTab = 3 }
-                    TabItem("化学", selectedTab == 4) { selectedTab = 4 }
-                    // v2.0：三学科实验室入口，内部用 TabRow 切换 数学 / 化学 / 物理
-                    TabItem("实验室", selectedTab == 5) { selectedTab = 5 }
+                NavigationBar(containerColor = CardBg, tonalElevation = 0.dp) {
+                    TabItem("首页", selectedTab == 0) { selectedTab = 0 }
+                    TabItem("数学", selectedTab == 1) { selectedTab = 1 }
+                    TabItem("化学", selectedTab == 2) { selectedTab = 2 }
+                    TabItem("物理", selectedTab == 3) { selectedTab = 3 }
                 }
             }
         ) { paddingValues ->
-            Box(Modifier.padding(paddingValues).fillMaxSize().background(BgDark)) {
+            Box(Modifier.padding(paddingValues).fillMaxSize().background(PageBg)) {
                 when (selectedTab) {
-                    0 -> BasicCalculatorScreen()
-                    1 -> PlotScreen()
-                    2 -> FractionScreen()
-                    3 -> EquationScreen()
-                    4 -> ChemistryScreen()
-                    5 -> SubjectHubScreen()
+                    0 -> HomeScreen()
+                    1 -> MathSubjectScreen()
+                    2 -> ChemSubjectScreen()
+                    3 -> PhysSubjectScreen()
                 }
             }
         }
 
-        // 🎯 右上角悬浮的“隐形”齿轮
+        // 右上角设置入口
         Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .padding(top = 16.dp, end = 16.dp)
+                .padding(top = 12.dp, end = 14.dp)
                 .size(40.dp)
+                .background(CardBg, RoundedCornerShape(12.dp))
                 .clickable { showSettingsSheet = true },
             contentAlignment = Alignment.Center
         ) {
-            Text("⚙", color = NeonCyan.copy(alpha = 0.5f), fontSize = 24.sp)
+            Text("⚙", color = Brand, fontSize = 20.sp)
         }
     }
 
-    // ================= 底部设置弹窗 =================
     if (showSettingsSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSettingsSheet = false },
-            containerColor = SurfaceDark,
-            scrimColor = Color.Black.copy(alpha = 0.6f)
+            containerColor = CardBg,
+            scrimColor = Color.Black.copy(alpha = 0.32f)
         ) {
-            Column(Modifier.fillMaxWidth().padding(24.dp)) {
-                Text("SETTINGS", color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+                Text("设置", color = Brand, fontFamily = FontFamily.Default,
+                    fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text("全部计算均在本机完成，不联网、不上传任何数据",
+                    color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 Spacer(Modifier.height(24.dp))
 
-                // 1. 角度制 / 弧度制 切换
+                Text("三角函数角度模式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                Text("影响 sin / cos / tan 及反三角函数的输入与输出单位",
+                    color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
+                Spacer(Modifier.height(12.dp))
                 Row(
                     Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("三角函数模式", color = TextPrimary, fontFamily = FontFamily.Monospace)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // DEG 按钮
-                        Box(
-                            Modifier.background(if (GlobalSettings.isDEG) NeonPink.copy(alpha = 0.3f) else SurfaceDark, RoundedCornerShape(8.dp))
-                                .clickable { GlobalSettings.isDEG = true; showSettingsSheet = false }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) { Text("DEG", color = if (GlobalSettings.isDEG) NeonPink else TextPrimary) }
-
-                        // RAD 按钮
-                        Box(
-                            Modifier.background(if (!GlobalSettings.isDEG) NeonCyan.copy(alpha = 0.3f) else SurfaceDark, RoundedCornerShape(8.dp))
-                                .clickable { GlobalSettings.isDEG = false; showSettingsSheet = false }
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                        ) { Text("RAD", color = if (!GlobalSettings.isDEG) NeonCyan else TextPrimary) }
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .background(if (GlobalSettings.isDEG) Brand.copy(alpha = 0.12f) else CardBg, RoundedCornerShape(12.dp))
+                            .clickable { GlobalSettings.isDEG = true; showSettingsSheet = false }
+                            .padding(vertical = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("角度制", color = if (GlobalSettings.isDEG) Brand else Ink,
+                                fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("DEG · 0°~360°", color = InkSoft, fontSize = 11.sp)
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .background(if (!GlobalSettings.isDEG) Brand.copy(alpha = 0.12f) else CardBg, RoundedCornerShape(12.dp))
+                            .clickable { GlobalSettings.isDEG = false; showSettingsSheet = false }
+                            .padding(vertical = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("弧度制", color = if (!GlobalSettings.isDEG) Brand else Ink,
+                                fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text("RAD · 0~2π", color = InkSoft, fontSize = 11.sp)
+                        }
                     }
                 }
 
-                Divider(modifier = Modifier.padding(vertical = 16.dp), color = GridGray)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp), color = Hairline)
 
-                // 2. 关于与开源
                 Text(
                     "关于与开源声明",
-                    color = TextPrimary,
-                    fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.clickable {
-                        showSettingsSheet = false
-                        showAboutDialog = true
-                    }.padding(vertical = 8.dp)
+                    color = Ink,
+                    fontSize = 15.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { showSettingsSheet = false; showAboutDialog = true }
+                        .padding(vertical = 10.dp)
                 )
-
-                Spacer(Modifier.height(40.dp))
+                Spacer(Modifier.height(32.dp))
             }
         }
     }
 
-    // ================= 开源声明对话框 =================
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            containerColor = SurfaceDark,
-            title = { Text("SuperCalculator v2.0", color = NeonCyan, fontFamily = FontFamily.Monospace) },
+            containerColor = CardBg,
+            title = { Text("超级计算器 v2.1", color = Brand, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
-                    "纯本地算力、完全离线，不申请任何网络或敏感权限。\n\n" +
-                    "原有：表达式解析、无限画布绘图、精确分数、方程求解、化学配平。\n\n" +
-                    "v2.0 新增「数理化实验室」：\n" +
-                    "数学 · 复数 / 矩阵 / 微积分 / 数论 / 统计回归\n" +
-                    "化学 · 离线周期表 / 定量 / 限量试剂 / 溶液 pH / 氧化数\n" +
-                    "物理 · 24 个可反解公式 / 单位换算 / 常量表\n\n" +
-                    "基于 GPL-3.0 开源协议。",
-                    color = TextPrimary,
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 14.sp
+                    "完全离线、零权限的 Android 原生科学计算器。\n\n" +
+                    "首页：基础计算、函数绘图、精确分数、方程求解、根式化简\n" +
+                    "数学：复数、矩阵、微积分、数论、统计回归\n" +
+                    "化学：方程式配平、离线周期表、定量计算、溶液与气体\n" +
+                    "物理：24 个可反解公式、单位换算、常量表\n\n" +
+                    "基于 GPL-3.0 开源协议，源码与安装包同仓库发布。",
+                    color = Ink,
+                    fontSize = 14.sp,
+                    lineHeight = 21.sp
                 )
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("确认", color = NeonCyan)
+                    Text("知道了", color = Brand, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -171,9 +192,20 @@ fun MainScreen() {
 @Composable
 fun RowScope.TabItem(label: String, isSelected: Boolean, onClick: () -> Unit) {
     NavigationBarItem(
-        selected = isSelected, onClick = onClick,
-        icon = { Text(if(isSelected) "★" else "☆", color = if(isSelected) NeonCyan else TextPrimary.copy(alpha = 0.5f)) },
-        label = { Text(label, fontFamily = FontFamily.Monospace, color = if(isSelected) NeonCyan else TextPrimary.copy(alpha = 0.5f)) },
-        colors = NavigationBarItemDefaults.colors(indicatorColor = NeonCyan.copy(alpha = 0.2f))
+        selected = isSelected,
+        onClick = onClick,
+        icon = {
+            Text(if (isSelected) "●" else "○",
+                color = if (isSelected) Brand else InkSoft,
+                fontSize = 11.sp)
+        },
+        label = {
+            Text(label,
+                fontFamily = FontFamily.Default,
+                fontSize = 12.sp,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                color = if (isSelected) Brand else InkSoft)
+        },
+        colors = NavigationBarItemDefaults.colors(indicatorColor = Brand.copy(alpha = 0.12f))
     )
 }

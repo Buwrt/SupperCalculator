@@ -1,5 +1,5 @@
 <resources>
-    <style name="Theme.App" parent="android:Theme.Material.NoActionBar">
-        <item name="android:colorPrimary">#FF6200EE</item>
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/primary</item>
     </style>
 </resources>

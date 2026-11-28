@@ -20,17 +20,17 @@ fun BasicCalculatorScreen() {
 
     fun onKeyPress(key: String) {
         when (key) {
-            "C" -> { expression = ""; result = "" }
-            "DEL" -> { if (expression.isNotEmpty()) expression = expression.dropLast(1) }
+            "清空" -> { expression = ""; result = "" }
+            "退格" -> { if (expression.isNotEmpty()) expression = expression.dropLast(1) }
             "=" -> {
                 if (expression.isNotEmpty()) {
                     try {
                         val res = MathEvaluator(expression).evaluate(0f)
-                        result = if (res.isNaN()) "语法错误" else {
+                        result = if (res.isNaN()) "表达式有误，请检查括号与运算符" else {
                             // 移除末尾多余的 .0
                             if (res % 1.0f == 0.0f) res.toInt().toString() else res.toString()
                         }
-                    } catch (e: Exception) { result = "错误" }
+                    } catch (e: Exception) { result = "计算出错，请检查输入" }
                 }
             }
             "sin", "cos", "tan" -> expression += "$key("
@@ -42,11 +42,11 @@ fun BasicCalculatorScreen() {
 
     Column(Modifier.fillMaxSize().padding(16.dp)) {
         // 显示区
-        Box(Modifier.fillMaxWidth().weight(1f).background(SurfaceDark, RoundedCornerShape(12.dp)).padding(16.dp), contentAlignment = Alignment.BottomEnd) {
+        Box(Modifier.fillMaxWidth().weight(1f).background(CardBg, RoundedCornerShape(12.dp)).padding(16.dp), contentAlignment = Alignment.BottomEnd) {
             Column(horizontalAlignment = Alignment.End) {
-                Text(expression, color = TextPrimary, fontSize = 32.sp, fontFamily = FontFamily.Monospace)
+                Text(expression, color = Ink, fontSize = 32.sp, fontFamily = FontFamily.Default)
                 Spacer(Modifier.height(8.dp))
-                Text(result, color = NeonCyan, fontSize = 42.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold)
+                Text(result, color = Brand, fontSize = 42.sp, fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold)
             }
         }
         
@@ -54,7 +54,7 @@ fun BasicCalculatorScreen() {
         
         // 🔥 修复后的键盘区（补上了 0 和小数点）
         val keys = listOf(
-            listOf("sin", "cos", "tan", "C", "DEL"),
+            listOf("sin", "cos", "tan", "清空", "退格"),
             listOf("(", ")", "√", "π", "/"),
             listOf("7", "8", "9", "*", "^"),
             listOf("4", "5", "6", "-", "="),
@@ -65,15 +65,15 @@ fun BasicCalculatorScreen() {
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { key ->
                     val btnColor = when (key) {
-                        "=" -> NeonCyan.copy(alpha = 0.8f)
-                        "C", "DEL" -> NeonPink.copy(alpha = 0.3f)
-                        "+", "-", "*", "/", "^", "(", ")", "." -> SurfaceDark.copy(alpha = 0.8f)
-                        else -> SurfaceDark
+                        "=" -> Brand.copy(alpha = 0.9f)
+                        "清空", "退格" -> Accent.copy(alpha = 0.12f)
+                        "+", "-", "*", "/", "^", "(", ")", "." -> CardBg.copy(alpha = 0.8f)
+                        else -> CardBg
                     }
                     val textColor = when (key) {
-                        "=" -> BgDark
-                        "C", "DEL" -> NeonPink
-                        else -> NeonCyan
+                        "=" -> CardBg
+                        "清空", "退格" -> Accent
+                        else -> Brand
                     }
                     Box(
                         Modifier
@@ -83,7 +83,7 @@ fun BasicCalculatorScreen() {
                             .clickable { onKeyPress(key) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(key, color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                        Text(key, color = textColor, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default)
                     }
                 }
             }

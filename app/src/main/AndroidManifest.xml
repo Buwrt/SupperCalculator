@@ -4,7 +4,7 @@
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="SuperCalculator"
+        android:label="超级计算器"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.App">
@@ -12,7 +12,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@android:style/Theme.Material.NoActionBar"> <!-- 🔥 核心杀招：强行套用无标题栏主题 -->
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"> <!-- 🔥 核心杀招：强行套用无标题栏主题 -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -23,10 +23,10 @@ fun RadicalScreen() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            "RADICAL ENGINE", 
-            color = NeonCyan, 
-            fontFamily = FontFamily.Monospace, 
-            fontSize = 20.sp, 
+            "根式化简", 
+            color = Brand, 
+            fontFamily = FontFamily.Default, 
+            fontSize = 22.sp, 
             fontWeight = FontWeight.Bold, 
             modifier = Modifier.padding(top = 20.dp, bottom = 40.dp)
         )
@@ -35,12 +35,12 @@ fun RadicalScreen() {
             value = input, 
             onValueChange = { if (it.length <= 6 && it.all { c -> c.isDigit() }) input = it }, 
             label = { Text("输入被开方数（如 8）") }, 
-            textStyle = LocalTextStyle.current.copy(fontSize = 24.sp, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center), 
+            textStyle = LocalTextStyle.current.copy(fontSize = 24.sp, fontFamily = FontFamily.Default, textAlign = TextAlign.Center), 
             modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(12.dp), 
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = NeonCyan, 
-                unfocusedBorderColor = GridGray
+                focusedBorderColor = Brand, 
+                unfocusedBorderColor = Hairline
             )
         )
         
@@ -54,22 +54,22 @@ fun RadicalScreen() {
             }, 
             modifier = Modifier.fillMaxWidth().height(50.dp), 
             shape = RoundedCornerShape(12.dp), 
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan.copy(alpha = 0.2f))
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.2f))
         ) { 
-            Text("化简根式 (SIMPLIFY)", color = NeonCyan, fontWeight = FontWeight.Bold) 
+            Text("化简根式", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
         }
         
         Spacer(Modifier.height(40.dp))
         
         Box(
-            Modifier.fillMaxWidth().height(120.dp).background(SurfaceDark, RoundedCornerShape(12.dp)), 
+            Modifier.fillMaxWidth().height(120.dp).background(CardBg, RoundedCornerShape(12.dp)), 
             contentAlignment = Alignment.Center
         ) {
             Text(
                 result, 
                 fontSize = 42.sp, 
-                fontFamily = FontFamily.Monospace, 
-                color = NeonPink, 
+                fontFamily = FontFamily.Default, 
+                color = Accent, 
                 fontWeight = FontWeight.Bold
             )
         }

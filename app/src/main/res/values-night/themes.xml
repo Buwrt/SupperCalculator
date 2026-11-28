@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.App" parent="android:Theme.Material">
+    <!-- v2.1：界面固定为浅色卡片风格，系统处于深色模式时也保持一致，避免冷启动闪一下暗底 -->
+    <style name="Theme.App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:colorPrimary">@color/primary</item>
     </style>
 </resources>

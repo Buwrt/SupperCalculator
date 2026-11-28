@@ -25,18 +25,18 @@ private fun LabCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
+        colors = CardDefaults.cardColors(containerColor = CardBg),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp)
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Text(title, color = NeonCyan, fontFamily = FontFamily.Monospace,
-                fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(16.dp)) {
+            Text(title, color = Brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, color = TextPrimary.copy(alpha = 0.6f),
-                    fontFamily = FontFamily.Monospace, fontSize = 11.sp,
-                    modifier = Modifier.padding(top = 4.dp))
+                Text(subtitle, color = InkSoft, fontSize = 12.sp,
+                    lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(14.dp))
             content()
         }
     }
@@ -46,17 +46,17 @@ private fun LabCard(
 private fun ResultBox(text: String) {
     Box(
         Modifier.fillMaxWidth()
-            .background(BgDark, RoundedCornerShape(8.dp))
-            .padding(12.dp)
+            .background(PageBg, RoundedCornerShape(10.dp))
+            .padding(14.dp)
     ) {
-        Text(text, color = NeonPink, fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 18.sp)
+        Text(text, color = Accent, fontSize = 13.sp, lineHeight = 20.sp)
     }
 }
 
 @Composable
 private fun labFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = NeonCyan, unfocusedBorderColor = GridGray,
-    focusedLabelColor = NeonCyan, unfocusedLabelColor = TextPrimary.copy(alpha = 0.6f)
+    focusedBorderColor = Brand, unfocusedBorderColor = Hairline,
+    focusedLabelColor = Brand, unfocusedLabelColor = InkSoft
 )
 
 /** 多输入框工具：把「输入 -> 文本结果」压缩成一个 lambda */
@@ -78,8 +78,8 @@ private fun MultiFieldTool(
             OutlinedTextField(
                 value = values[i],
                 onValueChange = { v -> values = values.toMutableList().also { it[i] = v } },
-                label = { Text(label, fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
-                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+                label = { Text(label, fontSize = 11.sp, fontFamily = FontFamily.Default) },
+                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
                 singleLine = true, colors = labFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
             )
@@ -89,55 +89,24 @@ private fun MultiFieldTool(
             onClick = {
                 result = try { onRun(values) } catch (e: Exception) { "输入有误：${e.message ?: "格式不正确"}" }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan.copy(alpha = 0.2f)),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("计算", color = NeonCyan, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) }
+        ) { Text("计算", color = Brand, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
 }
 
-// ================= 入口 =================
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun SubjectHubScreen() {
-    var tab by remember { mutableStateOf(0) }
-    val titles = listOf("数学", "化学", "物理")
-
-    Column(Modifier.fillMaxSize()) {
-        TabRow(
-            selectedTabIndex = tab,
-            containerColor = SurfaceDark,
-            contentColor = NeonCyan
-        ) {
-            titles.forEachIndexed { i, t ->
-                Tab(
-                    selected = tab == i,
-                    onClick = { tab = i },
-                    text = {
-                        Text(t, fontFamily = FontFamily.Monospace,
-                            fontWeight = if (tab == i) FontWeight.Bold else FontWeight.Normal,
-                            color = if (tab == i) NeonCyan else TextPrimary.copy(alpha = 0.6f))
-                    }
-                )
-            }
-        }
-        when (tab) {
-            0 -> MathLabScreen()
-            1 -> ChemLabScreen()
-            2 -> PhysicsLabScreen()
-        }
-    }
-}
-
 // ================= 数学 =================
 @Composable
-private fun MathLabScreen() {
+fun MathLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("MATH LAB / 数学实验室", color = NeonCyan, fontFamily = FontFamily.Monospace,
-            fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+        Text("数学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("复数 · 矩阵与方程组 · 微积分 · 数论 · 统计回归",
+            color = InkSoft, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
         MultiFieldTool(
             title = "复数运算", subtitle = "分别填实部与虚部，运算符填 + - * /",
@@ -243,12 +212,14 @@ private fun MathLabScreen() {
 
 // ================= 化学 =================
 @Composable
-private fun ChemLabScreen() {
+fun ChemLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("CHEM LAB / 化学实验室", color = NeonCyan, fontFamily = FontFamily.Monospace,
-            fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
+        Text("化学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("离线周期表 · 摩尔质量 · 限量试剂 · 溶液酸碱 · 氧化数",
+            color = InkSoft, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
         MultiFieldTool(
             title = "摩尔质量与定量", subtitle = "复用配平器解析器，支持 Ca(OH)2 等嵌套括号",
@@ -374,15 +345,14 @@ private fun ChemLabScreen() {
 // ================= 物理 =================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PhysicsLabScreen() {
+fun PhysicsLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("PHYSICS LAB / 物理实验室", color = NeonCyan, fontFamily = FontFamily.Monospace,
-            fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
-        Text("共 ${PhysicsFormulas.all.size} 个公式，任意留空一项即可反解",
-            color = TextPrimary.copy(alpha = 0.6f), fontFamily = FontFamily.Monospace,
-            fontSize = 11.sp, modifier = Modifier.padding(bottom = 8.dp))
+        Text("物理实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("24 个公式任意留空一项即可反解 · 单位换算 · 离线常量表",
+            color = InkSoft, fontSize = 12.sp,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
         FormulaSolverCard()
         UnitConverterCard()
@@ -406,7 +376,7 @@ private fun FormulaSolverCard() {
                     Modifier
                         .padding(end = 6.dp)
                         .background(
-                            if (g == group) NeonCyan.copy(alpha = 0.25f) else BgDark,
+                            if (g == group) Brand.copy(alpha = 0.12f) else PageBg,
                             RoundedCornerShape(6.dp)
                         )
                         .clickable {
@@ -415,35 +385,35 @@ private fun FormulaSolverCard() {
                             specMenu = false
                         }
                         .padding(horizontal = 12.dp, vertical = 7.dp)
-                ) { Text(g, color = if (g == group) NeonCyan else TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 12.sp) }
+                ) { Text(g, color = if (g == group) Brand else Ink, fontFamily = FontFamily.Default, fontSize = 12.sp) }
             }
         }
         Spacer(Modifier.height(10.dp))
 
-        Box(Modifier.fillMaxWidth().background(BgDark, RoundedCornerShape(8.dp)).clickable { specMenu = true }.padding(12.dp)) {
-            Text("▾  ${spec.title}", color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+        Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp)).clickable { specMenu = true }.padding(12.dp)) {
+            Text("▾  ${spec.title}", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
             DropdownMenu(expanded = specMenu, onDismissRequest = { specMenu = false }) {
                 PhysicsFormulas.byGroup(group).forEach { s ->
                     DropdownMenuItem(
-                        text = { Text(s.title, fontFamily = FontFamily.Monospace, fontSize = 12.sp) },
+                        text = { Text(s.title, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                         onClick = { spec = s; specMenu = false; result = "已切换：${s.expr}" }
                     )
                 }
             }
         }
-        Text(spec.expr, color = TextPrimary, fontFamily = FontFamily.Monospace,
+        Text(spec.expr, color = Ink, fontFamily = FontFamily.Default,
             fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
         if (spec.note.isNotEmpty())
-            Text(spec.note, color = TextPrimary.copy(alpha = 0.55f), fontFamily = FontFamily.Monospace,
+            Text(spec.note, color = InkSoft, fontFamily = FontFamily.Default,
                 fontSize = 11.sp, modifier = Modifier.padding(bottom = 6.dp))
 
         spec.fields.forEachIndexed { i, f ->
             OutlinedTextField(
                 value = values[i],
                 onValueChange = { v -> values = values.toMutableList().also { it[i] = v } },
-                label = { Text("${f.label}  ${if (f.unit.isEmpty()) "" else "(${f.unit})"}", fontSize = 11.sp, fontFamily = FontFamily.Monospace) },
+                label = { Text("${f.label}  ${if (f.unit.isEmpty()) "" else "(${f.unit})"}", fontSize = 11.sp, fontFamily = FontFamily.Default) },
                 placeholder = { Text("留空 = 求这个量", fontSize = 11.sp) },
-                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+                textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
                 singleLine = true, colors = labFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
             )
@@ -478,9 +448,9 @@ private fun FormulaSolverCard() {
                     }
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = NeonPink.copy(alpha = 0.25f)),
+            colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("求解", color = NeonPink, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace) }
+        ) { Text("求解", color = Accent, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
@@ -506,11 +476,11 @@ private fun UnitConverterCard() {
     val units = if (group == "温度") listOf("℃", "℉", "K") else UnitConverter.unitsOf(group)
 
     LabCard("单位换算", "选择物理量、源单位与目标单位") {
-        Box(Modifier.fillMaxWidth().background(BgDark, RoundedCornerShape(8.dp)).clickable { menuGroup = true }.padding(12.dp)) {
-            Text("▾  类别：$group", color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+        Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp)).clickable { menuGroup = true }.padding(12.dp)) {
+            Text("▾  类别：$group", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
             DropdownMenu(expanded = menuGroup, onDismissRequest = { menuGroup = false }) {
                 groupNames.forEach { g ->
-                    DropdownMenuItem(text = { Text(g, fontFamily = FontFamily.Monospace, fontSize = 12.sp) },
+                    DropdownMenuItem(text = { Text(g, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                         onClick = { group = g; menuGroup = false })
                 }
             }
@@ -519,23 +489,23 @@ private fun UnitConverterCard() {
         OutlinedTextField(
             value = value, onValueChange = { value = it },
             label = { Text("数值", fontSize = 11.sp) }, singleLine = true, colors = labFieldColors(),
-            textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Monospace, fontSize = 13.sp),
+            textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(true, false).forEach { isFrom ->
                 Box(
-                    Modifier.weight(1f).background(BgDark, RoundedCornerShape(8.dp))
+                    Modifier.weight(1f).background(PageBg, RoundedCornerShape(8.dp))
                         .clickable { if (isFrom) menuFrom = true else menuTo = true }
                         .padding(12.dp), contentAlignment = Alignment.Center
                 ) {
-                    Text(if (isFrom) "从 $from" else "到 $to", color = TextPrimary,
-                        fontFamily = FontFamily.Monospace, fontSize = 13.sp)
+                    Text(if (isFrom) "从 $from" else "到 $to", color = Ink,
+                        fontFamily = FontFamily.Default, fontSize = 13.sp)
                     DropdownMenu(expanded = if (isFrom) menuFrom else menuTo,
                         onDismissRequest = { if (isFrom) menuFrom = false else menuTo = false }) {
                         units.forEach { u ->
-                            DropdownMenuItem(text = { Text(u, fontFamily = FontFamily.Monospace, fontSize = 12.sp) },
+                            DropdownMenuItem(text = { Text(u, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                                 onClick = { if (isFrom) { from = u; menuFrom = false } else { to = u; menuTo = false } })
                         }
                     }
@@ -553,9 +523,9 @@ private fun UnitConverterCard() {
                     result = if (r == null) "单位组合无效" else "${fmtNum(v)} $from = ${fmtNum(r)} $to"
                 }
             },
-            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan.copy(alpha = 0.2f)),
+            colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("换算", color = NeonCyan, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold) }
+        ) { Text("换算", color = Brand, fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
@@ -566,8 +536,8 @@ private fun ConstantsCard() {
     LabCard("物理常量表（离线）", "SI 单位，全部内置，无网络请求") {
         PhysConstants.table.forEach { (name, value, unit) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(name, color = TextPrimary, fontFamily = FontFamily.Monospace, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                Text("$value $unit", color = NeonCyan, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
+                Text(name, color = Ink, fontFamily = FontFamily.Default, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                Text("$value $unit", color = Brand, fontFamily = FontFamily.Default, fontSize = 11.sp)
             }
         }
     }
