@@ -8,14 +8,17 @@ set -euo pipefail
 REPO="Buwrt/SupperCalculator"
 cd "$(dirname "$0")/.."
 
+# GitHub 的 git smart-HTTP 端点要求 Basic 认证（用户名 x-access-token，密码为令牌）
+AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
+
 echo "→ 推送源码到 $REPO (main)"
-git -c "http.extraHeader=AUTHORIZATION: bearer ${GITHUB_TOKEN}" push origin main
+git -c "http.extraHeader=AUTHORIZATION: basic $AUTH" push origin main
 
 echo "→ 创建/更新标签 v2.0.0"
 git tag -f v2.0.0 >/dev/null
 
 echo "→ 推送标签（触发 GitHub Actions 自动构建 APK 并发布 Release）"
-git -c "http.extraHeader=AUTHORIZATION: bearer ${GITHUB_TOKEN}" push origin v2.0.0
+git -c "http.extraHeader=AUTHORIZATION: basic $AUTH" push origin v2.0.0
 
 cat <<'EOF'
 

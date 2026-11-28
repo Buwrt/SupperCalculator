@@ -99,6 +99,8 @@
 
 ## 五、上传到 Buwrt/SupperCalculator
 
+当前线上状态（已验证）：`main` 已包含全部源码、`v2.0.0` 标签已推送、GitHub Actions **单测与 assembleRelease 全部通过**、Release `v2.0.0` 已附带 `app-release.apk`（约 6.6 MB）。APK 可在仓库 **Releases** 页直接下载，无需本地 Android 环境。
+
 源码已在本目录整理好（含本地提交）。推送需要**具备该仓库写权限的 GitHub 令牌**：
 
 ```bash
