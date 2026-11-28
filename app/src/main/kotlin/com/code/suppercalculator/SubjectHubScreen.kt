@@ -31,9 +31,9 @@ private fun LabCard(
         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(title, color = Brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            ScienceText(title, color = Brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, color = InkSoft, fontSize = 12.sp,
+                ScienceText(subtitle, color = InkSoft, fontSize = 12.sp,
                     lineHeight = 17.sp, modifier = Modifier.padding(top = 5.dp))
             }
             Spacer(Modifier.height(14.dp))
@@ -49,7 +49,7 @@ private fun ResultBox(text: String) {
             .background(PageBg, RoundedCornerShape(10.dp))
             .padding(14.dp)
     ) {
-        Text(text, color = Accent, fontSize = 13.sp, lineHeight = 20.sp)
+        ScienceText(text, color = Accent, fontSize = 13.sp, lineHeight = 20.sp)
     }
 }
 
@@ -76,9 +76,10 @@ private fun MultiFieldTool(
     LabCard(title, subtitle) {
         labels.forEachIndexed { i, label ->
             OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
                 value = values[i],
                 onValueChange = { v -> values = values.toMutableList().also { it[i] = v } },
-                label = { Text(label, fontSize = 11.sp, fontFamily = FontFamily.Default) },
+                label = { ScienceText(label, fontSize = 11.sp, fontFamily = FontFamily.Default) },
                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
                 singleLine = true, colors = labFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
@@ -91,7 +92,7 @@ private fun MultiFieldTool(
             },
             colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("计算", color = Brand, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
+        ) { ScienceText("计算", color = Brand, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
@@ -103,8 +104,8 @@ fun MathLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("数学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("复数 · 矩阵与方程组 · 微积分 · 数论 · 统计回归",
+        ScienceText("数学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        ScienceText("复数 · 矩阵与方程组 · 微积分 · 数论 · 统计回归",
             color = InkSoft, fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
@@ -288,12 +289,12 @@ fun MathLabScreen() {
 
         LabCard("本页符号注解", "国际通用符号保留，附中文名与含义") {
             SymbolNotes.keyboard.take(5).forEach { n ->
-                Text("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp, lineHeight = 17.sp,
+                ScienceText("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp, lineHeight = 17.sp,
                     modifier = Modifier.padding(vertical = 2.dp))
             }
-            Text("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "Σ" })}",
+            ScienceText("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "Σ" })}",
                 color = Ink, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
-            Text("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "σ" })}",
+            ScienceText("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "σ" })}",
                 color = Ink, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
         }
 
@@ -306,8 +307,8 @@ fun ChemLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("化学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("离线周期表 · 摩尔质量 · 限量试剂 · 溶液酸碱 · 氧化数",
+        ScienceText("化学实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        ScienceText("离线周期表 · 摩尔质量 · 限量试剂 · 溶液酸碱 · 氧化数",
             color = InkSoft, fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
@@ -490,7 +491,7 @@ fun ChemLabScreen() {
         LabCard("本页符号注解", "化学通用符号的中文释义") {
             listOf("pH", "Ka / Kb", "Ksp", "ΔH", "M", "n", "α").forEach { sym ->
                 val note = SymbolNotes.common.firstOrNull { it.symbol == sym }
-                if (note != null) Text("· ${SymbolNotes.oneLine(note)}", color = Ink, fontSize = 11.sp,
+                if (note != null) ScienceText("· ${SymbolNotes.oneLine(note)}", color = Ink, fontSize = 11.sp,
                     lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
             }
         }
@@ -505,8 +506,8 @@ fun PhysicsLabScreen() {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
-        Text("物理实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("48 个公式任意留空一项即可反解 · 补充转动/流体/交流/近代物理 · 单位换算 · 常量表",
+        ScienceText("物理实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        ScienceText("48 个公式任意留空一项即可反解 · 补充转动/流体/交流/近代物理 · 单位换算 · 常量表",
             color = InkSoft, fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
@@ -542,40 +543,40 @@ private fun FormulaSolverCard() {
                             specMenu = false
                         }
                         .padding(horizontal = 12.dp, vertical = 7.dp)
-                ) { Text(g, color = if (g == group) Brand else Ink, fontFamily = FontFamily.Default, fontSize = 12.sp) }
+                ) { ScienceText(g, color = if (g == group) Brand else Ink, fontFamily = FontFamily.Default, fontSize = 12.sp) }
             }
         }
         Spacer(Modifier.height(10.dp))
 
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp)).clickable { specMenu = true }.padding(12.dp)) {
-            Text("▾  ${spec.title}", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
+            ScienceText("▾  ${spec.title}", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
             DropdownMenu(expanded = specMenu, onDismissRequest = { specMenu = false }) {
                 (PhysicsFormulas.byGroup(group) + ExtraFormulas.byGroup(group)).forEach { s ->
                     DropdownMenuItem(
-                        text = { Text(s.title, fontFamily = FontFamily.Default, fontSize = 12.sp) },
+                        text = { ScienceText(s.title, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                         onClick = { spec = s; specMenu = false; result = "已切换：${s.expr}" }
                     )
                 }
             }
         }
-        Text(spec.expr, color = Ink, fontFamily = FontFamily.Default,
+        ScienceText(spec.expr, color = Ink, fontFamily = FontFamily.Default,
             fontSize = 13.sp, modifier = Modifier.padding(vertical = 8.dp))
         if (spec.note.isNotEmpty())
-            Text(spec.note, color = InkSoft, fontFamily = FontFamily.Default,
+            ScienceText(spec.note, color = InkSoft, fontFamily = FontFamily.Default,
                 fontSize = 11.sp, modifier = Modifier.padding(bottom = 6.dp))
 
         var showNotes by remember(spec.id) { mutableStateOf(false) }
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp))
             .clickable { showNotes = !showNotes }.padding(10.dp)) {
-            Text(if (showNotes) "收起符号注解" else "展开 ${spec.fields.size} 个符号的中文注解",
+            ScienceText(if (showNotes) "收起符号注解" else "展开 ${spec.fields.size} 个符号的中文注解",
                 color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
         if (showNotes) {
             val remark = SymbolNotes.formulaRemark(spec.id)
-            if (remark.isNotEmpty()) Text("适用条件：$remark", color = InkSoft, fontSize = 11.sp,
+            if (remark.isNotEmpty()) ScienceText("适用条件：$remark", color = InkSoft, fontSize = 11.sp,
                 lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
             spec.fields.forEach { f ->
-                Text("· ${SymbolNotes.oneLine(SymbolNotes.noteForField(spec, f))}",
+                ScienceText("· ${SymbolNotes.oneLine(SymbolNotes.noteForField(spec, f))}",
                     color = Ink, fontSize = 11.sp, lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 4.dp))
             }
@@ -583,10 +584,11 @@ private fun FormulaSolverCard() {
 
         spec.fields.forEachIndexed { i, f ->
             OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
                 value = values[i],
                 onValueChange = { v -> values = values.toMutableList().also { it[i] = v } },
-                label = { Text("${f.label}  ${if (f.unit.isEmpty()) "" else "(${f.unit})"}", fontSize = 11.sp, fontFamily = FontFamily.Default) },
-                placeholder = { Text("留空 = 求这个量", fontSize = 11.sp) },
+                label = { ScienceText("${f.label}  ${if (f.unit.isEmpty()) "" else "(${f.unit})"}", fontSize = 11.sp, fontFamily = FontFamily.Default) },
+                placeholder = { ScienceText("留空 = 求这个量", fontSize = 11.sp) },
                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
                 singleLine = true, colors = labFieldColors(),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
@@ -625,7 +627,7 @@ private fun FormulaSolverCard() {
             },
             colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("求解", color = Accent, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
+        ) { ScienceText("求解", color = Accent, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Default) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
@@ -652,18 +654,19 @@ private fun UnitConverterCard() {
 
     LabCard("单位换算", "选择物理量、源单位与目标单位") {
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp)).clickable { menuGroup = true }.padding(12.dp)) {
-            Text("▾  类别：$group", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
+            ScienceText("▾  类别：$group", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
             DropdownMenu(expanded = menuGroup, onDismissRequest = { menuGroup = false }) {
                 groupNames.forEach { g ->
-                    DropdownMenuItem(text = { Text(g, fontFamily = FontFamily.Default, fontSize = 12.sp) },
+                    DropdownMenuItem(text = { ScienceText(g, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                         onClick = { group = g; menuGroup = false })
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
             value = value, onValueChange = { value = it },
-            label = { Text("数值", fontSize = 11.sp) }, singleLine = true, colors = labFieldColors(),
+            label = { ScienceText("数值", fontSize = 11.sp) }, singleLine = true, colors = labFieldColors(),
             textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default, fontSize = 13.sp),
             modifier = Modifier.fillMaxWidth()
         )
@@ -675,12 +678,12 @@ private fun UnitConverterCard() {
                         .clickable { if (isFrom) menuFrom = true else menuTo = true }
                         .padding(12.dp), contentAlignment = Alignment.Center
                 ) {
-                    Text(if (isFrom) "从 $from" else "到 $to", color = Ink,
+                    ScienceText(if (isFrom) "从 $from" else "到 $to", color = Ink,
                         fontFamily = FontFamily.Default, fontSize = 13.sp)
                     DropdownMenu(expanded = if (isFrom) menuFrom else menuTo,
                         onDismissRequest = { if (isFrom) menuFrom = false else menuTo = false }) {
                         units.forEach { u ->
-                            DropdownMenuItem(text = { Text(u, fontFamily = FontFamily.Default, fontSize = 12.sp) },
+                            DropdownMenuItem(text = { ScienceText(u, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                                 onClick = { if (isFrom) { from = u; menuFrom = false } else { to = u; menuTo = false } })
                         }
                     }
@@ -700,7 +703,7 @@ private fun UnitConverterCard() {
             },
             colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
             shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()
-        ) { Text("换算", color = Brand, fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold) }
+        ) { ScienceText("换算", color = Brand, fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold) }
         Spacer(Modifier.height(8.dp))
         ResultBox(result)
     }
@@ -711,8 +714,8 @@ private fun ConstantsCard() {
     LabCard("物理常量表（离线）", "SI 单位，全部内置，无网络请求") {
         PhysConstants.table.forEach { (name, value, unit) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(name, color = Ink, fontFamily = FontFamily.Default, fontSize = 11.sp, modifier = Modifier.weight(1f))
-                Text("$value $unit", color = Brand, fontFamily = FontFamily.Default, fontSize = 11.sp)
+                ScienceText(name, color = Ink, fontFamily = FontFamily.Default, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                ScienceText("$value $unit", color = Brand, fontFamily = FontFamily.Default, fontSize = 11.sp)
             }
         }
     }

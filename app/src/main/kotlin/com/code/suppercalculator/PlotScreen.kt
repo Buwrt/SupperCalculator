@@ -46,7 +46,7 @@ fun PlotScreen() {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 value = expression, onValueChange = { expression = it },
-                label = { Text("输入函数 (如 sin(x), x^2)") }, modifier = Modifier.weight(1f),
+                label = { ScienceText("输入函数 (如 sin(x), x^2)") }, modifier = Modifier.weight(1f),
                 textStyle = LocalTextStyle.current.copy(fontFamily = FontFamily.Default), singleLine = true,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Brand, unfocusedBorderColor = Hairline)
             )
@@ -55,7 +55,7 @@ fun PlotScreen() {
                 onClick = { activeExpression = expression; tapX = null; infoText = "已绘制 y = $expression" },
                 colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.12f)),
                 shape = RoundedCornerShape(12.dp), modifier = Modifier.height(56.dp)
-            ) { Text("绘制", color = Accent, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+            ) { ScienceText("绘制", color = Accent, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         }
         
         // 快捷输入按钮
@@ -133,7 +133,7 @@ fun PlotScreen() {
         // 底部信息栏
         Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(50.dp).background(CardBg, RoundedCornerShape(8.dp)), contentAlignment = Alignment.CenterStart) {
-            Text(infoText, fontFamily = FontFamily.Default, color = Brand, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 12.dp).horizontalScroll(scrollState))
+            ScienceText(infoText, fontFamily = FontFamily.Default, color = Brand, fontSize = 14.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 12.dp).horizontalScroll(scrollState))
         }
     }
 }
@@ -142,6 +142,6 @@ fun PlotScreen() {
 @Composable
 fun PlotQuickBtn(text: String, onClick: () -> Unit) {
     Box(Modifier.background(CardBg, RoundedCornerShape(6.dp)).clickable { onClick() }.padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Text(text, color = Brand, fontFamily = FontFamily.Default, fontSize = 14.sp)
+        ScienceText(text, color = Brand, fontFamily = FontFamily.Default, fontSize = 14.sp)
     }
 }

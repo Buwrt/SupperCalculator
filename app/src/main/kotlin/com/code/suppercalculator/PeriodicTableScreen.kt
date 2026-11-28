@@ -32,15 +32,15 @@ fun PeriodicTableScreen() {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
-        Text("元素周期表", color = Brand, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-        Text("内置 1~92 号元素（氢 ~ 铀），点任意格子查看中文名、原子量、类别与常见化合价",
+        ScienceText("元素周期表", color = Brand, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        ScienceText("内置 1~92 号元素（氢 ~ 铀），点任意格子查看中文名、原子量、类别与常见化合价",
             color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
             modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
 
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text("搜符号 / 中文名 / 原子序数 / 类别（如 Fe、铁、26、卤素）", fontSize = 11.sp) },
+            label = { ScienceText("搜符号 / 中文名 / 原子序数 / 类别（如 Fe、铁、26、卤素）", fontSize = 11.sp) },
             singleLine = true,
             textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
             shape = RoundedCornerShape(12.dp),
@@ -48,7 +48,7 @@ fun PeriodicTableScreen() {
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(10.dp))
-        Text(if (query.isBlank()) "共 ${AtomicData.all.size} 种元素 · 按周期排列" else "找到 ${filtered.size} 种元素",
+        ScienceText(if (query.isBlank()) "共 ${AtomicData.all.size} 种元素 · 按周期排列" else "找到 ${filtered.size} 种元素",
             color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
 
         // ===== 选中元素详情 =====
@@ -62,14 +62,14 @@ fun PeriodicTableScreen() {
                         Box(Modifier.background(Brand.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
                             .padding(horizontal = 14.dp, vertical = 10.dp)) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("${e.number}", color = Brand, fontSize = 10.sp)
-                                Text(e.symbol, color = Brand, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                                ScienceText("${e.number}", color = Brand, fontSize = 10.sp)
+                                ScienceText(e.symbol, color = Brand, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("${e.nameCn}  ${e.symbol}", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("第 ${ElementMeta.periodOf(e.number)} 周期 · ${ElementMeta.categoryOf(e.number)}",
+                            ScienceText("${e.nameCn}  ${e.symbol}", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            ScienceText("第 ${ElementMeta.periodOf(e.number)} 周期 · ${ElementMeta.categoryOf(e.number)}",
                                 color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp))
                         }
                     }
@@ -86,10 +86,10 @@ fun PeriodicTableScreen() {
 
         // ===== 按周期分组的格子 =====
         if (groups.isEmpty()) {
-            Text("没有匹配的元素，换个词试试", color = InkSoft, fontSize = 13.sp)
+            ScienceText("没有匹配的元素，换个词试试", color = InkSoft, fontSize = 13.sp)
         }
         groups.forEach { (period, list) ->
-            Text("第 $period 周期 · ${list.size} 种", color = Brand, fontSize = 13.sp,
+            ScienceText("第 $period 周期 · ${list.size} 种", color = Brand, fontSize = 13.sp,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp, bottom = 7.dp))
             list.chunked(6).forEach { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -112,9 +112,9 @@ fun PeriodicTableScreen() {
                                 .padding(vertical = 7.dp, horizontal = 2.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("${el.number}", color = InkSoft, fontSize = 9.sp)
-                            Text(el.symbol, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text(el.nameCn, color = InkSoft, fontSize = 9.sp, maxLines = 1)
+                            ScienceText("${el.number}", color = InkSoft, fontSize = 9.sp)
+                            ScienceText(el.symbol, color = tint, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            ScienceText(el.nameCn, color = InkSoft, fontSize = 9.sp, maxLines = 1)
                         }
                     }
                     repeat(6 - row.size) { Spacer(Modifier.weight(1f)) }
@@ -124,7 +124,7 @@ fun PeriodicTableScreen() {
         }
 
         Spacer(Modifier.height(14.dp))
-        Text("说明：镧系（57~71）归入第 6 周期、锕系（89~92）归入第 7 周期；相对原子质量为 IUPAC 常规值。常见化合价只列中学教材常用元素，其余标注「见教材」。全部数据随 App 离线内置，不联网。",
+        ScienceText("说明：镧系（57~71）归入第 6 周期、锕系（89~92）归入第 7 周期；相对原子质量为 IUPAC 常规值。常见化合价只列中学教材常用元素，其余标注「见教材」。全部数据随 App 离线内置，不联网。",
             color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp)
         Spacer(Modifier.height(20.dp))
     }
@@ -133,7 +133,7 @@ fun PeriodicTableScreen() {
 @Composable
 private fun DetailRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Text(label, color = InkSoft, fontSize = 12.sp, modifier = Modifier.width(96.dp))
-        Text(value, color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+        ScienceText(label, color = InkSoft, fontSize = 12.sp, modifier = Modifier.width(96.dp))
+        ScienceText(value, color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
     }
 }

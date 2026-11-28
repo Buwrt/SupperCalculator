@@ -68,12 +68,12 @@ fun EquationScreen() {
     }
 
     Column(Modifier.fillMaxSize().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("方程求解", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
+        ScienceText("方程求解", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 20.dp, bottom = 20.dp))
         
         OutlinedTextField(
             value = equation, 
             onValueChange = { equation = it }, 
-            label = { Text("输入方程 (例: x^2 - 5x + 6 = 0)") }, 
+            label = { ScienceText("输入方程 (例: x^2 - 5x + 6 = 0)") }, 
             textStyle = LocalTextStyle.current.copy(fontSize = 18.sp, fontFamily = FontFamily.Default, textAlign = TextAlign.Center), 
             modifier = Modifier.fillMaxWidth(), 
             shape = RoundedCornerShape(12.dp), 
@@ -88,7 +88,7 @@ fun EquationScreen() {
             shape = RoundedCornerShape(12.dp), 
             colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.2f))
         ) { 
-            Text("求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
+            ScienceText("求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 16.sp) 
         }
         
         Spacer(Modifier.height(40.dp))
@@ -97,7 +97,7 @@ fun EquationScreen() {
             Modifier.fillMaxWidth().weight(1f).background(CardBg, RoundedCornerShape(12.dp)), 
             contentAlignment = Alignment.Center
         ) {
-            Text(result, fontSize = 24.sp, fontFamily = FontFamily.Default, color = Accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            ScienceText(result, fontSize = 24.sp, fontFamily = FontFamily.Default, color = Accent, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         }
     }
 }

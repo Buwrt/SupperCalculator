@@ -62,10 +62,10 @@ fun MainScreen() {
         containerColor = PageBg,
         topBar = {
             TopAppBar(
-                title = { Text("超级计算器", color = Brand, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
+                title = { ScienceText("超级计算器", color = Brand, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
                 actions = {
                     IconButton(onClick = { showSettingsSheet = true }) {
-                        Text("⚙", color = Brand, fontSize = 20.sp)
+                        ScienceText("⚙", color = Brand, fontSize = 20.sp)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -99,14 +99,14 @@ fun MainScreen() {
             scrimColor = Color.Black.copy(alpha = 0.32f)
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-                Text("设置", color = Brand, fontFamily = FontFamily.Default,
+                ScienceText("设置", color = Brand, fontFamily = FontFamily.Default,
                     fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("全部计算均在本机完成，不联网、不上传任何数据",
+                ScienceText("全部计算均在本机完成，不联网、不上传任何数据",
                     color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 Spacer(Modifier.height(24.dp))
 
-                Text("三角函数角度模式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
-                Text("影响 sin / cos / tan 及反三角函数的输入与输出单位",
+                ScienceText("三角函数角度模式", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+                ScienceText("影响 sin / cos / tan 及反三角函数的输入与输出单位",
                     color = InkSoft, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(12.dp))
                 Row(
@@ -123,9 +123,9 @@ fun MainScreen() {
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("角度制", color = if (GlobalSettings.isDEG) Brand else Ink,
+                            ScienceText("角度制", color = if (GlobalSettings.isDEG) Brand else Ink,
                                 fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text("DEG · 0°~360°", color = InkSoft, fontSize = 11.sp)
+                            ScienceText("DEG · 0°~360°", color = InkSoft, fontSize = 11.sp)
                         }
                     }
                     Box(
@@ -137,16 +137,16 @@ fun MainScreen() {
                         contentAlignment = Alignment.Center
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("弧度制", color = if (!GlobalSettings.isDEG) Brand else Ink,
+                            ScienceText("弧度制", color = if (!GlobalSettings.isDEG) Brand else Ink,
                                 fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                            Text("RAD · 0~2π", color = InkSoft, fontSize = 11.sp)
+                            ScienceText("RAD · 0~2π", color = InkSoft, fontSize = 11.sp)
                         }
                     }
                 }
 
                 HorizontalDivider(modifier = Modifier.padding(vertical = 20.dp), color = Hairline)
 
-                Text(
+                ScienceText(
                     "关于与开源声明",
                     color = Ink,
                     fontSize = 15.sp,
@@ -164,9 +164,9 @@ fun MainScreen() {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = CardBg,
-            title = { Text("超级计算器 v2.6.1", color = Brand, fontWeight = FontWeight.Bold) },
+            title = { ScienceText("超级计算器 v2.6.2", color = Brand, fontWeight = FontWeight.Bold) },
             text = {
-                Text(
+                ScienceText(
                     "完全离线、零权限的 Android 原生科学计算器。\n\n" +
                     "综合解题台：一个输入框进去，分析归分析、结果归结果\n" +
                     "  · ① 分析解析：输入类型、求解路径、识别题型、数值变量、自动列式\n" +
@@ -178,7 +178,8 @@ fun MainScreen() {
                     "物理：48 个可反解公式（含转动、流体、交流、近代物理）、单位换算、常量表\n" +
                     "符号注解：国际通用符号保留，每个都有中文名、含义与单位\n" +
                     "v2.6：配平结果改成清晰方程式 + 中文说明；新增方程式查询与元素周期表\n" +
-                    "v2.6.1：再补逐元素原子守恒校验表，左右个数一眼能核对\n\n" +
+                    "v2.6.1：再补逐元素原子守恒校验表，左右个数一眼能核对\n" +
+                    "v2.6.2：化学式小数字（下标）与上标全 App 统一显示，输入框里也能看见\n\n" +
                     "基于 GPL-3.0 开源协议，源码与安装包同仓库发布。",
                     color = Ink,
                     fontSize = 14.sp,
@@ -187,7 +188,7 @@ fun MainScreen() {
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) {
-                    Text("知道了", color = Brand, fontWeight = FontWeight.Bold)
+                    ScienceText("知道了", color = Brand, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -200,12 +201,12 @@ fun RowScope.TabItem(label: String, isSelected: Boolean, onClick: () -> Unit) {
         selected = isSelected,
         onClick = onClick,
         icon = {
-            Text(if (isSelected) "●" else "○",
+            ScienceText(if (isSelected) "●" else "○",
                 color = if (isSelected) Brand else InkSoft,
                 fontSize = 11.sp)
         },
         label = {
-            Text(label,
+            ScienceText(label,
                 fontFamily = FontFamily.Default,
                 fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,

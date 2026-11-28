@@ -214,8 +214,8 @@ fun WorkbenchScreen() {
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
-        Text("综合解题台", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("一个输入框进去，分析归分析、结果归结果", color = InkSoft, fontSize = 12.sp,
+        ScienceText("综合解题台", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        ScienceText("一个输入框进去，分析归分析、结果归结果", color = InkSoft, fontSize = 12.sp,
             lineHeight = 18.sp, modifier = Modifier.padding(top = 5.dp, bottom = 14.dp))
 
         // ================= 唯一输入 =================
@@ -229,15 +229,16 @@ fun WorkbenchScreen() {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.background(Brand.copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                         .padding(horizontal = 8.dp, vertical = 3.dp)) {
-                        Text("输入", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        ScienceText("输入", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(8.dp))
-                    Text("把任何数理化内容贴这里", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    ScienceText("把任何数理化内容贴这里", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
                     value = question, onValueChange = { question = it },
-                    placeholder = { Text("例如：笼子里有鸡和兔，共 20 个头、56 只脚，各几只？\n也可贴方程组：x+y=20 换行 2x+4y=56\n或算式、36 km/h 换成 m/s、配平 C2H6+O2=CO2+H2O", fontSize = 12.sp, lineHeight = 18.sp, color = InkSoft) },
+                    placeholder = { ScienceText("例如：笼子里有鸡和兔，共 20 个头、56 只脚，各几只？\n也可贴方程组：x+y=20 换行 2x+4y=56\n或算式、36 km/h 换成 m/s、配平 C2H6+O2=CO2+H2O", fontSize = 12.sp, lineHeight = 18.sp, color = InkSoft) },
                     textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, lineHeight = 21.sp),
                     colors = labFieldColorsLocal(), shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(), minLines = 4
@@ -248,21 +249,21 @@ fun WorkbenchScreen() {
                         onClick = { analyze(question) },
                         colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.14f)),
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(2f)
-                    ) { Text("分析并求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+                    ) { ScienceText("分析并求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
                     Button(
                         onClick = { question = ""; clearResult(); notice = "已清空，可以重新输入。" },
                         colors = ButtonDefaults.buttonColors(containerColor = PageBg),
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)
-                    ) { Text("清空", color = InkSoft, fontSize = 14.sp) }
+                    ) { ScienceText("清空", color = InkSoft, fontSize = 14.sp) }
                 }
-                Text("支持：中文应用题 · 多行方程组 · 算式与函数 · 单位换算 · 化学配平 · 公式关键词",
+                ScienceText("支持：中文应用题 · 多行方程组 · 算式与函数 · 单位换算 · 化学配平 · 公式关键词",
                     color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 10.dp))
             }
         }
 
         Spacer(Modifier.height(8.dp))
-        Text(notice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
+        ScienceText(notice, color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
             modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp))
 
         // ================= ① 分析解析（单独一块）=================
@@ -270,8 +271,8 @@ fun WorkbenchScreen() {
         if (a != null) {
             SectionCard("① 分析解析", "这里只放「从输入里读出了什么」，不含任何计算步骤") {
                 if (!a.recognized) {
-                    Text("输入类型：${a.inputType}", color = Ink, fontSize = 13.sp)
-                    Text("暂未匹配到题型。可点下方「更多工具」里的例题，或把题目写得更具体一些。",
+                    ScienceText("输入类型：${a.inputType}", color = Ink, fontSize = 13.sp)
+                    ScienceText("暂未匹配到题型。可点下方「更多工具」里的例题，或把题目写得更具体一些。",
                         color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 8.dp))
                 } else {
@@ -286,23 +287,23 @@ fun WorkbenchScreen() {
                         Spacer(Modifier.height(10.dp))
                         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(12.dp)) {
                             Column {
-                                Text("自动列出的方程 / 算式", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                ScienceText("自动列出的方程 / 算式", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                 a.equations.forEach { eq ->
-                                    Text(eq, color = Ink, fontSize = 13.sp, lineHeight = 20.sp,
+                                    ScienceText(eq, color = Ink, fontSize = 13.sp, lineHeight = 20.sp,
                                         modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
                         }
                     }
                     if (a.tip.isNotEmpty()) {
-                        Text("补充说明：${a.tip}", color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                        ScienceText("补充说明：${a.tip}", color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                             modifier = Modifier.padding(top = 10.dp))
                     }
                 }
             }
         } else {
             SectionCard("① 分析解析", "还没开始分析") {
-                Text("在上面输入框写点内容并点「分析并求解」，识别结果会只出现在这里。",
+                ScienceText("在上面输入框写点内容并点「分析并求解」，识别结果会只出现在这里。",
                     color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
@@ -314,14 +315,14 @@ fun WorkbenchScreen() {
                 if (resultQuestions.isNotEmpty()) {
                     Box(Modifier.fillMaxWidth().background(Accent.copy(alpha = 0.07f), RoundedCornerShape(12.dp)).padding(14.dp)) {
                         Column {
-                            Text("逐问解答（共 ${resultQuestions.size} 问）", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            ScienceText("逐问解答（共 ${resultQuestions.size} 问）", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                             resultQuestions.forEachIndexed { i, sa ->
                                 Column(Modifier.padding(top = 10.dp)) {
-                                    Text("第 ${i + 1} 问：${sa.question}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
-                                    Text("答：${sa.answer}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                    ScienceText("第 ${i + 1} 问：${sa.question}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                                    ScienceText("答：${sa.answer}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 20.sp, modifier = Modifier.padding(top = 3.dp))
                                     if (sa.basis.isNotEmpty())
-                                        Text(sa.basis, color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+                                        ScienceText(sa.basis, color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                                             modifier = Modifier.padding(top = 3.dp))
                                 }
                             }
@@ -334,25 +335,25 @@ fun WorkbenchScreen() {
                     Spacer(Modifier.height(10.dp))
                     Box(Modifier.fillMaxWidth().background(Brand.copy(alpha = 0.08f), RoundedCornerShape(12.dp)).padding(14.dp)) {
                         Column {
-                            Text("结果解读", color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Text(resultConclusion, color = Ink, fontSize = 14.sp, lineHeight = 21.sp,
+                            ScienceText("结果解读", color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            ScienceText(resultConclusion, color = Ink, fontSize = 14.sp, lineHeight = 21.sp,
                                 modifier = Modifier.padding(top = 6.dp))
                         }
                     }
                 }
                 if (resultTip.isNotEmpty()) {
-                    Text(resultTip, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                    ScienceText(resultTip, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                         modifier = Modifier.padding(top = 9.dp))
                 }
                 if (plotHint.isNotEmpty()) {
-                    Text("画图建议：把「${plotHint}」送进「首页 → 函数绘图」即可看到曲线。",
+                    ScienceText("画图建议：把「${plotHint}」送进「首页 → 函数绘图」即可看到曲线。",
                         color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                         modifier = Modifier.padding(top = 8.dp))
                 }
             }
         } else {
             SectionCard("② 求解结果", "还没开始求解") {
-                Text("求解步骤和结论只会放在这一块，不会和上面的分析信息混在一起。",
+                ScienceText("求解步骤和结论只会放在这一块，不会和上面的分析信息混在一起。",
                     color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp)
             }
         }
@@ -368,12 +369,12 @@ fun WorkbenchScreen() {
                 Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp))
                     .clickable { toolsOpen = !toolsOpen }.padding(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (toolsOpen) "▾" else "▸", color = Brand, fontSize = 14.sp)
+                        ScienceText(if (toolsOpen) "▾" else "▸", color = Brand, fontSize = 14.sp)
                         Spacer(Modifier.width(8.dp))
                         Column {
-                            Text(if (toolsOpen) "收起更多工具" else "更多工具（点开）",
+                            ScienceText(if (toolsOpen) "收起更多工具" else "更多工具（点开）",
                                 color = Brand, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("例题、自由列式、公式速查、单位换算、符号注解、参数调整都在这里，不占主界面",
+                            ScienceText("例题、自由列式、公式速查、单位换算、符号注解、参数调整都在这里，不占主界面",
                                 color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                                 modifier = Modifier.padding(top = 3.dp))
                         }
@@ -382,20 +383,20 @@ fun WorkbenchScreen() {
 
                 if (toolsOpen) {
                     Spacer(Modifier.height(14.dp))
-                    Text("例题 · 点一下填入上方输入框", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("不再各弹各的结果，统一走同一个输入框 → 分析 → 求解",
+                    ScienceText("例题 · 点一下填入上方输入框", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    ScienceText("不再各弹各的结果，统一走同一个输入框 → 分析 → 求解",
                         color = InkSoft, fontSize = 11.sp, modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         GeneralSolver.examples.forEach { (label, text) ->
                             Box(Modifier.background(PageBg, RoundedCornerShape(10.dp))
                                 .clickable { question = text; analyze(text) }
                                 .padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                Text(label, color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                ScienceText(label, color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
-                    Text("跨学科长链例题", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    ScienceText("跨学科长链例题", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ScienceWorkbench.cases.forEach { c ->
@@ -406,35 +407,36 @@ fun WorkbenchScreen() {
                                     analyze(c.example)
                                 }
                                 .padding(horizontal = 12.dp, vertical = 9.dp)) {
-                                Text(c.title, color = Accent, fontSize = 12.sp)
+                                ScienceText(c.title, color = Accent, fontSize = 12.sp)
                             }
                         }
                     }
 
                     Spacer(Modifier.height(16.dp))
-                    Text("自由列式 · 方程组", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("方程组其实可以直接贴进上方主输入框（换行或分号分隔）。这里只提供一个示例快捷填入，不再开第二个求解按钮。",
+                    ScienceText("自由列式 · 方程组", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    ScienceText("方程组其实可以直接贴进上方主输入框（换行或分号分隔）。这里只提供一个示例快捷填入，不再开第二个求解按钮。",
                         color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                         modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
                     Button(
                         onClick = { question = freeEq; analyze(freeEq) },
                         colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.10f)),
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                    ) { Text("把示例方程组填入主输入框并求解", color = Accent, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
+                    ) { ScienceText("把示例方程组填入主输入框并求解", color = Accent, fontWeight = FontWeight.Bold, fontSize = 13.sp) }
 
                     // 模板题的参数调整（仅命中跨学科模板时才出现）
                     val c = pickedCase
                     if (c != null) {
                         Spacer(Modifier.height(16.dp))
-                        Text("调整参数重算 · ${c.title}", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        Text("改完点重算，结果仍回到上面的「② 求解结果」，不会新开一块。",
+                        ScienceText("调整参数重算 · ${c.title}", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        ScienceText("改完点重算，结果仍回到上面的「② 求解结果」，不会新开一块。",
                             color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                             modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
                         c.params.forEach { p ->
                             OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
                                 value = params[p.key] ?: p.defaultValue,
                                 onValueChange = { v -> params = params.toMutableMap().also { it[p.key] = v } },
-                                label = { Text("${p.label}${if (p.unit.isEmpty()) "" else "（${p.unit}）"}", fontSize = 11.sp) },
+                                label = { ScienceText("${p.label}${if (p.unit.isEmpty()) "" else "（${p.unit}）"}", fontSize = 11.sp) },
                                 textStyle = LocalTextStyle.current.copy(fontSize = 13.sp),
                                 singleLine = true, colors = labFieldColorsLocal(),
                                 modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
@@ -445,11 +447,11 @@ fun WorkbenchScreen() {
                             onClick = { runCase(c, params) },
                             colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
                             shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-                        ) { Text("按此参数重算", color = Brand, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                        ) { ScienceText("按此参数重算", color = Brand, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                     }
 
                     Spacer(Modifier.height(16.dp))
-                    Text("独立工具（与上方解题输入框互不影响）", color = InkSoft, fontSize = 11.sp,
+                    ScienceText("独立工具（与上方解题输入框互不影响）", color = InkSoft, fontSize = 11.sp,
                         modifier = Modifier.padding(bottom = 8.dp))
                     FormulaLookupCard()
                     UnitEngineCard()
@@ -457,9 +459,9 @@ fun WorkbenchScreen() {
 
                     if (favorites.isNotEmpty()) {
                         Spacer(Modifier.height(12.dp))
-                        Text("已收藏的常用题", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        ScienceText("已收藏的常用题", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         favorites.forEach {
-                            Text("· $it", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp))
+                            ScienceText("· $it", color = Ink, fontSize = 12.sp, modifier = Modifier.padding(vertical = 3.dp))
                         }
                     }
                 }
@@ -473,8 +475,8 @@ fun WorkbenchScreen() {
 @Composable
 private fun AnalysisRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Text(label, color = InkSoft, fontSize = 12.sp, modifier = Modifier.width(76.dp))
-        Text(value, color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
+        ScienceText(label, color = InkSoft, fontSize = 12.sp, modifier = Modifier.width(76.dp))
+        ScienceText(value, color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f))
     }
 }
 
@@ -489,18 +491,18 @@ private fun StepCard(s: SolveStep, index: Int) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.background(subjectColor(s.subject).copy(alpha = 0.12f), RoundedCornerShape(6.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    Text(s.subject, color = subjectColor(s.subject), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    ScienceText(s.subject, color = subjectColor(s.subject), fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(8.dp))
-                Text("${index + 1}. ${s.title}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                ScienceText("${index + 1}. ${s.title}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(7.dp))
-            Text("公式：${s.formula}", color = Brand, fontSize = 13.sp)
-            Text("代入：${s.substitution}", color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
+            ScienceText("公式：${s.formula}", color = Brand, fontSize = 13.sp)
+            ScienceText("代入：${s.substitution}", color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
                 modifier = Modifier.padding(top = 4.dp))
-            Text("得到：${s.result}", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            ScienceText("得到：${s.result}", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 4.dp))
-            Text(s.explain, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+            ScienceText(s.explain, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                 modifier = Modifier.padding(top = 5.dp))
         }
     }
@@ -515,8 +517,8 @@ private fun SectionCard(title: String, subtitle: String, content: @Composable Co
         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp)
     ) {
         Column(Modifier.padding(16.dp)) {
-            Text(title, color = Brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = InkSoft, fontSize = 12.sp, lineHeight = 17.sp,
+            ScienceText(title, color = Brand, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            ScienceText(subtitle, color = InkSoft, fontSize = 12.sp, lineHeight = 17.sp,
                 modifier = Modifier.padding(top = 5.dp))
             Spacer(Modifier.height(14.dp))
             content()
@@ -538,32 +540,33 @@ private fun FormulaLookupCard() {
 
     SectionCard("公式速查 · 带符号注解", "48 个公式（基础 24 + 补充 24），点公式展开每个符号的中文说明") {
         OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
             value = query, onValueChange = { query = it },
-            label = { Text("搜公式或符号，如 理想气体 / 谐振 / 压强", fontSize = 11.sp) },
+            label = { ScienceText("搜公式或符号，如 理想气体 / 谐振 / 压强", fontSize = 11.sp) },
             singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 13.sp),
             colors = labFieldColorsLocal(), modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(10.dp))
-        if (results.isEmpty()) Text("没有匹配的公式，换个词试试", color = InkSoft, fontSize = 12.sp)
+        if (results.isEmpty()) ScienceText("没有匹配的公式，换个词试试", color = InkSoft, fontSize = 12.sp)
         results.forEach { spec ->
             val open = expandedId == spec.id
             Column(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp))
                 .clickable { expandedId = if (open) null else spec.id }
                 .padding(12.dp)) {
-                Text("${spec.group} · ${spec.title}", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                Text(spec.expr, color = Brand, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+                ScienceText("${spec.group} · ${spec.title}", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                ScienceText(spec.expr, color = Brand, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
                 if (open) {
                     Spacer(Modifier.height(8.dp))
                     val remark = SymbolNotes.formulaRemark(spec.id)
-                    if (remark.isNotEmpty()) Text("适用条件：${remark}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
-                    if (spec.note.isNotEmpty()) Text("说明：${spec.note}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                    if (remark.isNotEmpty()) ScienceText("适用条件：${remark}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                    if (spec.note.isNotEmpty()) ScienceText("说明：${spec.note}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
                     spec.fields.forEach { f ->
                         val n = SymbolNotes.noteForField(spec, f)
-                        Text("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp, lineHeight = 16.sp,
+                        ScienceText("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp, lineHeight = 16.sp,
                             modifier = Modifier.padding(top = 4.dp))
                     }
                 } else {
-                    Text("点开查看 ${spec.fields.size} 个符号的中文注解", color = InkSoft, fontSize = 11.sp,
+                    ScienceText("点开查看 ${spec.fields.size} 个符号的中文注解", color = InkSoft, fontSize = 11.sp,
                         modifier = Modifier.padding(top = 4.dp))
                 }
             }
@@ -581,15 +584,17 @@ private fun UnitEngineCard() {
 
     SectionCard("量纲与单位引擎", "所有输入都带单位；自动换算、自动挑量级，还能校验公式两边量纲是否一致") {
         OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
             value = input, onValueChange = { input = it },
-            label = { Text("带单位的量，如 36 km/h、2.5 mol/L、300 K、5 L", fontSize = 11.sp) },
+            label = { ScienceText("带单位的量，如 36 km/h、2.5 mol/L、300 K、5 L", fontSize = 11.sp) },
             singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 13.sp),
             colors = labFieldColorsLocal(), modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(
+            visualTransformation = ChemicalVisualTransformation,
             value = target, onValueChange = { target = it },
-            label = { Text("目标单位，如 m/s、kPa、J、eV、m³", fontSize = 11.sp) },
+            label = { ScienceText("目标单位，如 m/s、kPa、J、eV、m³", fontSize = 11.sp) },
             singleLine = true, textStyle = LocalTextStyle.current.copy(fontSize = 13.sp),
             colors = labFieldColorsLocal(), modifier = Modifier.fillMaxWidth()
         )
@@ -603,22 +608,22 @@ private fun UnitEngineCard() {
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
                 shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)
-            ) { Text("换算", color = Brand, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+            ) { ScienceText("换算", color = Brand, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
             Button(
                 onClick = { check = UnitEngine.dimensionCheck("1 J", "1 kJ") + "；" + UnitEngine.dimensionCheck("1 J", "1 N") },
                 colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.10f)),
                 shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)
-            ) { Text("量纲校验", color = Accent, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+            ) { ScienceText("量纲校验", color = Accent, fontWeight = FontWeight.Bold, fontSize = 14.sp) }
         }
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(12.dp)) {
             Column {
-                Text(output, color = Accent, fontSize = 13.sp, lineHeight = 19.sp)
-                if (check.isNotEmpty()) Text(check, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                ScienceText(output, color = Accent, fontSize = 13.sp, lineHeight = 19.sp)
+                if (check.isNotEmpty()) ScienceText(check, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                     modifier = Modifier.padding(top = 6.dp))
             }
         }
-        Text("跨学科桥梁：mol/L ↔ Pa 需借助 PV=nRT（解题台「浓度与压强」题型）；J ↔ eV 用元电荷换算；kJ/mol ↔ J 用物质的量连接。",
+        ScienceText("跨学科桥梁：mol/L ↔ Pa 需借助 PV=nRT（解题台「浓度与压强」题型）；J ↔ eV 用元电荷换算；kJ/mol ↔ J 用物质的量连接。",
             color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 10.dp))
     }
 }
@@ -629,23 +634,23 @@ private fun SymbolNotesCard() {
     SectionCard("符号注解表", "国际通用符号保留，但每一个都有中文名、含义与单位") {
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp))
             .clickable { open = !open }.padding(12.dp)) {
-            Text(if (open) "收起注解表" else "展开注解表（数学与统计 / 物理通用 / 化学通用 / 键盘符号）",
+            ScienceText(if (open) "收起注解表" else "展开注解表（数学与统计 / 物理通用 / 化学通用 / 键盘符号）",
                 color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         if (open) {
             Spacer(Modifier.height(10.dp))
             SymbolNotes.groups.forEach { (group, notes) ->
-                Text(group, color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                ScienceText(group, color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
                 notes.forEach { n ->
-                    Text("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp,
+                    ScienceText("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp,
                         lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
                 }
             }
-            Text("键盘符号", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            ScienceText("键盘符号", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 8.dp, bottom = 4.dp))
             SymbolNotes.keyboard.forEach { n ->
-                Text("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp,
+                ScienceText("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp,
                     lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
             }
         }
