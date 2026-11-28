@@ -47,11 +47,36 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # 失败时把 Gradle 关键错误回显为 annotations，便于在不下载日志包的情况下定位问题
       - name: Run JVM unit tests
-        run: gradle test --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set +e
+          gradle test --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-test.log
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            {
+              grep -nE "(^e: |error:|FAILURE|What went wrong|Execution failed|FAILED|Caused by:|Unresolved reference|None of the following|Could not|Task .* not found)" /tmp/gradle-test.log | head -n 25
+              echo "--- tail ---"
+              tail -n 18 /tmp/gradle-test.log
+            } | head -n 42 | while IFS= read -r l; do echo "::error::$l"; done
+          fi
+          exit "$CODE"
 
       - name: Build signed release APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set +e
+          gradle assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/gradle-apk.log
+          CODE=${PIPESTATUS[0]}
+          if [ "$CODE" -ne 0 ]; then
+            {
+              grep -nE "(^e: |error:|FAILURE|What went wrong|Execution failed|FAILED|Caused by:|Unresolved reference|Could not|Task .* not found)" /tmp/gradle-apk.log | head -n 25
+              echo "--- tail ---"
+              tail -n 18 /tmp/gradle-apk.log
+            } | head -n 42 | while IFS= read -r l; do echo "::error::$l"; done
+          fi
+          exit "$CODE"
 
       - name: Locate APK
         id: apk
