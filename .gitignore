@@ -8,6 +8,8 @@ captures/
 *.apk
 *.aab
 *.ap_
+# 发布包例外：用户要求源码与安装包同库可取
+!apk/app-release.apk
 
 # Signing（绝不入库）
 *.jks
