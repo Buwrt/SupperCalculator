@@ -162,12 +162,13 @@ class Matrix(val a: Array<DoubleArray>) {
         /** 解析 "1,2;3,4" 或 "1 2; 3 4" */
         fun parse(text: String): Matrix? = try {
             val rowsTxt = text.trim().split(";").filter { it.isNotBlank() }
-            if (rowsTxt.isEmpty()) return null
-            val data = rowsTxt.map { line ->
-                line.trim().split(Regex("[\\s,]+")).filter { it.isNotEmpty() }
-                    .map { it.toDouble() }.toDoubleArray()
-            }.toTypedArray()
-            Matrix(data)
+            if (rowsTxt.isEmpty()) null else {
+                val data = rowsTxt.map { line ->
+                    line.trim().split(Regex("[\\s,]+")).filter { it.isNotEmpty() }
+                        .map { it.toDouble() }.toDoubleArray()
+                }.toTypedArray()
+                Matrix(data)
+            }
         } catch (e: Exception) { null }
     }
 }
