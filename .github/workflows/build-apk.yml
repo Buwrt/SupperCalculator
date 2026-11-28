@@ -22,13 +22,26 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest 镜像自带 Android SDK（ANDROID_HOME + sdkmanager）。
+      # 不引入第三方 setup-android，避免其下载命令行工具失败导致整条流水线中断。
+      - name: Ensure Android SDK platform 35
+        shell: bash
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMGR" ]; then SDKMGR="$ANDROID_HOME/cmdline-tools/bin/sdkmanager"; fi
+          if [ ! -x "$SDKMGR" ]; then SDKMGR="$(command -v sdkmanager || true)"; fi
+          if [ -z "$SDKMGR" ]; then
+            echo "sdkmanager 未找到，SDK 根目录内容："
+            ls -la "$ANDROID_HOME" || true
+            exit 1
+          fi
+          echo "sdkmanager: $SDKMGR"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
+          "$SDKMGR" --list_installed | grep -E "platforms;android-35|build-tools;35" || true
 
-      - name: Install SDK platform and build tools
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
-
-      # 不依赖 gradle-wrapper.jar：直接由 setup-gradle 提供 Gradle 8.9
+      # 本仓库未分发 gradle-wrapper.jar（二进制）；由 setup-gradle 直接提供 Gradle 8.9
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -45,7 +58,10 @@ jobs:
         shell: bash
         run: |
           APK=$(find app/build/outputs/apk/release -name "*.apk" -type f | head -n 1)
-          if [ -z "$APK" ]; then echo "APK not found"; exit 1; fi
+          if [ -z "$APK" ]; then
+            echo "APK not found; tree:"; find app/build -maxdepth 4 -type f | head -n 40
+            exit 1
+          fi
           echo "path=$APK" >> "$GITHUB_OUTPUT"
           echo "APK: $APK"
 

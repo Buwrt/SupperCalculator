@@ -141,8 +141,8 @@ private fun MathLabScreen() {
         MultiFieldTool(
             title = "复数运算", subtitle = "分别填实部与虚部，运算符填 + - * /",
             labels = listOf("z₁ 实部", "z₁ 虚部", "z₂ 实部", "z₂ 虚部", "运算符 (+ - * /)"),
-            defaults = listOf("3", "4", "1", "-2", "+")
-        ) run@ { v ->
+            defaults = listOf("3", "4", "1", "-2", "+"),
+            onRun = run@ { v ->
             fun d(i: Int) = v[i].trim().toDouble()
             val a = Complex(d(0), d(1)); val b = Complex(d(2), d(3))
             val r = when (v[4].trim()) {
@@ -151,13 +151,14 @@ private fun MathLabScreen() {
             }
             "z₁ = $a\nz₂ = $b\n\n结果 = $r\n|结果| = ${fmtNum(r.modulus())}\n" +
                 "辐角 = ${fmtNum(r.argument())} rad\n共轭 = ${r.conjugate()}"
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "矩阵 / 线性方程组", subtitle = "矩阵用 1,2;3,4 格式；右端向量 b 用逗号分隔",
             labels = listOf("矩阵 A", "向量 b（可留空）"),
-            defaults = listOf("2,1;1,3", "5,10")
-        ) run@ { v ->
+            defaults = listOf("2,1;1,3", "5,10"),
+            onRun = run@ { v ->
             val A = Matrix.parse(v[0]) ?: return@run "矩阵解析失败，示例：1,2;3,4"
             val sb = StringBuilder()
             sb.append("A =\n$A\n\n")
@@ -176,13 +177,14 @@ private fun MathLabScreen() {
                 sb.append(if (x == null) "无解或奇异矩阵" else x.joinToString("\n") { fmtNum(it) })
             }
             sb.toString()
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "微积分数值工具", subtitle = "复用表达式引擎（支持 x、sin、ln、^、隐式乘如 2x）",
             labels = listOf("表达式 f(x)", "求导点 x", "积分下限 a", "积分上限 b", "求根区间 [l,r]"),
-            defaults = listOf("x^2", "3", "0", "3.141592653589793", "0,2")
-        ) run@ { v ->
+            defaults = listOf("x^2", "3", "0", "3.141592653589793", "0,2"),
+            onRun = run@ { v ->
             val expr = v[0].trim()
             val x = v[1].trim().toDouble()
             val a = v[2].trim().toDouble(); val b = v[3].trim().toDouble()
@@ -201,13 +203,14 @@ private fun MathLabScreen() {
             val ex = Calculus.extrema(expr, a, b)
             sb.append("极值粗扫：${if (ex.isEmpty()) "无" else ex.joinToString("; ") { "(${fmtNum(it.first)}, ${fmtNum(it.second)})" }}")
             sb.toString()
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "数论与组合", subtitle = "填整数 n、k、模 m；质因数分解与组合数自动给出",
             labels = listOf("整数 n", "整数 k", "模 m"),
-            defaults = listOf("360", "3", "1000")
-        ) run@ { v ->
+            defaults = listOf("360", "3", "1000"),
+            onRun = run@ { v ->
             val n = v[0].trim().toLong(); val k = v[1].trim().toInt(); val m = v[2].trim().toLong()
             "n = $n\n质因数分解：${NumberTheory.factorText(n)}\n" +
                 "是否素数：${NumberTheory.isPrime(n)}\n" +
@@ -216,13 +219,14 @@ private fun MathLabScreen() {
                 "C(n,k) = ${NumberTheory.comb(n.toInt(), k)}\n" +
                 "P(n,k) = ${NumberTheory.perm(n.toInt(), k)}\n" +
                 "n^k mod m = ${NumberTheory.modPow(n, k.toLong(), m)}"
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "统计与线性回归", subtitle = "点集格式：1,2 3,4 5,6 或 1,2;3,4;5,6",
             labels = listOf("点集 (x,y 空格/分号分隔)"),
-            defaults = listOf("0,1 1,3 2,5 3,7")
-        ) run@ { v ->
+            defaults = listOf("0,1 1,3 2,5 3,7"),
+            onRun = run@ { v ->
             val pts = Statistics.parsePoints(v[0]) ?: return@run "点集解析失败，示例：0,1 1,3 2,5"
             val xs = pts.map { it.first }; val ys = pts.map { it.second }
             val (slope, intercept) = Statistics.linearRegression(pts)
@@ -231,7 +235,8 @@ private fun MathLabScreen() {
                 "σ²(x) = ${fmtNum(Statistics.variance(xs))}    σ(x) = ${fmtNum(Statistics.stdDev(xs))}\n" +
                 "回归：y = ${fmtNum(slope)}x ${if (intercept >= 0) "+" else "-"} ${fmtNum(abs(intercept))}\n" +
                 "相关系数 r = ${fmtNum(Statistics.correlation(pts))}"
-        }
+            }
+        )
     }
 }
 
@@ -247,8 +252,8 @@ private fun ChemLabScreen() {
         MultiFieldTool(
             title = "摩尔质量与定量", subtitle = "复用配平器解析器，支持 Ca(OH)2 等嵌套括号",
             labels = listOf("化学式", "样品质量 m (g，可留空)"),
-            defaults = listOf("Ca(OH)2", "74.092")
-        ) run@ { v ->
+            defaults = listOf("Ca(OH)2", "74.092"),
+            onRun = run@ { v ->
             val f = v[0].trim()
             val M = ChemQuant.molarMass(f)
             val sb = StringBuilder()
@@ -267,14 +272,15 @@ private fun ChemLabScreen() {
                 sb.append("反算质量 = ${fmtNum(ChemQuant.molesToMass(n, f))} g")
             }
             sb.toString()
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "限量试剂与产率", subtitle = "示例 2H2+O2→2H2O：系数 2,1；投料 4,3；产物系数 2",
             labels = listOf("反应物系数 (逗号)", "各反应物投料 mol (逗号)", "反应物化学式 (逗号)",
                 "产物系数", "产物化学式", "产率 %"),
-            defaults = listOf("2,1", "4,3", "H2,O2", "2", "H2O", "85")
-        ) run@ { v ->
+            defaults = listOf("2,1", "4,3", "H2,O2", "2", "H2O", "85"),
+            onRun = run@ { v ->
             fun nums(s: String) = s.split(",").map { it.trim() }
             val coefs = nums(v[0]).map { it.toInt() }
             val feeds = nums(v[1]).map { it.toDouble() }
@@ -289,14 +295,15 @@ private fun ChemLabScreen() {
                 "理论产量：${fmtNum(r.theoreticalMoles)} mol = ${fmtNum(r.theoreticalMassG)} g\n" +
                 "实际产量 @${fmtNum(y)}% = ${fmtNum(r.actualMassG)} g\n" +
                 "产物摩尔质量 M($pf) = ${fmtNum(ChemQuant.molarMass(pf), 6)} g/mol"
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "溶液 · 浓度 · pH", subtitle = "稀释 C₁V₁=C₂V₂；弱酸近似 √(Ka·C)；pH↔[H⁺]",
             labels = listOf("C₁ (mol/L)", "V₁", "V₂（求 C₂）", "质量分数 w (0~1，可留空)",
                 "密度 g/mL", "弱酸 Ka", "弱酸浓度 C", "pH 或 [H⁺]"),
-            defaults = listOf("0.5", "0.25", "1", "", "1.0", "1.8e-5", "0.1", "3")
-        ) run@ { v ->
+            defaults = listOf("0.5", "0.25", "1", "", "1.0", "1.8e-5", "0.1", "3"),
+            onRun = run@ { v ->
             fun d(i: Int) = v[i].trim().toDoubleOrNull()
             val sb = StringBuilder()
             val c1 = d(0); val v1 = d(1); val v2 = d(2)
@@ -317,13 +324,14 @@ private fun ChemLabScreen() {
                 sb.append("[H⁺] = ${fmtNum(h)} mol/L   [OH⁻] = ${fmtNum(ChemConstants.KW / h)} mol/L")
             }
             sb.toString()
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "理想气体 PV = nRT", subtitle = "恰好留空一项作为未知量；P 用 Pa、V 用 L、T 用 K",
             labels = listOf("P (Pa)", "V (L)", "n (mol)", "T (K)"),
-            defaults = listOf("101325", "22.414", "1", "")
-        ) run@ { v ->
+            defaults = listOf("101325", "22.414", "1", ""),
+            onRun = run@ { v ->
             val keys = listOf("P", "V", "n", "T")
             val known = mutableMapOf<String, Double>()
             val blanks = mutableListOf<String>()
@@ -339,13 +347,14 @@ private fun ChemLabScreen() {
             "PV = nRT  (R = ${ChemConstants.R})\n\n${blanks[0]} = ${fmtNum(x)}\n\n" +
                 "校验：P·V(m³) = ${fmtNum((known["P"] ?: x) * (known["V"] ?: x) / 1000.0)}  " +
                 "nRT = ${fmtNum((known["n"] ?: x) * ChemConstants.R * (known["T"] ?: x))}"
-        }
+            }
+        )
 
         MultiFieldTool(
             title = "元素查询与氧化数", subtitle = "输入元素符号（如 Fe）或化学式（如 KMnO4）",
             labels = listOf("元素符号或化学式"),
-            defaults = listOf("KMnO4")
-        ) run@ { v ->
+            defaults = listOf("KMnO4"),
+            onRun = run@ { v ->
             val s = v[0].trim()
             val info = AtomicData.info(s)
             if (info != null) {
@@ -356,7 +365,8 @@ private fun ChemLabScreen() {
                 "化学式：$s\n氧化数（简化规则）：\n${Oxidation.describe(s)}\n\n" +
                     "摩尔质量 M = ${fmtNum(ChemQuant.molarMass(s), 6)} g/mol"
             }
-        }
+            }
+        )
     }
 }
 
