@@ -166,14 +166,16 @@ fun MainScreen() {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = CardBg,
-            title = { Text("超级计算器 v2.1", color = Brand, fontWeight = FontWeight.Bold) },
+            title = { Text("超级计算器 v2.2", color = Brand, fontWeight = FontWeight.Bold) },
             text = {
                 Text(
                     "完全离线、零权限的 Android 原生科学计算器。\n\n" +
+                    "综合解题台：一道题串起单位、化学、物理、数学的联动步骤\n" +
                     "首页：基础计算、函数绘图、精确分数、方程求解、根式化简\n" +
-                    "数学：复数、矩阵、微积分、数论、统计回归\n" +
-                    "化学：方程式配平、离线周期表、定量计算、溶液与气体\n" +
-                    "物理：24 个可反解公式、单位换算、常量表\n\n" +
+                    "数学：复数、矩阵、微积分、数论、统计、向量、概率、数列、数值方法\n" +
+                    "化学：配平、周期表、定量、电化学、热化学、电离平衡\n" +
+                    "物理：48 个可反解公式（含转动、流体、交流、近代物理）、单位换算、常量表\n" +
+                    "符号注解：国际通用符号保留，每个都有中文名、含义与单位\n\n" +
                     "基于 GPL-3.0 开源协议，源码与安装包同仓库发布。",
                     color = Ink,
                     fontSize = 14.sp,

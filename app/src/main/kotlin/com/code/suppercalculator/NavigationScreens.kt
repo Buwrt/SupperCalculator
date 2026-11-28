@@ -43,16 +43,18 @@ private fun SubTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit
 @Composable
 fun HomeScreen() {
     var sub by remember { mutableStateOf(0) }
-    val labels = listOf("基础计算", "函数绘图", "精确分数", "方程求解", "根式化简")
+    // v2.2：综合解题台放首位并设为默认，把原来按学科切开的能力串成一条解题链
+    val labels = listOf("综合解题", "基础计算", "函数绘图", "精确分数", "方程求解", "根式化简")
     Column(Modifier.fillMaxSize()) {
         SubTabs(labels, sub) { sub = it }
         HorizontalDivider(color = Hairline)
         when (sub) {
-            0 -> BasicCalculatorScreen()
-            1 -> PlotScreen()
-            2 -> FractionScreen()
-            3 -> EquationScreen()
-            4 -> RadicalScreen()   // v2.1：原工程里写好了但从未挂到入口，这次补上
+            0 -> WorkbenchScreen()
+            1 -> BasicCalculatorScreen()
+            2 -> PlotScreen()
+            3 -> FractionScreen()
+            4 -> EquationScreen()
+            5 -> RadicalScreen()   // v2.1：原工程里写好了但从未挂到入口，这次补上
         }
     }
 }

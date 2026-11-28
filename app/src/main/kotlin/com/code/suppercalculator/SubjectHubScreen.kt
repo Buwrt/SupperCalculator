@@ -207,6 +207,96 @@ fun MathLabScreen() {
                 "相关系数 r = ${fmtNum(Statistics.correlation(pts))}"
             }
         )
+
+        MultiFieldTool(
+            title = "向量运算", subtitle = "二维或三维，逗号分隔；支持点积、叉积、夹角与投影",
+            labels = listOf("向量 a（如 1,2,3）", "向量 b（如 4,5,6）"),
+            defaults = listOf("1,2,3", "4,5,6"),
+            onRun = { v ->
+                val a = VectorOps.parse(v[0]); val b = VectorOps.parse(v[1])
+                if (a == null || b == null || a.size != b.size) "解析失败：请填 2 或 3 个数，且两向量维度一致"
+                else {
+                    val sb = StringBuilder()
+                    sb.append("a = (${VectorOps.describe(a)})   b = (${VectorOps.describe(b)})\n")
+                    sb.append("模 |a| = ${fmtNum(VectorOps.norm(a))}，|b| = ${fmtNum(VectorOps.norm(b))}\n")
+                    sb.append("点积 a·b = ${fmtNum(VectorOps.dot(a, b))}\n")
+                    sb.append("夹角 = ${fmtNum(VectorOps.angleDeg(a, b), 5)}°\n")
+                    sb.append("a 在 b 方向的投影 = ${fmtNum(VectorOps.projection(a, b))}\n")
+                    sb.append("a 的单位向量 = (${VectorOps.describe(VectorOps.unit(a))})\n")
+                    if (a.size == 3) sb.append("叉积 a×b = (${VectorOps.describe(VectorOps.cross(a, b))})")
+                    else sb.append("（二维向量无三维叉积，可补一个 0 变成三维）")
+                    sb.toString()
+                }
+            }
+        )
+
+        MultiFieldTool(
+            title = "概率分布", subtitle = "二项 / 泊松 / 正态；含累积概率与区间概率",
+            labels = listOf("试验次数 n", "成功次数 k", "成功概率 p", "泊松 λ", "正态 μ", "正态 σ", "区间 [a,b]"),
+            defaults = listOf("10", "3", "0.5", "2", "0", "1", "-1,1"),
+            onRun = { v ->
+                val n = v[0].trim().toInt(); val k = v[1].trim().toInt(); val p = v[2].trim().toDouble()
+                val lam = v[3].trim().toDouble(); val mu = v[4].trim().toDouble(); val sg = v[5].trim().toDouble()
+                val ab = v[6].split(",").map { it.trim().toDouble() }
+                "二项 P(X=$k) = ${fmtNum(Probability.binomialPmf(n, k, p), 6)}\n" +
+                    "二项 P(X≤$k) = ${fmtNum(Probability.binomialCdf(n, k, p), 6)}\n" +
+                    "泊松 P(X=$k) = ${fmtNum(Probability.poissonPmf(lam, k), 6)}\n" +
+                    "正态密度 f($k) = ${fmtNum(Probability.normalPdf(k.toDouble(), mu, sg), 6)}\n" +
+                    "正态 P(X≤$k) = ${fmtNum(Probability.normalCdf(k.toDouble(), mu, sg), 6)}\n" +
+                    "正态 P(${fmtNum(ab[0])}≤X≤${fmtNum(ab[1])}) = ${fmtNum(Probability.normalBetween(ab[0], ab[1], mu, sg), 6)}"
+            }
+        )
+
+        MultiFieldTool(
+            title = "数列与级数", subtitle = "等差 / 等比 / 斐波那契 / Σ 数值求和 / 部分和收敛观察",
+            labels = listOf("首项 a₁", "公差 d / 公比 q", "项数 n", "求和表达式（含 n）"),
+            defaults = listOf("1", "2", "10", "1/n^2"),
+            onRun = { v ->
+                val a1 = v[0].trim().toDouble(); val dq = v[1].trim().toDouble(); val n = v[2].trim().toInt()
+                val expr = v[3].trim()
+                val sb = StringBuilder()
+                sb.append("等差第 n 项 = ${fmtNum(Sequences.arithmeticTerm(a1, dq, n))}\n")
+                sb.append("等差前 n 项和 = ${fmtNum(Sequences.arithmeticSum(a1, dq, n))}\n")
+                sb.append("等比第 n 项 = ${fmtNum(Sequences.geometricTerm(a1, dq, n))}\n")
+                sb.append("等比前 n 项和 = ${fmtNum(Sequences.geometricSum(a1, dq, n))}\n")
+                sb.append("等比无穷和 = ${Sequences.geometricInfiniteSum(a1, dq)?.let { fmtNum(it) } ?: "不收敛（|q|≥1）"}\n")
+                sb.append("斐波那契第 n 项 = ${Sequences.fibonacci(n)}\n")
+                sb.append("Σ $expr (1..n) = ${fmtNum(Sequences.sigma(expr, 1, n), 8)}\n")
+                sb.append("部分和前 5 项：${Sequences.partialSums(expr, 1, 5).joinToString(", ") { fmtNum(it, 5) }}")
+                sb.toString()
+            }
+        )
+
+        MultiFieldTool(
+            title = "数值方法", subtitle = "梯形 / 辛普森积分对比、插值、割线法求根、差分表",
+            labels = listOf("表达式 f(x)", "积分下限 a", "积分上限 b", "插值两点 x1,y1,x2,y2", "求根初值 x0,x1"),
+            defaults = listOf("sin(x)", "0", "3.141592653589793", "0,0,1,1", "0,2"),
+            onRun = { v ->
+                val expr = v[0].trim(); val a = v[1].trim().toDouble(); val b = v[2].trim().toDouble()
+                val ip = v[3].split(",").map { it.trim().toDouble() }
+                val rt = v[4].split(",").map { it.trim().toDouble() }
+                val sb = StringBuilder()
+                sb.append("梯形法 ∫ = ${fmtNum(Numerical.trapezoid(expr, a, b), 8)}\n")
+                sb.append("辛普森 ∫ = ${fmtNum(Calculus.integral(expr, a, b), 8)}\n")
+                sb.append("插值 f(0.5) = ${fmtNum(Numerical.interpolate(ip[0], ip[1], ip[2], ip[3], 0.5))}\n")
+                sb.append("割线法零点 = ${Numerical.secant("x^2-2", rt[0], rt[1])?.let { fmtNum(it, 8) } ?: "未收敛"}\n")
+                sb.append("多项式 1+2x+3x² @2 = ${fmtNum(Numerical.poly(listOf(1.0, 2.0, 3.0), 2.0))}\n")
+                sb.append("差分表(1,4,9,16)：${Numerical.differences(listOf(1.0,4.0,9.0,16.0), 2).joinToString(" | ") { it.joinToString(",") { x -> fmtNum(x) } }}")
+                sb.toString()
+            }
+        )
+
+        LabCard("本页符号注解", "国际通用符号保留，附中文名与含义") {
+            SymbolNotes.keyboard.take(5).forEach { n ->
+                Text("· ${SymbolNotes.oneLine(n)}", color = Ink, fontSize = 11.sp, lineHeight = 17.sp,
+                    modifier = Modifier.padding(vertical = 2.dp))
+            }
+            Text("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "Σ" })}",
+                color = Ink, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
+            Text("· ${SymbolNotes.oneLine(SymbolNotes.common.first { it.symbol == "σ" })}",
+                color = Ink, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
+        }
+
     }
 }
 
@@ -339,6 +429,72 @@ fun ChemLabScreen() {
             }
             }
         )
+
+        MultiFieldTool(
+            title = "电化学 · 能斯特与电解", subtitle = "电池电动势、反应商修正、法拉第析出质量、平衡常数",
+            labels = listOf("标准电动势 E° (V)", "转移电子数 n", "反应商 Q", "电流 I (A)", "通电时间 (s)", "摩尔质量 M (g/mol)", "价数 z"),
+            defaults = listOf("1.10", "2", "0.01", "2", "1800", "63.546", "2"),
+            onRun = { v ->
+                val e0 = v[0].trim().toDouble(); val n = v[1].trim().toInt(); val q = v[2].trim().toDouble()
+                val cur = v[3].trim().toDouble(); val ts = v[4].trim().toDouble()
+                val M = v[5].trim().toDouble(); val z = v[6].trim().toInt()
+                "能斯特 E = ${fmtNum(Electrochem.nernst(e0, n, q), 6)} V\n" +
+                    "25℃ 简式 E = ${fmtNum(Electrochem.nernst25(e0, n, q), 6)} V\n" +
+                    "通过电荷 Q = ${fmtNum(cur * ts)} C\n" +
+                    "电子物质的量 n(e⁻) = ${fmtNum(Electrochem.electronMoles(cur, ts))} mol\n" +
+                    "析出质量 m = ${fmtNum(Electrochem.electrolysisMass(M, cur, ts, z))} g\n" +
+                    "由 E° 反推平衡常数 K = ${fmtNum(Electrochem.equilibriumConstant(e0, n), 6)}"
+            }
+        )
+
+        MultiFieldTool(
+            title = "热化学 · 反应焓与盖斯定律", subtitle = "内置常见物质标准生成焓表（kJ/mol），离线可用",
+            labels = listOf("反应物（化学式:系数，逗号分隔）", "生成物（化学式:系数，逗号分隔）", "反应进度 mol", "水的质量 kg"),
+            defaults = listOf("CH4:1,O2:2", "CO2:1,H2O:2", "1", "5"),
+            onRun = { v ->
+                fun parseSide(s: String): Map<String, Int> =
+                    s.split(",").mapNotNull { it.trim().split(":").takeIf { p -> p.size == 2 }?.let { p -> p[0].trim() to p[1].trim().toInt() } }.toMap()
+                val r = parseSide(v[0]); val pp = parseSide(v[1])
+                val dh = ThermoChem.reactionEnthalpy(r, pp)
+                if (dh == null) "生成焓表里缺少某个物质；已收录：${ThermoChem.formationEnthalpy.keys.joinToString("、")}"
+                else {
+                    val n = v[2].trim().toDouble(); val mw = v[3].trim().toDouble()
+                    val q = ScienceBridge.molarEnergyToJoules(abs(dh), n)
+                    "反应焓 ΔH = ${fmtNum(dh)} kJ（负值放热）\n" +
+                        "${fmtNum(n)} mol 反应放热 Q = ${fmtNum(q)} J = ${fmtNum(q / 1000.0)} kJ\n" +
+                        "可令 ${fmtNum(mw)} kg 水升温 ${fmtNum(ThermoChem.temperatureRise(dh, n, PhysConstants.cWater, mw))} ℃\n" +
+                        "盖斯定律示例：两步焓相加 = ${fmtNum(ThermoChem.hess(listOf(dh to 1.0, -100.0 to 2.0)))} kJ"
+                }
+            }
+        )
+
+        MultiFieldTool(
+            title = "电离平衡 · 缓冲与溶度积", subtitle = "精确弱酸解、缓冲 pH、电离度、Kp/Kc、Ksp 与沉淀判断",
+            labels = listOf("Ka", "弱酸浓度 C (mol/L)", "pKa", "共轭碱浓度 (mol/L)", "Ksp", "离子积 Q"),
+            defaults = listOf("1.8e-5", "0.1", "4.76", "0.1", "1.8e-10", "1e-8"),
+            onRun = { v ->
+                val ka = v[0].trim().toDouble(); val c = v[1].trim().toDouble()
+                val pka = v[2].trim().toDouble(); val cb = v[3].trim().toDouble()
+                val ksp = v[4].trim().toDouble(); val q = v[5].trim().toDouble()
+                "一元弱酸精确 [H⁺] = ${fmtNum(Equilibrium.weakAcidExactH(ka, c))} mol/L\n" +
+                    "精确 pH = ${fmtNum(Equilibrium.weakAcidExactPh(ka, c), 5)}（近似 ${fmtNum(ChemQuant.weakAcidPh(ka, c), 5)}）\n" +
+                    "电离度 α = ${fmtNum(Equilibrium.dissociationDegree(ka, c), 6)}\n" +
+                    "缓冲液 pH = ${fmtNum(Equilibrium.bufferPh(pka, cb, c), 5)}\n" +
+                    "Kb = Ka 的共轭 = ${fmtNum(Equilibrium.kbFromKa(ka))}\n" +
+                    "Kp(Δn=1) = ${fmtNum(Equilibrium.kpFromKc(ka, 1), 6)}\n" +
+                    "AB 型溶解度 s = ${fmtNum(Equilibrium.solubilityAB(ksp))} mol/L；AB₂ 型 s = ${fmtNum(Equilibrium.solubilityAB2(ksp))} mol/L\n" +
+                    "${Equilibrium.precipitation(q, ksp)}"
+            }
+        )
+
+        LabCard("本页符号注解", "化学通用符号的中文释义") {
+            listOf("pH", "Ka / Kb", "Ksp", "ΔH", "M", "n", "α").forEach { sym ->
+                val note = SymbolNotes.common.firstOrNull { it.symbol == sym }
+                if (note != null) Text("· ${SymbolNotes.oneLine(note)}", color = Ink, fontSize = 11.sp,
+                    lineHeight = 17.sp, modifier = Modifier.padding(vertical = 2.dp))
+            }
+        }
+
     }
 }
 
@@ -350,7 +506,7 @@ fun PhysicsLabScreen() {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp)
     ) {
         Text("物理实验室", color = Brand, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        Text("24 个公式任意留空一项即可反解 · 单位换算 · 离线常量表",
+        Text("48 个公式任意留空一项即可反解 · 补充转动/流体/交流/近代物理 · 单位换算 · 常量表",
             color = InkSoft, fontSize = 12.sp,
             modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
 
@@ -363,15 +519,16 @@ fun PhysicsLabScreen() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FormulaSolverCard() {
-    var group by remember { mutableStateOf(PhysicsFormulas.groupOrder.first()) }
-    var spec by remember { mutableStateOf(PhysicsFormulas.byGroup(group).first()) }
+    val allGroups = PhysicsFormulas.groupOrder + ExtraFormulas.groupOrder
+    var group by remember { mutableStateOf(allGroups.first()) }
+    var spec by remember { mutableStateOf((PhysicsFormulas.byGroup(group) + ExtraFormulas.byGroup(group)).first()) }
     var specMenu by remember { mutableStateOf(false) }
     var values by remember(spec.id) { mutableStateOf(List(spec.fields.size) { "" }) }
     var result by remember { mutableStateOf("选择公式，填好其余量，留空一项 → 计算") }
 
-    LabCard("公式求解器", "先选分类与公式，每个量都可作未知") {
+    LabCard("公式求解器", "10 个分类共 48 个公式，每个量都可作未知；下方附符号中文注解") {
         Row(Modifier.horizontalScroll(rememberScrollState())) {
-            PhysicsFormulas.groupOrder.forEach { g ->
+            allGroups.forEach { g ->
                 Box(
                     Modifier
                         .padding(end = 6.dp)
@@ -381,7 +538,7 @@ private fun FormulaSolverCard() {
                         )
                         .clickable {
                             group = g
-                            spec = PhysicsFormulas.byGroup(g).first()
+                            spec = (PhysicsFormulas.byGroup(g) + ExtraFormulas.byGroup(g)).first()
                             specMenu = false
                         }
                         .padding(horizontal = 12.dp, vertical = 7.dp)
@@ -393,7 +550,7 @@ private fun FormulaSolverCard() {
         Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp)).clickable { specMenu = true }.padding(12.dp)) {
             Text("▾  ${spec.title}", color = Brand, fontFamily = FontFamily.Default, fontSize = 13.sp)
             DropdownMenu(expanded = specMenu, onDismissRequest = { specMenu = false }) {
-                PhysicsFormulas.byGroup(group).forEach { s ->
+                (PhysicsFormulas.byGroup(group) + ExtraFormulas.byGroup(group)).forEach { s ->
                     DropdownMenuItem(
                         text = { Text(s.title, fontFamily = FontFamily.Default, fontSize = 12.sp) },
                         onClick = { spec = s; specMenu = false; result = "已切换：${s.expr}" }
@@ -406,6 +563,23 @@ private fun FormulaSolverCard() {
         if (spec.note.isNotEmpty())
             Text(spec.note, color = InkSoft, fontFamily = FontFamily.Default,
                 fontSize = 11.sp, modifier = Modifier.padding(bottom = 6.dp))
+
+        var showNotes by remember(spec.id) { mutableStateOf(false) }
+        Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(8.dp))
+            .clickable { showNotes = !showNotes }.padding(10.dp)) {
+            Text(if (showNotes) "收起符号注解" else "展开 ${spec.fields.size} 个符号的中文注解",
+                color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        if (showNotes) {
+            val remark = SymbolNotes.formulaRemark(spec.id)
+            if (remark.isNotEmpty()) Text("适用条件：$remark", color = InkSoft, fontSize = 11.sp,
+                lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
+            spec.fields.forEach { f ->
+                Text("· ${SymbolNotes.oneLine(SymbolNotes.noteForField(spec, f))}",
+                    color = Ink, fontSize = 11.sp, lineHeight = 16.sp,
+                    modifier = Modifier.padding(top = 4.dp))
+            }
+        }
 
         spec.fields.forEachIndexed { i, f ->
             OutlinedTextField(
@@ -440,7 +614,8 @@ private fun FormulaSolverCard() {
                         if (x == null) "无解 / 超出定义域（检查输入是否为负或触发奇点）"
                         else {
                             val f = spec.fields.first { it.key == blanks[0] }
-                            "${spec.expr}\n\n${f.label} = ${fmtNum(x)} ${f.unit}\n\n" +
+                            "在其余量取下列值时，${f.label}约为 ${fmtNum(x)} ${f.unit}。\n\n" +
+                                "${spec.expr}\n\n" +
                                 known.entries.joinToString("\n") { (k, v) ->
                                     "${spec.fields.first { it.key == k }.label} = ${fmtNum(v)}"
                                 }

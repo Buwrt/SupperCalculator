@@ -93,7 +93,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.1-apk
+          name: SupperCalculator-v2.2-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -102,21 +102,25 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "超级计算器 ${{ github.ref_name }} · 清爽浅色卡片"
+          name: "超级计算器 ${{ github.ref_name }} · 跨学科综合解题台"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.1 · 清爽浅色卡片
+            ## 超级计算器 v2.2 · 跨学科综合解题台
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.1 界面重做**：全中文文案、浅色卡片、正常字体、底部四 Tab（首页 / 数学 / 化学 / 物理）。
+            **v2.2**：跨学科综合解题台、解题全链路、量纲与单位引擎、三科子领域补全、48 个可反解公式、逐符号中文注解。
 
-            **三学科功能（v2.0）**
-            - 数学：复数、矩阵/线性方程组、微积分数值工具、数论与组合、统计回归
-            - 化学：离线周期表(1~92)、摩尔质量与定量、限量试剂与产率、溶液/ pH / 理想气体、氧化数
-            - 物理：24 个可反解公式、单位换算、物理常量表
+            **v2.1** 已把界面改为全中文 + 清爽浅色卡片 + 底部四 Tab（首页 / 数学 / 化学 / 物理）。
 
-            原有五模块保持不变，根式化简页也补进了首页。
+            **基础功能**
+            - 数学：复数、矩阵、微积分、数论、统计回归，新增向量、概率分布、数列级数、数值方法
+            - 化学：离线周期表(1~92)、定量、限量试剂、溶液 pH，新增电化学、热化学、电离平衡
+            - 物理：48 个可反解公式（基础 24 + 转动/流体/振动波/交流/近代物理 24）、单位换算、常量表
+            - 综合解题台：7 个中文例题，自动串起单位换算、化学计量、物理定律与数学计算
+            - 符号注解：sin/cos/tan、v₀、λ、Δ、pH、Ka、eV 等每个符号都有中文名、含义与单位
+
+            原有五模块与根式化简页保持不变；首页新增「综合解题」默认入口。
             APK 由本 workflow 自动构建并附带签名（debug 签名，可直接侧载安装）。
 
             安装：Android 8.0+，下载 .apk 后允许「未知来源」即可。
