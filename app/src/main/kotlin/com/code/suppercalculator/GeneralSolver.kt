@@ -654,7 +654,7 @@ object GeneralSolver {
         var missing = spec.fields.first().key
         for (f in spec.fields) {
             val cn = f.label.replace(Regex("""[（(].*"""), "").trim()
-            if (cn.length >= 2 && (t.contains("求$cn") || t.contains("多少$cn") || t.contains("$cn是多少") || t.contains("多少 ${f.unit}"))) {
+            if (cn.length >= 2 && (t.contains("求${cn}") || t.contains("多少${cn}") || t.contains("${cn}是多少") || t.contains("多少 ${f.unit}"))) {
                 missing = f.key; break
             }
         }
