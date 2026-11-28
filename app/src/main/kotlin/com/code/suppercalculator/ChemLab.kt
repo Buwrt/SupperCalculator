@@ -1,0 +1,202 @@
+package com.code.suppercalculator
+
+import kotlin.math.*
+
+// ==================== 离线元素数据（1~92 号，IUPAC 常规原子量） ====================
+data class ElementInfo(val symbol: String, val number: Int, val weight: Double, val nameCn: String)
+
+object AtomicData {
+    private val symbols = listOf(
+        "H","He","Li","Be","B","C","N","O","F","Ne",
+        "Na","Mg","Al","Si","P","S","Cl","Ar","K","Ca",
+        "Sc","Ti","V","Cr","Mn","Fe","Co","Ni","Cu","Zn",
+        "Ga","Ge","As","Se","Br","Kr","Rb","Sr","Y","Zr",
+        "Nb","Mo","Tc","Ru","Rh","Pd","Ag","Cd","In","Sn",
+        "Sb","Te","I","Xe","Cs","Ba","La","Ce","Pr","Nd",
+        "Pm","Sm","Eu","Gd","Tb","Dy","Ho","Er","Tm","Yb",
+        "Lu","Hf","Ta","W","Re","Os","Ir","Pt","Au","Hg",
+        "Tl","Pb","Bi","Po","At","Rn","Fr","Ra","Ac","Th",
+        "Pa","U"
+    )
+    private val masses = doubleArrayOf(
+        1.008, 4.0026, 6.94, 9.0122, 10.81, 12.011, 14.007, 15.999, 18.998, 20.180,
+        22.990, 24.305, 26.982, 28.085, 30.974, 32.06, 35.45, 39.95, 39.098, 40.078,
+        44.956, 47.867, 50.942, 51.996, 54.938, 55.845, 58.933, 58.693, 63.546, 65.38,
+        69.723, 72.630, 74.922, 78.971, 79.904, 83.798, 85.468, 87.62, 88.906, 91.224,
+        92.906, 95.95, 98.0, 101.07, 102.91, 106.42, 107.87, 112.41, 114.82, 118.71,
+        121.76, 127.60, 126.90, 131.29, 132.91, 137.33, 138.91, 140.12, 140.91, 144.24,
+        145.0, 150.36, 151.96, 157.25, 158.93, 162.50, 164.93, 167.26, 168.93, 173.05,
+        174.97, 178.49, 180.95, 183.84, 186.21, 190.23, 192.22, 195.08, 196.97, 200.59,
+        204.38, 207.2, 208.98, 209.0, 210.0, 222.0, 223.0, 226.0, 227.0, 232.04,
+        231.04, 238.03
+    )
+    private val namesCn = mapOf(
+        "H" to "氢", "He" to "氦", "Li" to "锂", "Be" to "铍", "B" to "硼",
+        "C" to "碳", "N" to "氮", "O" to "氧", "F" to "氟", "Ne" to "氖",
+        "Na" to "钠", "Mg" to "镁", "Al" to "铝", "Si" to "硅", "P" to "磷",
+        "S" to "硫", "Cl" to "氯", "Ar" to "氩", "K" to "钾", "Ca" to "钙",
+        "Sc" to "钪", "Ti" to "钛", "V" to "钒", "Cr" to "铬", "Mn" to "锰",
+        "Fe" to "铁", "Co" to "钴", "Ni" to "镍", "Cu" to "铜", "Zn" to "锌",
+        "Br" to "溴", "I" to "碘", "Ag" to "银", "Sn" to "锡", "Ba" to "钡",
+        "Pt" to "铂", "Au" to "金", "Hg" to "汞", "Pb" to "铅", "W" to "钨", "U" to "铀"
+    )
+
+    init { require(symbols.size == masses.size) { "元素符号与原子量数量不一致" } }
+
+    val weights: Map<String, Double> = symbols.zip(masses.toList()).toMap()
+    val numbers: Map<String, Int> = symbols.mapIndexed { i, s -> s to i + 1 }.toMap()
+    val all: List<ElementInfo> = symbols.map {
+        ElementInfo(it, numbers.getValue(it), weights.getValue(it), namesCn[it] ?: it)
+    }
+    fun info(symbol: String): ElementInfo? = weights[symbol]?.let {
+        ElementInfo(symbol, numbers.getValue(symbol), it, namesCn[symbol] ?: symbol)
+    }
+}
+
+// ==================== 化学常量 ====================
+object ChemConstants {
+    const val NA = 6.02214076e23          // 阿伏伽德罗常数 /mol
+    const val R = 8.314462618            // 摩尔气体常数 J/(mol·K)
+    const val VM_STP = 22.414            // 标准状况摩尔体积 L/mol (0℃, 101.325kPa)
+    const val T_STP = 273.15             // K
+    const val P_STP = 101325.0           // Pa
+    const val FARADAY = 96485.33212      // C/mol
+    const val KW = 1.0e-14               // 水的离子积 @25℃
+}
+
+// ==================== 定量计算 ====================
+data class CompositionRow(val element: String, val count: Int, val massFraction: Double)
+
+data class ReactionYield(
+    val extent: Double,
+    val limitingIndex: Int,
+    val limitingFormula: String,
+    val theoreticalMoles: Double,
+    val theoreticalMassG: Double,
+    val actualMassG: Double
+)
+
+object ChemQuant {
+    /** 复用配平器的化学式解析器（支持嵌套括号） */
+    fun composition(formula: String): Map<String, Int> = ChemBalancer.parseFormula(formula)
+
+    fun molarMass(formula: String): Double =
+        composition(formula).entries.sumOf { (e, n) ->
+            (AtomicData.weights[e] ?: throw IllegalArgumentException("未知元素：$e")) * n
+        }
+
+    /** 元素质量分数表 */
+    fun massPercent(formula: String): List<CompositionRow> {
+        val comp = composition(formula)
+        val m = molarMass(formula)
+        return comp.entries.sortedBy { AtomicData.numbers[it.key] ?: 999 }
+            .map { (e, n) -> CompositionRow(e, n, (AtomicData.weights.getValue(e) * n) / m * 100.0) }
+    }
+
+    fun massToMoles(massG: Double, formula: String): Double = massG / molarMass(formula)
+    fun molesToMass(n: Double, formula: String): Double = n * molarMass(formula)
+    fun molesToParticles(n: Double): Double = n * ChemConstants.NA
+    fun molesToGasVolumeSTP(n: Double): Double = n * ChemConstants.VM_STP
+
+    /** 稀释 C1V1 = C2V2（体积单位一致即可） */
+    fun dilute(c1: Double, v1: Double, v2: Double): Double = c1 * v1 / v2
+
+    /** 质量分数 w(0~1) + 密度(g/mL) -> 物质的量浓度 mol/L */
+    fun molarityFromMassFraction(w: Double, densityGPerMl: Double, formula: String): Double =
+        w * densityGPerMl * 1000.0 / molarMass(formula)
+
+    /** 物质的量浓度 -> 质量分数（需密度） */
+    fun massFractionFromMolarity(c: Double, densityGPerMl: Double, formula: String): Double =
+        c * molarMass(formula) / (1000.0 * densityGPerMl)
+
+    fun pH(hConcentration: Double): Double = -log10(hConcentration)
+    fun hFromPh(ph: Double): Double = 10.0.pow(-ph)
+    fun pOH(ph: Double): Double = 14.0 - ph
+    fun phFromPoh(poh: Double): Double = 14.0 - poh
+
+    /** 一元弱酸近似 [H+] ≈ √(Ka·C)，适用条件 C/Ka ≥ 400 */
+    fun weakAcidH(ka: Double, c: Double): Double = sqrt(ka * c)
+    fun weakAcidPh(ka: Double, c: Double): Double = pH(weakAcidH(ka, c))
+    fun weakAcidValid(ka: Double, c: Double): Boolean = ka > 0 && c / ka >= 400.0
+
+    /** 理想气体 PV = nRT；V 以 L 输入，P 以 Pa 输入 */
+    fun idealGas(known: Map<String, Double>, missing: String): Double? {
+        fun d(s: String) = known.getValue(s)
+        val R = ChemConstants.R
+        return try {
+            when (missing) {
+                "P" -> d("n") * R * d("T") / (d("V") / 1000.0)
+                "V" -> d("n") * R * d("T") / d("P") * 1000.0
+                "n" -> d("P") * (d("V") / 1000.0) / (R * d("T"))
+                "T" -> d("P") * (d("V") / 1000.0) / (d("n") * R)
+                else -> null
+            }
+        } catch (e: Exception) { null }
+    }
+
+    /**
+     * 限量试剂与产率。
+     * coefficients: 已配平方程中各反应物系数；feeds: 各反应物投料(mol)
+     * productCoef: 目标产物系数；productFormula: 目标产物化学式
+     */
+    fun limiting(
+        coefficients: List<Int>,
+        feeds: List<Double>,
+        reactantFormulas: List<String>,
+        productCoef: Int,
+        productFormula: String,
+        yieldPercent: Double = 100.0
+    ): ReactionYield? {
+        if (coefficients.size != feeds.size || coefficients.isEmpty()) return null
+        val extents = coefficients.mapIndexed { i, c -> if (c == 0) Double.POSITIVE_INFINITY else feeds[i] / c }
+        val idx = extents.indices.minByOrNull { extents[it] } ?: return null
+        val xi = extents[idx]
+        if (xi.isInfinite() || xi.isNaN()) return null
+        val nTheoretical = xi * productCoef
+        val mTheoretical = molesToMass(nTheoretical, productFormula)
+        return ReactionYield(
+            extent = xi,
+            limitingIndex = idx,
+            limitingFormula = reactantFormulas.getOrElse(idx) { "?" },
+            theoreticalMoles = nTheoretical,
+            theoreticalMassG = mTheoretical,
+            actualMassG = mTheoretical * yieldPercent / 100.0
+        )
+    }
+}
+
+// ==================== 氧化数（简化规则，覆盖高中常见物质） ====================
+object Oxidation {
+    private val fixed = mapOf(
+        "F" to -1.0, "O" to -2.0, "H" to 1.0,
+        "Li" to 1.0, "Na" to 1.0, "K" to 1.0, "Rb" to 1.0, "Cs" to 1.0, "Fr" to 1.0,
+        "Be" to 2.0, "Mg" to 2.0, "Ca" to 2.0, "Sr" to 2.0, "Ba" to 2.0, "Ra" to 2.0,
+        "Al" to 3.0, "Zn" to 2.0, "Ag" to 1.0
+    )
+
+    /** 返回各元素平均氧化数；多于一个可变价元素时返回 null（提示需人工判断） */
+    fun states(formula: String): Map<String, Double>? {
+        val counts = ChemBalancer.parseFormula(formula)
+        if (counts.isEmpty()) return null
+        val known = mutableMapOf<String, Double>()
+        var sum = 0.0
+        for ((e, n) in counts) {
+            val ox = fixed[e]
+            if (ox != null) { known[e] = ox; sum += ox * n }
+        }
+        val variable = counts.keys.filter { it !in known }
+        if (variable.isEmpty()) return if (abs(sum) < 1e-9) known else null
+        if (variable.size > 1) return null
+        val e = variable[0]
+        val x = -sum / counts.getValue(e)
+        return known + (e to x)
+    }
+
+    fun describe(formula: String): String {
+        val s = states(formula)
+            ?: return "含多个可变价元素，简化规则无法唯一确定，请人工判断"
+        return s.entries.sortedBy { AtomicData.numbers[it.key] ?: 999 }
+            .joinToString("，") { (e, v) -> "$e: ${fmtNum(v, 4)}" } +
+            "（单质为 0；化合物代数和为 0）"
+    }
+}
