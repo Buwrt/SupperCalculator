@@ -104,8 +104,24 @@ val SUBSTANCE_CN: Map<String, String> = mapOf(
     "Fe2(SO4)3" to "硫酸铁"
 )
 
-/** 配平后的一种物质：系数 + 化学式（均为结构化数据，界面自己排版） */
-data class BalancedSubstance(val coefficient: Int, val formula: String)
+/** 配平后的一种物质：系数 + 化学式 + 状态标注（均为结构化数据，界面自己排版） */
+data class BalancedSubstance(
+    val coefficient: Int,
+    val formula: String,
+    /** "↑" 气体逸出 / "↓" 沉淀析出 / "" 不标注 */
+    val mark: String = ""
+)
+
+/**
+ * 一条状态标注的中文解释，供结果区的「气体与沉淀标注」卡片逐条展示。
+ * 用户问过「↑↓ 这两个符号呢」，光在说明里提一句不够，要列清楚谁标了、为什么标。
+ */
+data class SubstanceMark(
+    val formula: String,
+    val nameCn: String,
+    val symbol: String,
+    val reason: String
+)
 
 /**
  * 逐元素守恒校验行：让用户不用自己数原子，就能看见「为什么配平是对的」。
@@ -127,11 +143,14 @@ data class ElementCheck(
  */
 data class BalanceOutcome(
     val ok: Boolean,
-    val equation: String = "",                 // "Ca(OH)2 + CO2 → CaCO3 + H2O"（不含 ↑↓）
+    val equation: String = "",                 // 纯计量式，不含 ↑↓（供求解器 / 测试 / 兼容调用）
+    val annotatedEquation: String = "",        // 带 ↑↓ 的教材写法，界面主方程式显示这一条
     val left: List<BalancedSubstance> = emptyList(),
     val right: List<BalancedSubstance> = emptyList(),
     val notes: List<String> = emptyList(),     // 中文说明
-    val marks: List<String> = emptyList(),     // 气体/沉淀标注（只作说明，不进方程式）
+    val marks: List<String> = emptyList(),     // 气体/沉淀标注的文字说明
+    val markDetails: List<SubstanceMark> = emptyList(), // 逐条标注（化学式 / 中文名 / 符号 / 依据）
+    val gasSuppressed: Boolean = false,       // 反应物已有气体，生成物气体按规范不标 ↑
     val substances: List<String> = emptyList(),// 物质中文对照行
     val checks: List<ElementCheck> = emptyList(), // 逐元素左右原子数校验
     val message: String = ""                   // 失败时的中文原因
@@ -139,12 +158,12 @@ data class BalanceOutcome(
 
 object ChemBalancer {
 
-    /** 兼容旧调用：返回可读方程式 + 中文标注，不再出现 ==> 或插在式子里的 ↓ */
+    /** 兼容旧调用：返回教材写法（↑↓ 直接跟在化学式后面）+ 中文标注，不再出现 ==> */
     fun balance(input: String): String {
         val r = balanceDetailed(input)
         if (!r.ok) return r.message
         val mark = r.marks.joinToString("；")
-        return if (mark.isEmpty()) r.equation else "${r.equation}（$mark）"
+        return if (mark.isEmpty()) r.annotatedEquation else "${r.annotatedEquation}（$mark）"
     }
 
     /** 主入口：结构化结果 */
@@ -155,6 +174,8 @@ object ChemBalancer {
                 .replace("→", "=")
                 .replace("====", "=")
                 .replace("==", "=")
+                // 用户常直接粘贴教材写法（如 CO2↑、CaCO3↓）；先清掉，再由配平器按规范重新标注
+                .replace("↑", "").replace("↓", "")
 
             if (!cleanStr.contains("=")) return BalanceOutcome(false, message = "缺少等号：请用 = 或 → 把反应物与生成物分开，例如 C2H6 + O2 = CO2 + H2O")
             val parts = cleanStr.split("=")
@@ -178,23 +199,37 @@ object ChemBalancer {
                 return BalanceOutcome(false, message = "配平失败：该反应无解，或所需系数超过 20（请检查化学式是否写对）")
 
             val left = reactants.mapIndexed { i, s -> BalancedSubstance(coefs[i], s) }
-            val right = products.mapIndexed { i, s -> BalancedSubstance(coefs[reactants.size + i], s) }
-
-            val equation = formatSide(left) + " → " + formatSide(right)
-            val notes = mutableListOf<String>()
-            val marks = mutableListOf<String>()
             // 化学书写规范：反应物里已有气体时，生成的气体不再标 ↑（如燃烧反应）
             val reactantHasGas = reactants.any { commonGases.contains(it) }
-            right.forEach { sub ->
+            val right = products.mapIndexed { i, s ->
+                val mark = when {
+                    commonGases.contains(s) && !reactantHasGas -> "↑"
+                    commonPrecipitates.contains(s) -> "↓"
+                    else -> ""
+                }
+                BalancedSubstance(coefs[reactants.size + i], s, mark)
+            }
+
+            // equation 保持纯计量式（不带状态符号），annotatedEquation 才是教材写法
+            val equation = formatSide(left) + " → " + formatSide(right)
+            val annotatedEquation = formatSide(left) + " → " + formatSide(right, withMarks = true)
+            val notes = mutableListOf<String>()
+            val marks = mutableListOf<String>()
+            val markDetails = mutableListOf<SubstanceMark>()
+            right.filter { it.mark.isNotEmpty() }.forEach { sub ->
                 val f = sub.formula
                 val cn = SUBSTANCE_CN[f] ?: f
-                when {
-                    commonGases.contains(f) && !reactantHasGas -> marks += "$cn（$f）是气体，用 ↑ 表示"
-                    commonPrecipitates.contains(f) -> marks += "$cn（$f）是沉淀，用 ↓ 表示"
+                if (sub.mark == "↑") {
+                    marks += "$cn（$f）是气体，用 ↑ 表示"
+                    markDetails += SubstanceMark(f, cn, "↑", "生成物以气体形式逸出反应体系，用 ↑ 标注。")
+                } else {
+                    marks += "$cn（$f）是沉淀，用 ↓ 表示"
+                    markDetails += SubstanceMark(f, cn, "↓", "生成物难溶于反应体系、以固体析出，用 ↓ 标注。")
                 }
             }
+            val gasSuppressed = reactantHasGas && right.any { commonGases.contains(it.formula) && it.mark.isEmpty() }
             if (marks.isNotEmpty()) notes += "标注：" + marks.joinToString("；")
-            if (reactantHasGas && right.any { commonGases.contains(it.formula) })
+            if (gasSuppressed)
                 notes += "反应物中已有气体，按化学书写习惯，生成物里的气体不再标注 ↑。"
             notes += "系数已化为最简整数比；等号两边每种元素的原子总数相等。"
             notes += reactionTypeNote(reactants, products, rComps, pComps)
@@ -218,16 +253,20 @@ object ChemBalancer {
             }
 
             return BalanceOutcome(
-                ok = true, equation = equation, left = left, right = right,
-                notes = notes, marks = marks, substances = substances, checks = checks
+                ok = true, equation = equation, annotatedEquation = annotatedEquation,
+                left = left, right = right, notes = notes, marks = marks,
+                markDetails = markDetails, gasSuppressed = gasSuppressed,
+                substances = substances, checks = checks
             )
         } catch (e: Exception) {
             return BalanceOutcome(false, message = e.message ?: "解析异常：请检查化学式大小写与括号，例如 Ca 不能写成 CA")
         }
     }
 
-    private fun formatSide(side: List<BalancedSubstance>): String =
-        side.joinToString(" + ") { "${if (it.coefficient == 1) "" else it.coefficient}${it.formula}" }
+    private fun formatSide(side: List<BalancedSubstance>, withMarks: Boolean = false): String =
+        side.joinToString(" + ") {
+            "${if (it.coefficient == 1) "" else it.coefficient}${it.formula}${if (withMarks) it.mark else ""}"
+        }
 
     /** 用中文讲清这是哪一类反应，帮用户读懂方程式 */
     private fun reactionTypeNote(

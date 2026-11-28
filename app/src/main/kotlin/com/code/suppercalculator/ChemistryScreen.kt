@@ -15,10 +15,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
- * v2.6 配平页：
- * 旧版把 "Ca(OH)2 + CO2 ==> CaCO3↓ + H2O" 整串用 22sp 洋红粗体渲染，
- * 系数被压成下标、↓ 插在式子中间、==> 像乱码，用户看不懂。
- * 现在改成「结构化方程式 + 中文说明 + 物质对照」，箭头统一 →，↑↓ 只在说明里出现。
+ * 配平页：
+ * v2.6 把 "Ca(OH)2 + CO2 ==> CaCO3↓ + H2O" 这种糊成一团的洋红大字拆成结构化结果；
+ * 但当时把 ↑↓ 完全挪进说明、式子本体不显示，用户反而问「↑↓ 这两个符号呢」。
+ * v2.6.3 起：↑↓ 重新写回方程式本体，紧跟对应化学式，同时用独立卡片解释
+ * 「谁标了、为什么另一个符号没出现」，兼顾教材写法与可读性。
  */
 @Composable
 fun ChemistryScreen(input: String, onInputChange: (String) -> Unit) {
@@ -93,16 +94,60 @@ fun ChemistryScreen(input: String, onInputChange: (String) -> Unit) {
                 ScienceText("配平后的方程式", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(14.dp)) {
-                    // 统一走 ScienceText：化学式里的数字自动下标，系数保持正常大小；
-                    // 不再依赖系统是否带 Unicode 下标字形，也不再出现 ==> 或插进式子的 ↓
+                    // v2.6.3：↑↓ 重新写回方程式本体，按教材写法紧跟在对应化学式后面。
+                    // 统一走 ScienceText：系数正常大小、化学式数字下标、↑↓ 作为独立字符清晰显示，
+                    // 不再像旧版那样把整串压成一团洋红大字。
                     ScienceText(
-                        text = r.equation,
+                        text = r.annotatedEquation,
                         color = Ink,
                         fontSize = 17.sp,
                         lineHeight = 28.sp,
                         fontWeight = FontWeight.Normal,
                         modifier = Modifier.fillMaxWidth()
                     )
+                }
+
+                // v2.6.3：把「谁标了 ↑↓、为什么另一个符号没出现」单独讲清楚
+                Spacer(Modifier.height(12.dp))
+                ScienceText("气体与沉淀标注", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                    Column {
+                        ScienceText("↑ = 气体逸出　　↓ = 沉淀析出",
+                            color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        ScienceText("符号紧跟在对应化学式后面，只表示物质状态，不参与配平系数计算。",
+                            color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+                            modifier = Modifier.padding(top = 4.dp))
+                        r.markDetails.forEach { m ->
+                            Row(Modifier.fillMaxWidth().padding(top = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically) {
+                                ScienceText(m.symbol,
+                                    color = if (m.symbol == "↑") Brand else Accent,
+                                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.width(26.dp))
+                                Column(Modifier.weight(1f)) {
+                                    ScienceText("${m.nameCn}（${m.formula}）",
+                                        color = Ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    ScienceText(m.reason, color = InkSoft, fontSize = 11.sp,
+                                        lineHeight = 16.sp, modifier = Modifier.padding(top = 2.dp))
+                                }
+                            }
+                        }
+                        val hasUp = r.markDetails.any { it.symbol == "↑" }
+                        val hasDown = r.markDetails.any { it.symbol == "↓" }
+                        if (!hasUp) {
+                            ScienceText(
+                                "· 本题没出现 ↑：" + if (r.gasSuppressed)
+                                    "反应物里已有气体，按化学书写规范，生成物里的气体不再重复标注。"
+                                else "本题没有气体生成。",
+                                color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                                modifier = Modifier.padding(top = 9.dp))
+                        }
+                        if (!hasDown) {
+                            ScienceText("· 本题没出现 ↓：没有沉淀生成。例如 Ca(OH)2 + CO2 = CaCO3 + H2O 会标出 CaCO3↓。",
+                                color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                                modifier = Modifier.padding(top = 6.dp))
+                        }
+                    }
                 }
                 // v2.6.1：把「两边原子总数相等」摊开成看得见的数字，学生不用自己数
                 if (r.checks.isNotEmpty()) {
@@ -143,7 +188,7 @@ fun ChemistryScreen(input: String, onInputChange: (String) -> Unit) {
                     ScienceText("· $s", color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
                         modifier = Modifier.padding(top = 4.dp))
                 }
-                ScienceText("提示：↑ 表示气体、↓ 表示沉淀，只作标注，不写进方程式本体，也不参与配平。",
+                ScienceText("提示：方程式里紧跟化学式后面的 ↑↓ 是状态标注；把它们去掉不影响配平结果，只影响书写是否规范。",
                     color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                     modifier = Modifier.padding(top = 10.dp))
             }

@@ -13,7 +13,8 @@ class ChemistryToolsTest {
         assertTrue(r.ok)
         assertEquals("Ca(OH)2 + CO2 → CaCO3 + H2O", r.equation)
         assertFalse("不应再出现 ==> ", r.equation.contains("==>"))
-        assertFalse("↑↓ 不应插在方程式本体里", r.equation.contains("↓") || r.equation.contains("↑"))
+        assertFalse("纯计量式 equation 保持不含状态符号（供求解器/测试用）",
+            r.equation.contains("↓") || r.equation.contains("↑"))
         assertEquals(2, r.left.size)
         assertEquals(2, r.right.size)
         assertTrue("系数应为最简整数", r.left.all { it.coefficient == 1 } && r.right.all { it.coefficient == 1 })
@@ -108,6 +109,64 @@ class ChemistryToolsTest {
                 assertTrue("「${e.name}」应能配平，实际：${r.message}", r.ok)
                 assertTrue("「${e.name}」应给出可读方程式", r.equation.contains("→"))
             }
+    }
+
+    // ==================== v2.6.3：↑↓ 重新写回方程式本体 ====================
+
+    @Test fun `生成气体时方程式里出现上箭头并给出逐条解释`() {
+        // 用户截图那道题：碳酸钠与盐酸反应，反应物无气体，CO2 应标 ↑，且无沉淀
+        val r = ChemBalancer.balanceDetailed("Na2CO3 + HCl = NaCl + H2O + CO2")
+        assertTrue(r.ok)
+        assertTrue("教材写法里应出现 CO2↑，实际：${r.annotatedEquation}",
+            r.annotatedEquation.contains("CO2↑"))
+        assertFalse("本题无沉淀，不应出现 ↓", r.annotatedEquation.contains("↓"))
+        assertEquals(1, r.markDetails.size)
+        assertEquals("↑", r.markDetails[0].symbol)
+        assertEquals("CO2", r.markDetails[0].formula)
+        assertTrue("标注解释要有中文名与依据",
+            r.markDetails[0].nameCn.contains("二氧化碳") && r.markDetails[0].reason.isNotBlank())
+        assertFalse(r.gasSuppressed)
+        assertTrue("纯计量式仍保持干净", !r.equation.contains("↑"))
+    }
+
+    @Test fun `生成沉淀时方程式里出现下箭头`() {
+        val r = ChemBalancer.balanceDetailed(limewater)
+        assertTrue(r.ok)
+        assertTrue("石灰水题应标出 CaCO3↓，实际：${r.annotatedEquation}",
+            r.annotatedEquation.contains("CaCO3↓"))
+        assertEquals(1, r.markDetails.size)
+        assertEquals("↓", r.markDetails[0].symbol)
+        assertTrue(r.markDetails[0].reason.contains("析出"))
+        assertTrue("兼容调用也应带上 ↓，实际：${ChemBalancer.balance(limewater)}",
+            ChemBalancer.balance(limewater).contains("CaCO3↓"))
+    }
+
+    @Test fun `反应物已有气体时生成气体不再标上箭头`() {
+        val r = ChemBalancer.balanceDetailed("C2H6 + O2 = CO2 + H2O")
+        assertTrue(r.ok)
+        assertFalse("燃烧反应不应给 CO2 标 ↑，实际：${r.annotatedEquation}",
+            r.annotatedEquation.contains("↑"))
+        assertTrue("应标记「因反应物已有气体而未标注」供界面解释", r.gasSuppressed)
+        assertTrue(r.notes.any { it.contains("不再标注") })
+    }
+
+    @Test fun `既无气体也无沉淀时两个符号都不出现但仍有说明`() {
+        val r = ChemBalancer.balanceDetailed("H2 + O2 = H2O")
+        assertTrue(r.ok)
+        assertTrue(r.markDetails.isEmpty())
+        assertFalse(r.annotatedEquation.contains("↑"))
+        assertFalse(r.annotatedEquation.contains("↓"))
+        assertEquals("2H2 + O2 → 2H2O", r.annotatedEquation)
+        assertEquals("2H2 + O2 → 2H2O", ChemBalancer.balance("H2 + O2 = H2O"))
+    }
+
+    @Test fun `状态符号不参与配平系数计算`() {
+        val a = ChemBalancer.balanceDetailed("Na2CO3 + HCl = NaCl + H2O + CO2")
+        val b = ChemBalancer.balanceDetailed("Na2CO3 + HCl = NaCl + H2O + CO2↑")
+        // 第二种输入会在解析时被清理掉 ↑（parseFormula 忽略非字母数字括号字符），结果应一致
+        assertTrue(a.ok && b.ok)
+        assertEquals(a.equation, b.equation)
+        assertTrue(a.checks.all { it.ok })
     }
 
     @Test fun `元素周期表数据完整且中文名齐全`() {

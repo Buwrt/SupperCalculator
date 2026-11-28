@@ -97,7 +97,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.6.2-apk
+          name: SupperCalculator-v2.6.3-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,9 +130,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.6.2 · 小数字统一显示
+            ## 超级计算器 v2.6.3 · 气体与沉淀符号回到方程式
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.6.3**：↑↓ 重新写回配平后的方程式（紧跟对应化学式），新增「气体与沉淀标注」卡片逐条解释符号含义，并说明为什么本题没出现另一个符号。
 
             **v2.6.2**：化学式下标与上标改成全 App 统一渲染，不再依赖系统字体里的 Unicode 下标字形；主要输入框输入 `CO2` 当场显示 `CO₂` 效果，系数保持正常大小。
 
