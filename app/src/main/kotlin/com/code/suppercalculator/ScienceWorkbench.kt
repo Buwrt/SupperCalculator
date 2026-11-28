@@ -384,9 +384,12 @@ object ScienceWorkbench {
     /** 关键词匹配；返回最匹配的题型，未命中返回 null */
     fun recognize(text: String): WorkbenchCase? {
         val t = text.lowercase()
-        return cases.maxByOrNull { c ->
-            c.keywords.sumOf { k -> if (t.contains(k.lowercase())) 1 else 0 }
-        }?.takeIf { c -> c.keywords.any { t.contains(it.lowercase()) } }
+        val score: (WorkbenchCase) -> Int = { c ->
+            c.keywords.count { k: String -> t.contains(k.lowercase()) }
+        }
+        return cases.maxByOrNull(score)?.takeIf { c: WorkbenchCase ->
+            c.keywords.any { k: String -> t.contains(k.lowercase()) }
+        }
     }
 
     /** 从文本里抽数字并按参数顺序预填（仅辅助，最终以输入框为准） */
