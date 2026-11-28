@@ -108,6 +108,18 @@ val SUBSTANCE_CN: Map<String, String> = mapOf(
 data class BalancedSubstance(val coefficient: Int, val formula: String)
 
 /**
+ * 逐元素守恒校验行：让用户不用自己数原子，就能看见「为什么配平是对的」。
+ * 例：Ca(OH)2 + CO2 → CaCO3 + H2O 里，O 左边 4 个、右边 4 个。
+ */
+data class ElementCheck(
+    val symbol: String,
+    val nameCn: String,
+    val left: Int,
+    val right: Int,
+    val ok: Boolean = left == right
+)
+
+/**
  * 结构化配平结果。
  * 旧版直接返回 "Ca(OH)2 + CO2 ==> CaCO3↓ + H2O" 这种串，
  * 界面用 22sp 洋红粗体把每个数字都压成下标，结果系数、↓、==> 全挤在一起，用户看不懂。
@@ -121,6 +133,7 @@ data class BalanceOutcome(
     val notes: List<String> = emptyList(),     // 中文说明
     val marks: List<String> = emptyList(),     // 气体/沉淀标注（只作说明，不进方程式）
     val substances: List<String> = emptyList(),// 物质中文对照行
+    val checks: List<ElementCheck> = emptyList(), // 逐元素左右原子数校验
     val message: String = ""                   // 失败时的中文原因
 )
 
@@ -192,7 +205,22 @@ object ChemBalancer {
                 "${sub.coefficient} × $cn（${sub.formula}）"
             }
 
-            return BalanceOutcome(true, equation, left, right, notes, marks, substances)
+            // 逐元素守恒校验：把「两边原子数相等」变成看得见的数字，而不是一句空话
+            val allElements = (rComps.flatMap { it.keys } + pComps.flatMap { it.keys })
+                .distinct()
+                .sortedBy { AtomicData.numbers[it] ?: 999 }
+            val checks = allElements.map { elem ->
+                var l = 0
+                var r = 0
+                rComps.forEachIndexed { i, m -> l += (m[elem] ?: 0) * coefs[i] }
+                pComps.forEachIndexed { i, m -> r += (m[elem] ?: 0) * coefs[reactants.size + i] }
+                ElementCheck(elem, AtomicData.info(elem)?.nameCn ?: elem, l, r)
+            }
+
+            return BalanceOutcome(
+                ok = true, equation = equation, left = left, right = right,
+                notes = notes, marks = marks, substances = substances, checks = checks
+            )
         } catch (e: Exception) {
             return BalanceOutcome(false, message = e.message ?: "解析异常：请检查化学式大小写与括号，例如 Ca 不能写成 CA")
         }

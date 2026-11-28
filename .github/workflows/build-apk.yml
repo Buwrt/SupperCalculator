@@ -97,7 +97,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.6-apk
+          name: SupperCalculator-v2.6.1-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,9 +130,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.6 · 化学页重做
+            ## 超级计算器 v2.6.1 · 化学页重做
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.6.1**：配平结果再补「原子守恒校验」表，逐元素列出反应物 / 生成物原子个数与 ✓，不用自己数。
 
             **v2.6**：配平结果改为清晰方程式 + 中文说明与物质对照；新增「方程式查询」（44 条离线反应）与「元素周期表」（1~92 号，可搜索可点选）；化学 Tab 扩为 4 个二级页。
 

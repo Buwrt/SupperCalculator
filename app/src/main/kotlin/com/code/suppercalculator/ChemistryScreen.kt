@@ -99,6 +99,33 @@ fun ChemistryScreen(input: String, onInputChange: (String) -> Unit) {
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+                // v2.6.1：把「两边原子总数相等」摊开成看得见的数字，学生不用自己数
+                if (r.checks.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    Text("原子守恒校验", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("反应物与生成物里，每种元素的原子个数必须一样多",
+                        color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+                        modifier = Modifier.padding(top = 3.dp, bottom = 7.dp))
+                    Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                        Column {
+                            Row(Modifier.fillMaxWidth()) {
+                                Text("元素", color = InkSoft, fontSize = 11.sp, modifier = Modifier.weight(1.2f))
+                                Text("反应物 / 生成物", color = InkSoft, fontSize = 11.sp, modifier = Modifier.weight(1.4f))
+                                Text("守恒", color = InkSoft, fontSize = 11.sp, modifier = Modifier.width(34.dp))
+                            }
+                            r.checks.forEach { c ->
+                                Row(Modifier.fillMaxWidth().padding(top = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("${c.symbol} ${c.nameCn}", color = Ink, fontSize = 12.sp, modifier = Modifier.weight(1.2f))
+                                    Text("${c.left} / ${c.right}", color = Ink, fontSize = 12.sp, modifier = Modifier.weight(1.4f))
+                                    Text(if (c.ok) "✓" else "✗",
+                                        color = if (c.ok) Brand else Accent,
+                                        fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.width(34.dp))
+                                }
+                            }
+                        }
+                    }
+                }
                 Spacer(Modifier.height(12.dp))
                 Text("中文说明", color = Brand, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 r.notes.forEach { n ->

@@ -34,6 +34,24 @@ class ChemistryToolsTest {
         assertEquals(2, d.right[0].coefficient)
     }
 
+    @Test fun `v2_6_1 逐元素守恒校验表可读且正确`() {
+        val r = ChemBalancer.balanceDetailed(limewater)
+        assertTrue(r.ok)
+        assertEquals("石灰水反应应涉及 4 种元素，实际：${r.checks}", 4, r.checks.size)
+        assertTrue("每一行都要守恒", r.checks.all { it.ok })
+        assertTrue("校验行要有中文名", r.checks.all { it.nameCn.isNotBlank() && it.nameCn != it.symbol })
+        val oxygen = r.checks.first { it.symbol == "O" }
+        assertEquals("氧左边应为 4 个", 4, oxygen.left)
+        assertEquals("氧右边应为 4 个", 4, oxygen.right)
+
+        val burn = ChemBalancer.balanceDetailed("H2 + O2 = H2O")
+        assertTrue(burn.ok)
+        assertTrue("配平后各元素仍守恒", burn.checks.all { it.ok })
+        val h = burn.checks.first { it.symbol == "H" }
+        assertEquals(4, h.left)
+        assertEquals(4, h.right)
+    }
+
     @Test fun `错误输入给中文提示而不是崩溃`() {
         val noEq = ChemBalancer.balanceDetailed("Ca(OH)2 + CO2")
         assertFalse(noEq.ok)
