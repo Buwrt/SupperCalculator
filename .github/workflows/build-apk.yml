@@ -57,9 +57,11 @@ jobs:
           if [ "$CODE" -ne 0 ]; then
             {
               grep -nE "(^e: |error:|FAILURE|What went wrong|Execution failed|FAILED|Caused by:|Unresolved reference|None of the following|Could not|Task .* not found)" /tmp/gradle-test.log | head -n 25
+              echo "--- junit failures ---"
+              find app/build/test-results -name "*.xml" -type f -exec grep -oE '<testcase name="[^"]+"|<failure message="[^"]*"' {} \; 2>/dev/null | head -n 30
               echo "--- tail ---"
               tail -n 18 /tmp/gradle-test.log
-            } | head -n 42 | while IFS= read -r l; do echo "::error::$l"; done
+            } | head -n 60 | while IFS= read -r l; do echo "::error::$l"; done
           fi
           exit "$CODE"
 

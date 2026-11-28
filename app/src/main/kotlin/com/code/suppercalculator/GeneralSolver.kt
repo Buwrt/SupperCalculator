@@ -607,7 +607,8 @@ object GeneralSolver {
     }
 
     private fun solveChem(t: String, nums: List<Double>): GeneralOutcome? {
-        val formula = Regex("""[A-Z][a-z]?\d*(?:\([A-Z][a-z]?\d*\)\d*)*""").find(t)?.value ?: return null
+        // 允许括号里出现多个元素，例如 Ca(OH)2、Al2(SO4)3
+        val formula = Regex("""[A-Z][a-zA-Z0-9()]*""").find(t)?.value ?: return null
         val M = try { ChemQuant.molarMass(formula) } catch (e: Exception) { return null }
         if (M <= 0) return null
 
@@ -673,7 +674,11 @@ object GeneralSolver {
                 gs("物理", "选用公式", spec.expr, "根据题目关键词匹配到「${spec.title}」", "${spec.group}类", "共 48 个内置公式，任意留空一项都能反解。"),
                 gs("单位", "确认已知量", "留空的一项即未知量", knownText, "求 ${f.label}", "所有输入按字段标注的单位填写。"),
                 gs("数学", "代入求解", spec.expr, "把已知量代入并解出 ${f.label}", "${f.label} = ${fmtNum(x)} ${f.unit}",
-                    if (remark.isEmpty()) spec.note else remark)
+                    when {
+                        remark.isNotEmpty() -> remark
+                        spec.note.isNotEmpty() -> spec.note
+                        else -> "把已知量按字段单位代入 ${spec.expr}，移项解出 ${f.label}；结果为 ${fmtNum(x)} ${f.unit}。"
+                    })
             ),
             conclusion = "在 $knownText 的条件下，${f.label}约为 ${fmtNum(x)} ${f.unit}。",
             tip = if (remark.isNotEmpty()) "适用条件：$remark" else spec.note)
