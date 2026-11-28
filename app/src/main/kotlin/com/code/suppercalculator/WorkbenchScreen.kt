@@ -154,7 +154,7 @@ fun WorkbenchScreen() {
         }
 
         // ---------- 中文例题：通用 ----------
-        SectionCard("中文例题 · 点一下直接解", "覆盖应用题、方程、算式、单位、物理公式、化学计量与配平") {
+        SectionCard("中文例题 · 点一下直接解", "覆盖应用题、方程、算式、单位、物理公式、化学计量与配平；可左右滑动查看全部") {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GeneralSolver.examples.forEach { (label, text) ->
                     Box(
@@ -168,7 +168,7 @@ fun WorkbenchScreen() {
         }
 
         // ---------- 中文例题：跨学科长链 ----------
-        SectionCard("跨学科长链例题", "一道题串起单位换算、化学计量、物理定律与数学计算") {
+        SectionCard("跨学科长链例题", "一道题串起单位换算、化学计量、物理定律与数学计算；可左右滑动查看全部") {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ScienceWorkbench.cases.forEach { c ->
                     Box(

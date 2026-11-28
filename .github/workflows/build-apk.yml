@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
+    # 构建产物由本 workflow 回写，忽略该路径避免自我触发循环
+    paths-ignore:
+      - 'apk/**'
   workflow_dispatch:
 
 permissions:
@@ -99,6 +102,26 @@ jobs:
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
+      # 用户明确要求「源码和 APK 都在这个库里」：除 Release 外，把 APK 也提交到仓库 apk/ 目录。
+      # 只在 main 分支的 run 执行（tag run 是 detached HEAD，不能推 HEAD:main）。
+      # GITHUB_TOKEN 的推送不会触发新的 workflow run；[skip ci] 与 paths-ignore 做双保险。
+      - name: Commit APK into repository
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          mkdir -p apk
+          cp "${{ steps.apk.outputs.path }}" apk/app-release.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apk/app-release.apk
+          if git diff --cached --quiet; then
+            echo "APK 与仓库内版本一致，跳过提交"
+          else
+            git commit -m "chore(apk): 同步构建产物 app-release.apk [skip ci]"
+            git push origin HEAD:main
+            echo "APK 已提交到 apk/app-release.apk"
+          fi
+
       # tag（如 v2.0.0）推送时，把 APK 作为 Release Asset 上传到本仓库
       - name: Publish Release with APK
         if: startsWith(github.ref, 'refs/tags/v')
@@ -107,11 +130,15 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.3 · 通用求解
+            ## 超级计算器 v2.3.1 · 通用求解
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.3 通用求解**：自由列式解任意方程组、中文应用题自动列式、48 个公式路由、化学计量与配平、单位换算、算式与函数工具，全部返回中文分步解释。**v2.2** 已提供跨学科综合解题台、量纲单位引擎与三科子领域补全。
+            **v2.3.1**：安装包同时提交到仓库 `apk/app-release.apk` 与本 Release，源码和 APK 同库可取。
+
+            **v2.3 通用求解**：自由列式解任意方程组、中文应用题自动列式、48 个公式路由、化学计量与配平、单位换算、算式与函数工具，全部返回中文分步解释。
+
+            **v2.2** 已提供跨学科综合解题台、量纲单位引擎与三科子领域补全。
 
             **v2.1** 已把界面改为全中文 + 清爽浅色卡片 + 底部四 Tab（首页 / 数学 / 化学 / 物理）。
 
