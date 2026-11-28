@@ -21,14 +21,7 @@ private fun SubTabs(labels: List<String>, selected: Int, onSelect: (Int) -> Unit
         selectedTabIndex = selected,
         containerColor = CardBg,
         contentColor = Brand,
-        edgePadding = 16.dp,
-        indicator = { positions ->
-            TabRowDefaults.Indicator(
-                modifier = Modifier.tabIndicatorOffset(positions[selected]),
-                color = Brand,
-                height = 2.dp
-            )
-        }
+        edgePadding = 16.dp
     ) {
         labels.forEachIndexed { i, label ->
             Tab(
