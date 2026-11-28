@@ -183,13 +183,18 @@ class MultiVarEvaluator(private val expression: String) {
 // 二、结果结构
 // ============================================================
 
+/** 一道题里的某一个子问题：题干问句 → 答案 → 简短依据 */
+data class SubAnswer(val question: String, val answer: String, val basis: String = "")
+
 data class GeneralOutcome(
     val family: String,
     val title: String,
     val steps: List<SolveStep>,
     val conclusion: String,
     val equations: List<String> = emptyList(),
-    val tip: String = ""
+    val tip: String = "",
+    /** 多问题目（如「生成 CO2 多少克？同时生成 CaCl2 多少克？收集到多少升？」）逐问作答 */
+    val questions: List<SubAnswer> = emptyList()
 )
 
 private fun gs(subject: String, title: String, formula: String,
@@ -405,6 +410,294 @@ private inline fun IntRange.sumOfCompat(sel: (Int) -> Double): Double {
 }
 
 // ============================================================
+// 三·补 数据标注剥离 + 二元混合物（化学计量）自动列式
+// ============================================================
+
+/**
+ * 题目里常写「（C=12，O=16）」这类原子量标注，它们含 "=" 但并不是方程。
+ * 旧版只要看见 "=" 就把整段中文交给方程组解析器，于是
+ * 「CO 和 CO2 混合气…（C=12，O=16）」被判成「方程 / 等式 → 格式有误」。
+ * 这里把标注先摘出来：既修复路由，也把题目给的原子量交给化学计量复用。
+ */
+/** 化学方程式（如 C2H6 + O2 = CO2 + H2O）判定 */
+private fun looksLikeReaction(t: String): Boolean {
+    if (!t.contains("=")) return false
+    val sides = t.split("=")
+    if (sides.size != 2) return false
+    val chemToken = Regex("""[A-Z][a-z]?\d*""")
+    return chemToken.containsMatchIn(sides[0]) && chemToken.containsMatchIn(sides[1]) &&
+        (sides[0].contains("+") || sides[1].contains("+") || t.contains("反应"))
+}
+
+private val DATA_ANNOTATION = Regex(
+    """(?<![A-Za-z0-9_])([A-Z][a-z]?|[a-zA-Z])\s*=\s*(\d+(?:\.\d+)?)(?![A-Za-z0-9_.])"""
+)
+
+private fun stripDataAnnotations(raw: String): Pair<String, Map<String, Double>> {
+    // 只在「含中文叙述」时剥离，纯方程组/纯算式不受影响
+    if (!Regex("""[一-龥]""").containsMatchIn(raw)) return raw to emptyMap()
+    val ann = linkedMapOf<String, Double>()
+    var cleaned = raw
+    val listChars = listOf('(', '（', ',', '，', '、', ';', '；', ' ', ')', '）', '。', '?', '？')
+    for (m in DATA_ANNOTATION.findAll(raw).toList().asReversed()) {
+        val before = raw.getOrNull(m.range.first - 1)
+        val after = raw.getOrNull(m.range.last + 1)
+        // 只剥离位于括号/逗号列举里的数据标注，不碰 x=5 这种真方程
+        if ((before != null && before in listChars) || (after != null && after in listChars)) {
+            ann[m.groupValues[1]] = m.groupValues[2].toDouble()
+            cleaned = cleaned.removeRange(m.range)
+        }
+    }
+    return cleaned to ann
+}
+
+/**
+ * 判断输入是否「真的像方程 / 方程组」：剥离数据标注后仍有等号，
+ * 且每一行都恰好能拆成左右两段。供求解路由与界面「分析解析」共用同一套判据。
+ */
+fun looksLikeEquationInput(raw: String): Boolean {
+    if (!raw.contains("=")) return false
+    if (raw.contains("配平") || looksLikeReaction(raw)) return false
+    val (clean, _) = stripDataAnnotations(raw)
+    if (!clean.contains("=")) return false
+    val lines = clean.split(Regex("""[\n;；]+""")).map { it.trim() }.filter { it.isNotEmpty() }
+    if (lines.isEmpty()) return false
+    return lines.all { line ->
+        val parts = line.split("=")
+        parts.size == 2 && parts[0].isNotBlank() && parts[1].isNotBlank()
+    }
+}
+
+private val MIXTURE_KEYWORDS = listOf(
+    "混合气", "混合物", "混合气体", "两种气体", "平均摩尔质量",
+    "各多少 mol", "各多少摩尔", "各为多少", "两者各", "两气体"
+)
+
+private fun plainNum(v: Double): String =
+    if (abs(v - v.toLong()) < 1e-9) v.toLong().toString()
+    else v.toString().trimEnd('0').trimEnd('.')
+
+/** 用题目给的原子量（缺省则取内置离线周期表）算摩尔质量 */
+private fun molarWithAnnotations(formula: String, ann: Map<String, Double>): Double? {
+    val comp = try { ChemQuant.composition(formula) } catch (e: Exception) { return null }
+    if (comp.isEmpty()) return null
+    var sum = 0.0
+    for ((e, cnt) in comp) {
+        val ar = ann[e] ?: AtomicData.weights[e] ?: return null
+        sum += ar * cnt
+    }
+    return if (sum > 0) sum else null
+}
+
+/**
+ * 二元混合物 / 混合气：已知总物质的量 n 与总质量 m，求两组分各多少 mol。
+ * 列式：x + y = n（物质的量守恒）；M₁x + M₂y = m（质量守恒）。
+ */
+private fun solveMixture(t: String, ann: Map<String, Double>): GeneralOutcome? {
+    val hit = MIXTURE_KEYWORDS.any { t.contains(it) } ||
+        (t.contains("总质量") && t.contains("mol") && t.contains("求"))
+    if (!hit) return null
+
+    val nTotal = Regex("""(?:共|总量|合计|一共|共为)\s*(\d+(?:\.\d+)?)\s*mol""")
+        .find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: Regex("""(\d+(?:\.\d+)?)\s*mol""").find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: return null
+    val mTotal = Regex("""(?:总质量|质量为|合计质量)\s*(\d+(?:\.\d+)?)\s*g""")
+        .find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: Regex("""(\d+(?:\.\d+)?)\s*g""").find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: return null
+    if (nTotal <= 0 || mTotal <= 0) return null
+
+    val formulas = Regex("""[A-Z][a-zA-Z0-9()]*""").findAll(t)
+        .map { it.value }
+        .filter { it.length >= 2 && it !in ann && it !in setOf("Mol", "mol") }
+        .distinct().take(2).toList()
+    if (formulas.size < 2) return null
+
+    val m1 = molarWithAnnotations(formulas[0], ann) ?: return null
+    val m2 = molarWithAnnotations(formulas[1], ann) ?: return null
+    if (abs(m1 - m2) < 1e-9) return null
+
+    val eqs = listOf("x+y=${plainNum(nTotal)}", "${plainNum(m1)}x+${plainNum(m2)}y=${plainNum(mTotal)}")
+
+    // 解析解：x = (M₂·n − m)/(M₂ − M₁)，y = n − x
+    val x = (m2 * nTotal - mTotal) / (m2 - m1)
+    val y = nTotal - x
+    val avg = mTotal / nTotal
+    val feasible = x >= -1e-9 && y >= -1e-9 && avg >= minOf(m1, m2) - 1e-9 && avg <= maxOf(m1, m2) + 1e-9
+
+    val arText = if (ann.isEmpty()) "内置离线周期表（1~92 号元素）"
+    else "题目给出的 " + ann.entries.joinToString("、") { "Aᵣ(${it.key})=${plainNum(it.value)}" }
+
+    val steps = listOf(
+        gs("化学", "识别组分与题目数据", "混合气由两种物质组成",
+            "总物质的量 ${plainNum(nTotal)} mol、总质量 ${plainNum(mTotal)} g；组分为 ${formulas[0]} 与 ${formulas[1]}",
+            "求两者各自的物质的量", "括号里的「C=12，O=16」是题目给的原子量标注，不是方程，不参与方程组解析。"),
+        gs("化学", "计算两组分摩尔质量", "M = Σ Aᵣ·原子个数",
+            "按$arText 计算", "M(${formulas[0]}) = ${plainNum(m1)} g/mol，M(${formulas[1]}) = ${plainNum(m2)} g/mol",
+            "题目给了原子量就优先用题目值，结果与教材一致；否则用内置元素表。"),
+        gs("化学", "物质的量守恒", eqs[0],
+            "设 ${formulas[0]} 为 x mol、${formulas[1]} 为 y mol，两者之和等于总量",
+            "x + y = ${plainNum(nTotal)}", "第一条约束。"),
+        gs("化学", "质量守恒", eqs[1],
+            "质量 = 摩尔质量 × 物质的量，两者相加等于总质量",
+            "${plainNum(m1)}x + ${plainNum(m2)}y = ${plainNum(mTotal)}", "第二条约束，与第一条联立。"),
+        gs("数学", "解二元一次方程组", "代入消元：x = (M₂·n − m)/(M₂ − M₁)",
+            "(${plainNum(m2)}×${plainNum(nTotal)} − ${plainNum(mTotal)}) / (${plainNum(m2)} − ${plainNum(m1)})",
+            "x = ${fmtNum(x)}，y = ${fmtNum(y)}", "也可用十字交叉法：混合气平均摩尔质量 m/n = ${plainNum(avg)} g/mol。"),
+        gs("数学", "代回校验", "n₁+n₂=n；M₁n₁+M₂n₂=m",
+            "${fmtNum(x)} + ${fmtNum(y)} = ${plainNum(nTotal)}；${plainNum(m1)}×${fmtNum(x)} + ${plainNum(m2)}×${fmtNum(y)} = ${fmtNum(m1 * x + m2 * y)} g",
+            if (feasible) "两条守恒都成立" else "数据不自洽",
+            if (feasible) "平均摩尔质量 ${plainNum(avg)} g/mol 介于 ${plainNum(m1)} 与 ${plainNum(m2)} 之间，说明两种组分都存在。"
+            else "解出负值或平均摩尔质量超出范围，说明题目给的总质量与总物质的量互相矛盾。")
+    )
+
+    val conclusion = if (feasible)
+        "这 ${plainNum(nTotal)} mol 混合气中，${formulas[0]} 约为 ${fmtNum(x)} mol，${formulas[1]} 约为 ${fmtNum(y)} mol；平均摩尔质量为 ${plainNum(avg)} g/mol。"
+    else
+        "按题目数据解出 ${formulas[0]} ${fmtNum(x)} mol、${formulas[1]} ${fmtNum(y)} mol，出现不合理值：总质量应介于 ${fmtNum(minOf(m1, m2) * nTotal)} g 与 ${fmtNum(maxOf(m1, m2) * nTotal)} g 之间。"
+
+    return GeneralOutcome("应用题·混合物", "二元混合物 / 混合气组成",
+        equations = eqs, steps = steps, conclusion = conclusion,
+        tip = "列式依据：物质的量守恒 + 质量守恒；题目给的原子量会覆盖内置周期表。")
+}
+
+// ============================================================
+// 三·补 化学计量多问题（一道题里同时问几个量，逐个作答）
+// ============================================================
+
+private val SUBSCRIPTS = mapOf(
+    '₀' to '0', '₁' to '1', '₂' to '2', '₃' to '3', '₄' to '4',
+    '₅' to '5', '₆' to '6', '₇' to '7', '₈' to '8', '₉' to '9'
+)
+
+/** 题干里常写 CO₂ / CaCO₃ 这类下标字符，先归一化成 ASCII，化学式才能被解析 */
+fun normalizeSubscripts(s: String): String {
+    val sb = StringBuilder(s.length)
+    for (c in s) sb.append(SUBSCRIPTS[c] ?: c)
+    return sb.toString()
+}
+
+/** 按问号切出各个子问题；只保留真正在提问的分句 */
+private fun splitQuestions(t: String): List<String> =
+    t.split(Regex("""[？?\n；;]+"""))
+        .map { it.trim() }
+        .filter { it.length >= 4 && (it.contains("多少") || it.contains("几") || it.contains("求")) }
+
+/**
+ * 碳酸盐/石灰石与足量酸反应，题目一次问好几个量：
+ * 「生成 CO2 多少克？同时生成 CaCl2 多少克？收集到多少升气体？」
+ *
+ * 旧版只有一条 conclusion，三个子问题只能出一个结果；这里按子问题逐条给答案，
+ * 并由界面的「逐问解答」卡片分别展示。
+ */
+private fun solveReactionMulti(raw: String): GeneralOutcome? {
+    val t = raw.trim()
+    val qs = splitQuestions(t)
+    if (qs.size < 2) return null
+    val stoichHits = listOf(
+        "石灰石", "大理石", "含量", "纯度", "杂质", "足量", "制取", "生成", "收集", "反应", "稀盐酸", "盐酸"
+    ).count { t.contains(it) }
+    if (stoichHits < 2) return null
+
+    val sampleG = Regex("""(\d+(?:\.\d+)?)\s*g(?:\s*石灰石|\s*大理石|\s*样品)""")
+        .find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: Regex("""(\d+(?:\.\d+)?)\s*g""").find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+        ?: return null
+    val purity = Regex("""(\d+(?:\.\d+)?)\s*%""").find(t)?.groupValues?.get(1)?.toDoubleOrNull() ?: 100.0
+    val density = Regex("""(\d+(?:\.\d+)?)\s*g\s*/\s*L""").find(t)?.groupValues?.get(1)?.toDoubleOrNull()
+    if (sampleG <= 0 || purity <= 0) return null
+
+    // 反应主体：碳酸盐；气体固定为 CO2；盐由题干里的化学式决定
+    val chemTokens = Regex("""[A-Z][a-zA-Z0-9()]*""").findAll(t).map { it.value }.distinct().toList()
+    val carbonate = chemTokens.firstOrNull {
+        it.matches(Regex("""(Ca|Mg|Na2|K2|Ba|Zn)CO3"""))
+    } ?: return null
+    val cation = carbonate.removeSuffix("CO3")
+    val saltRatio = if (cation.endsWith("2")) 2 else 1
+    val salt = chemTokens.firstOrNull {
+        it != carbonate && it != "CO2" && it.startsWith(cation.trimEnd('2')) && it.contains("Cl")
+    } ?: when (cation) {
+        "Ca" -> "CaCl2"; "Mg" -> "MgCl2"; "Ba" -> "BaCl2"; "Zn" -> "ZnCl2"
+        "Na2" -> "NaCl"; "K2" -> "KCl"
+        else -> return null
+    }
+
+    val mCarbonate = try { ChemQuant.molarMass(carbonate) } catch (e: Exception) { return null }
+    val mCO2 = try { ChemQuant.molarMass("CO2") } catch (e: Exception) { return null }
+    val mSalt = try { ChemQuant.molarMass(salt) } catch (e: Exception) { return null }
+    if (mCarbonate <= 0 || mCO2 <= 0 || mSalt <= 0) return null
+
+    val pureG = sampleG * purity / 100.0
+    val nCarbonate = pureG / mCarbonate
+    val nCO2 = nCarbonate
+    val nSalt = nCarbonate * saltRatio
+    val massCO2 = nCO2 * mCO2
+    val massSalt = nSalt * mSalt
+    val volumeCO2 = if (density != null && density > 0) massCO2 / density else null
+    val densityText = density?.let { plainNum(it) } ?: "—"
+
+    // 配平的反应式（系数 1 : 2 : 1 : 1 : 1，一价碳酸盐的盐系数为 2）
+    val acidCoef = 2
+    val saltCoef = saltRatio
+    val equation = "$carbonate + ${acidCoef}HCl = ${if (saltCoef > 1) saltCoef else ""}$salt + H2O + CO2"
+
+    // 逐问作答：按每个子问题里出现的化学式和「升 / 克」判定要哪个量
+    fun answerFor(q: String): SubAnswer {
+        val wantsVolume = q.contains("升") || q.contains(" L") || q.contains("体积") || q.contains("收集")
+        val mentionsSalt = q.contains(salt) || q.contains(cation)
+        return when {
+            wantsVolume && volumeCO2 != null -> SubAnswer(
+                q, "约 ${fmtNum(volumeCO2)} L CO₂",
+                "V = m(CO₂) / ρ = ${fmtNum(massCO2)} g ÷ $densityText g/L；用题目给的实时密度，不用标况 22.4 L/mol。")
+            mentionsSalt -> SubAnswer(
+                q, "约 ${fmtNum(massSalt)} g $salt",
+                "按方程式 n($salt) = $saltCoef × n($carbonate) = ${fmtNum(nSalt)} mol，乘 M($salt) = ${fmtNum(mSalt)} g/mol。")
+            else -> SubAnswer(
+                q, "约 ${fmtNum(massCO2)} g CO₂",
+                "按方程式 n(CO₂) = n($carbonate) = ${fmtNum(nCO2)} mol，乘 M(CO₂) = ${fmtNum(mCO2)} g/mol。")
+        }
+    }
+    val subAnswers = qs.map { answerFor(it) }
+
+    val steps = listOf(
+        gs("化学", "读懂题目并检查杂质", "只有能反应的部分参与计算",
+            "样品 ${plainNum(sampleG)} g、$carbonate 含量 ${plainNum(purity)}%；杂质不反应也不溶解",
+            "有效 $carbonate 质量 = ${fmtNum(pureG)} g",
+            "题目明说杂质不参与反应，所以先按纯度折算，不能拿样品总质量直接算。"),
+        gs("化学", "写出并配平方程式", equation,
+            "碳酸盐 + 足量盐酸 → 盐 + 水 + 二氧化碳",
+            "计量比 n($carbonate) : n(CO₂) : n($salt) = 1 : 1 : $saltCoef",
+            "酸足量，碳酸盐是限量试剂；配平系数决定后面每一个产物的量。"),
+        gs("化学", "由质量求物质的量", "n = m / M",
+            "M($carbonate) = ${fmtNum(mCarbonate)} g/mol（内置离线周期表）",
+            "n($carbonate) = ${fmtNum(nCarbonate)} mol",
+            "摩尔质量把「可称量的克数」换成「可计量的 mol」，是化学计量的枢纽。"),
+        gs("化学", "求 CO₂ 的质量", "m(CO₂) = n(CO₂)·M(CO₂)",
+            "${fmtNum(nCO2)} × ${fmtNum(mCO2)}",
+            "m(CO₂) = ${fmtNum(massCO2)} g", "这是第 1 问的答案。"),
+        gs("化学", "求 $salt 的质量", "m($salt) = n($salt)·M($salt)",
+            "${fmtNum(nSalt)} × ${fmtNum(mSalt)}",
+            "m($salt) = ${fmtNum(massSalt)} g", "这是第 2 问的答案；注意盐的系数是 $saltCoef。"),
+        gs("物理", "由密度换算气体体积", "V = m / ρ",
+            if (density != null) "${fmtNum(massCO2)} g ÷ $densityText g/L" else "题目未给密度，跳过",
+            if (volumeCO2 != null) "V(CO₂) = ${fmtNum(volumeCO2)} L" else "未计算",
+            if (density != null) "用题目给定的密度 $densityText g/L；若改用标况摩尔体积会与题意不符。" else "未给密度时无法换算体积。")
+    )
+
+    val summary = buildString {
+        append("共识别到 ${subAnswers.size} 个子问题，已逐问作答：")
+        subAnswers.forEachIndexed { i, a -> append(" ${i + 1}. ${a.answer}；") }
+    }.trimEnd('；') + "。"
+
+    return GeneralOutcome(
+        family = "化学·计量", title = "化学计量多问题（${subAnswers.size} 问）",
+        equations = listOf(equation), steps = steps, conclusion = summary,
+        questions = subAnswers,
+        tip = "按题干问句逐条给答案；摩尔质量取自内置 1~92 号元素表，气体体积用题目给的密度换算。")
+}
+
+// ============================================================
 // 四、中文应用题自动列式
 // ============================================================
 
@@ -480,7 +773,9 @@ object GeneralSolver {
         "单位换算" to "把 36 km/h 换算成 m/s",
         "物理公式" to "一个 2 kg 的物体以 10 m/s 运动，求它的动能",
         "化学计量" to "求 Ca(OH)2 的摩尔质量",
-        "化学配平" to "配平 C2H6 + O2 = CO2 + H2O"
+        "化学配平" to "配平 C2H6 + O2 = CO2 + H2O",
+        "混合气组成" to "CO 和 CO2 混合气共 10 mol，总质量 360 g，求两者各多少 mol？（C=12，O=16）",
+        "石灰石三问" to "实验室用足量稀盐酸与 25 g 石灰石反应制取 CO₂。已知石灰石中 CaCO₃ 含量为 80%，杂质既不反应也不溶解。\n请计算：\n生成 CO₂ 多少克？\n同时生成 CaCl₂ 多少克？\n若 CO₂ 密度按 2.0 g/L 计，约收集到多少升气体？"
     )
 
     private fun numbers(text: String): List<Double> =
@@ -494,12 +789,24 @@ object GeneralSolver {
 
     /** 主入口：任何中文题目 / 算式 / 方程都从这里进 */
     fun solve(text: String): GeneralOutcome? {
-        val t = text.trim()
-        if (t.isEmpty()) return null
+        // 先把 CO₂ / CaCO₃ 这类下标字符归一化，化学式与数字才能被后续解析
+        val original = normalizeSubscripts(text.trim())
+        if (original.isEmpty()) return null
+        // 再摘掉「（C=12，O=16）」这类原子量标注，避免把中文题干误判成方程
+        val (cleaned, annotations) = stripDataAnnotations(original)
+        val t = cleaned.trim()
         val nums = numbers(t)
 
-        // 0) 显式方程组或方程：含 = 且不像化学方程式
-        if (t.contains("=") && !looksLikeReaction(t) && !t.contains("配平")) {
+        // 0') 二元混合物 / 混合气：含数据标注的题目优先处理
+        val mix = solveMixture(t, annotations)
+        if (mix != null) return mix
+
+        // 0'') 一道题同时问好几个量：逐问作答，不再只给一个结论
+        val multi = solveReactionMulti(t)
+        if (multi != null) return multi
+
+        // 0) 显式方程组或方程：必须是真正的方程，而不是含等号的中文题干
+        if (looksLikeEquationInput(original)) {
             return EquationSystemSolver.solve(t)
         }
 
@@ -570,15 +877,6 @@ object GeneralSolver {
     fun solveEquations(raw: String): GeneralOutcome = EquationSystemSolver.solve(raw)
 
     // ---------- 路由辅助 ----------
-
-    private fun looksLikeReaction(t: String): Boolean {
-        if (!t.contains("=")) return false
-        val sides = t.split("=")
-        if (sides.size != 2) return false
-        val chemToken = Regex("""[A-Z][a-z]?\d*""")
-        return chemToken.containsMatchIn(sides[0]) && chemToken.containsMatchIn(sides[1]) &&
-            (sides[0].contains("+") || sides[1].contains("+") || t.contains("反应"))
-    }
 
     private fun extractReaction(t: String): String {
         val line = t.split(Regex("""[\n；;]""")).firstOrNull { it.contains("=") } ?: t

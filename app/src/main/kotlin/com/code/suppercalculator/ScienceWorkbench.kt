@@ -382,14 +382,31 @@ object ScienceWorkbench {
     )
 
     /** 关键词匹配；返回最匹配的题型，未命中返回 null */
+    /**
+     * 每个题型必须命中的核心词。
+     * 旧版只要命中「气体」「升」这类泛词就认，结果把「石灰石制取 CO₂、收集多少升气体」
+     * 错套成「理想气体状态求解」，把 25 / 80 / 2.0 硬塞进 n / T / V 算出 8314 kPa。
+     * 这里要求：命中至少一个核心词，且总命中数 ≥ 2，否则宁可返回 null 让界面提示未识别。
+     */
+    private val coreKeywords: Map<String, List<String>> = mapOf(
+        "gas_state" to listOf("理想气体", "状态方程", "pV", "nRT", "PV="),
+        "combustion_heat" to listOf("燃烧", "焓变", "ΔH", "放热"),
+        "electrolysis" to listOf("电解", "电镀", "法拉第", "镀铜"),
+        "buffer_ph" to listOf("缓冲", "pKa", "Henderson", "电离平衡"),
+        "projectile_energy" to listOf("抛体", "抛射", "射程", "初速度"),
+        "concentration_pressure" to listOf("渗透压", "mol/L", "摩尔每升", "换算浓度"),
+        "photon_energy" to listOf("光子", "波长", "电子伏", "键能")
+    )
+
     fun recognize(text: String): WorkbenchCase? {
         val t = text.lowercase()
         val score: (WorkbenchCase) -> Int = { c ->
             c.keywords.count { k: String -> t.contains(k.lowercase()) }
         }
-        return cases.maxByOrNull(score)?.takeIf { c: WorkbenchCase ->
-            c.keywords.any { k: String -> t.contains(k.lowercase()) }
-        }
+        val best = cases.maxByOrNull(score) ?: return null
+        val core = coreKeywords[best.id].orEmpty()
+        val coreHit = core.any { k: String -> t.contains(k.lowercase()) }
+        return best.takeIf { coreHit && score(best) >= 2 }
     }
 
     /** 从文本里抽数字并按参数顺序预填（仅辅助，最终以输入框为准） */

@@ -36,18 +36,21 @@ private data class AnalysisInfo(
     val variables: List<String>,  // 识别到的变量
     val equations: List<String>,  // 自动列出的方程 / 算式
     val tip: String,              // 适用条件 / 提示
+    val questionCount: Int,       // 识别到的子问题数
     val recognized: Boolean
 )
 
 private fun buildAnalysis(text: String, g: GeneralOutcome?, c: WorkbenchCase?): AnalysisInfo {
-    val t = text.trim()
+    val raw = text.trim()
+    // 下标归一化 + 剥离「（C=12，O=16）」这类数据标注后再判类型，避免把中文题干当成方程
+    val t = normalizeSubscripts(raw)
     val nums = Regex("""\d+(?:\.\d+)?""").findAll(t).map { it.value }.toList().distinct()
 
     val inputType = when {
         t.isEmpty() -> "等待输入"
         t.contains("配平") || Regex("""[A-Z][a-z]?\d*\s*\+.*=""").containsMatchIn(t) -> "化学方程式"
         t.contains("换算") || t.contains("换成") || (t.contains("等于多少") && UnitEngine.parse(t) != null) -> "单位换算"
-        t.contains("=") -> if (t.contains("\n") || t.contains(";") || t.contains("；")) "方程组（多行）" else "方程 / 等式"
+        looksLikeEquationInput(t) -> if (t.contains("\n") || t.contains(";") || t.contains("；")) "方程组（多行）" else "方程 / 等式"
         Regex("""[一-龥]{2,}""").containsMatchIn(t) -> "中文应用题"
         else -> "算式 / 表达式"
     }
@@ -56,7 +59,9 @@ private fun buildAnalysis(text: String, g: GeneralOutcome?, c: WorkbenchCase?): 
     val route = when {
         g == null && c == null -> "未匹配到求解路径"
         c != null -> "跨学科模板 → 联动步骤链"
+        g != null && g.questions.isNotEmpty() -> "化学计量 → 识别 ${g.questions.size} 个子问题并逐问作答"
         fam.startsWith("物理·") -> "公式路由 → 48 个内置公式（${fam.removePrefix("物理·")}）"
+        fam.startsWith("应用题·混合物") -> "混合气组成 → 物质的量守恒 + 质量守恒"
         fam.startsWith("应用题") -> "中文应用题自动列式 → 方程求解"
         fam.contains("单位") -> "量纲单位引擎"
         fam.contains("方程式") -> "化学配平器"
@@ -95,6 +100,7 @@ private fun buildAnalysis(text: String, g: GeneralOutcome?, c: WorkbenchCase?): 
         variables = vars.toList(),
         equations = eqs,
         tip = g?.tip.orEmpty().ifEmpty { c?.let { "跨学科模板：按默认/题目中的数值直接求解，可在「更多工具」里调整参数。" } ?: "" },
+        questionCount = g?.questions?.size ?: 0,
         recognized = g != null || c != null
     )
 }
@@ -111,6 +117,7 @@ fun WorkbenchScreen() {
     var resultConclusion by remember { mutableStateOf("") }
     var resultTip by remember { mutableStateOf("") }
     var plotHint by remember { mutableStateOf("") }
+    var resultQuestions by remember { mutableStateOf<List<SubAnswer>>(emptyList()) }
     // ===== 其余全部收进「更多工具」 =====
     var toolsOpen by remember { mutableStateOf(false) }
     var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -123,16 +130,21 @@ fun WorkbenchScreen() {
     fun clearResult() {
         analysis = null
         resultTitle = ""; resultSteps = emptyList(); resultConclusion = ""; resultTip = ""; plotHint = ""
+        resultQuestions = emptyList()
         pickedCase = null; params = emptyMap()
     }
 
     /** 统一渲染：无论是通用引擎还是跨学科模板，都塞进同一块「求解结果」 */
-    fun showOutcome(title: String, steps: List<SolveStep>, conclusion: String, tip: String, hint: String) {
+    fun showOutcome(
+        title: String, steps: List<SolveStep>, conclusion: String, tip: String, hint: String,
+        questions: List<SubAnswer> = emptyList()
+    ) {
         resultTitle = title
         resultSteps = steps
         resultConclusion = conclusion
         resultTip = tip
         plotHint = hint
+        resultQuestions = questions
     }
 
     /** 唯一的入口：一个输入框 → 先分析 → 再求解 */
@@ -148,8 +160,10 @@ fun WorkbenchScreen() {
         if (g != null) {
             val info = buildAnalysis(t, g, null)
             analysis = info
-            showOutcome("${g.family} · ${g.title}", g.steps, g.conclusion, g.tip, "")
-            notice = "分析完成：已走「${info.route}」，共 ${g.steps.size} 步。"
+            showOutcome("${g.family} · ${g.title}", g.steps, g.conclusion, g.tip, "", g.questions)
+            notice = if (g.questions.isNotEmpty())
+                "分析完成：识别到 ${g.questions.size} 个子问题，已逐问作答，共 ${g.steps.size} 步。"
+            else "分析完成：已走「${info.route}」，共 ${g.steps.size} 步。"
             return
         }
 
@@ -265,6 +279,7 @@ fun WorkbenchScreen() {
                     AnalysisRow("求解路径", a.route)
                     AnalysisRow("识别题型", a.family)
                     AnalysisRow("学科链", a.chain)
+                    if (a.questionCount > 0) AnalysisRow("子问题数", "共 ${a.questionCount} 问，逐问作答")
                     if (a.numbers.isNotEmpty()) AnalysisRow("读到的数值", a.numbers.joinToString("、"))
                     if (a.variables.isNotEmpty()) AnalysisRow("识别变量", a.variables.joinToString("、"))
                     if (a.equations.isNotEmpty()) {
@@ -295,6 +310,25 @@ fun WorkbenchScreen() {
         // ================= ② 求解结果（单独一块）=================
         if (resultSteps.isNotEmpty()) {
             SectionCard("② 求解结果", resultTitle.ifEmpty { "分步计算与中文解读" }) {
+                // 多问题目：先把每一问单独列出来，避免「三个问题只给一个答案」
+                if (resultQuestions.isNotEmpty()) {
+                    Box(Modifier.fillMaxWidth().background(Accent.copy(alpha = 0.07f), RoundedCornerShape(12.dp)).padding(14.dp)) {
+                        Column {
+                            Text("逐问解答（共 ${resultQuestions.size} 问）", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                            resultQuestions.forEachIndexed { i, sa ->
+                                Column(Modifier.padding(top = 10.dp)) {
+                                    Text("第 ${i + 1} 问：${sa.question}", color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp)
+                                    Text("答：${sa.answer}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                        lineHeight = 20.sp, modifier = Modifier.padding(top = 3.dp))
+                                    if (sa.basis.isNotEmpty())
+                                        Text(sa.basis, color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+                                            modifier = Modifier.padding(top = 3.dp))
+                                }
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
                 resultSteps.forEachIndexed { i, s -> StepCard(s, i) }
                 if (resultConclusion.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
