@@ -17,8 +17,10 @@ class MathLabTest {
         assertEquals(11.0, (a * b).re, 1e-9)
         assertEquals(-2.0, (a * b).im, 1e-9)
         assertEquals(5.0, a.modulus(), 1e-9)
-        assertEquals(3.0, (a + b).re, 1e-9)
-        assertEquals(2.0, (a - b).im, 1e-9)
+        assertEquals(4.0, (a + b).re, 1e-9)   // (3+4i)+(1-2i) = 4+2i
+        assertEquals(2.0, (a + b).im, 1e-9)
+        assertEquals(2.0, (a - b).re, 1e-9)   // (3+4i)-(1-2i) = 2+6i
+        assertEquals(6.0, (a - b).im, 1e-9)
     }
 
     @Test fun `matrix determinant inverse rank and solve`() {
