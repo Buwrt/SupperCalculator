@@ -4,9 +4,8 @@ on:
   push:
     branches: [ main ]
     tags: [ 'v*' ]
-    # 构建产物由本 workflow 回写，忽略该路径避免自我触发循环
-    paths-ignore:
-      - 'apk/**'
+  # 注意：不要给 push 加 paths-ignore —— 与 tags 同时配置时会导致 push 完全不触发。
+  # 自提交不会递归：GITHUB_TOKEN 的推送不会产生新 run，且提交信息带 [skip ci]。
   workflow_dispatch:
 
 permissions:
