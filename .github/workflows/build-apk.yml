@@ -93,7 +93,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.2-apk
+          name: SupperCalculator-v2.3-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -102,14 +102,14 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          name: "超级计算器 ${{ github.ref_name }} · 跨学科综合解题台"
+          name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.2 · 跨学科综合解题台
+            ## 超级计算器 v2.3 · 通用求解
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.2**：跨学科综合解题台、解题全链路、量纲与单位引擎、三科子领域补全、48 个可反解公式、逐符号中文注解。
+            **v2.3 通用求解**：自由列式解任意方程组、中文应用题自动列式、48 个公式路由、化学计量与配平、单位换算、算式与函数工具，全部返回中文分步解释。**v2.2** 已提供跨学科综合解题台、量纲单位引擎与三科子领域补全。
 
             **v2.1** 已把界面改为全中文 + 清爽浅色卡片 + 底部四 Tab（首页 / 数学 / 化学 / 物理）。
 

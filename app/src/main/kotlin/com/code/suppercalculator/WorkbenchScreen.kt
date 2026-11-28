@@ -17,27 +17,68 @@ import androidx.compose.ui.unit.sp
 
 /** 学科标签配色 */
 private fun subjectColor(subject: String) = when (subject) {
-    "化学" -> Brand
+    "化学", "化学·计量", "化学·方程式" -> Brand
     "物理" -> Accent
-    "数学" -> Ink
-    else -> InkSoft
+    "数学", "单位" -> Ink
+    else -> Brand
 }
 
 @Composable
 fun WorkbenchScreen() {
     var question by remember { mutableStateOf("") }
     var pickedCase by remember { mutableStateOf<WorkbenchCase?>(null) }
+    var general by remember { mutableStateOf<GeneralOutcome?>(null) }
     var params by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var steps by remember { mutableStateOf<List<SolveStep>>(emptyList()) }
     var conclusion by remember { mutableStateOf("") }
-    var message by remember { mutableStateOf("在上方输入一道题，或点下面的中文例题，我会把它拆成跨学科的求解步骤。") }
+    var message by remember { mutableStateOf("在上方输入任意数理化题目，或点中文例题；也可以直接在「自由列式」里写方程组。") }
     var favorites by remember { mutableStateOf<List<String>>(emptyList()) }
+    var freeEq by remember { mutableStateOf("x+y=20\n2x+4y=56") }
 
-    fun loadCase(c: WorkbenchCase, fromExample: Boolean) {
-        pickedCase = c
-        params = if (fromExample) ScienceWorkbench.prefill(c, c.example) else c.params.associate { it.key to it.defaultValue }
+    fun clearAll() {
+        pickedCase = null; general = null; params = emptyMap()
         steps = emptyList(); conclusion = ""
-        message = "已识别题型：**${c.title}**（${c.chain}）。确认参数后点「按此参数求解」。"
+    }
+
+    /** 统一入口：先通用求解引擎，再回退到跨学科例题模板 */
+    fun analyze(text: String) {
+        val g = GeneralSolver.solve(text)
+        if (g != null) {
+            clearAll()
+            general = g
+            message = "已识别：**${g.family} · ${g.title}**，共拆成 ${g.steps.size} 步。"
+            return
+        }
+        val c = ScienceWorkbench.recognize(text)
+        if (c == null) {
+            clearAll()
+            message = "没能自动识别这道题。可以直接在下面「自由列式」写方程（任意个未知量都行），或点中文例题。能列成代数方程、能套 48 个内置公式、能做数值计算的题都可以解。"
+        } else {
+            clearAll()
+            pickedCase = c
+            params = c.params.associate { it.key to it.defaultValue }
+            message = "已识别题型：**${c.title}**（${c.chain}）。确认参数后点「按此参数求解」。"
+        }
+    }
+
+    fun loadAndRunExample(c: WorkbenchCase) {
+        clearAll()
+        question = c.example
+        pickedCase = c
+        params = ScienceWorkbench.prefill(c, c.example)
+        val numeric = mutableMapOf<String, Double>()
+        var bad = false
+        c.params.forEach { p ->
+            val v = params[p.key]?.trim()?.toDoubleOrNull()
+            if (v == null) bad = true else numeric[p.key] = v
+        }
+        if (!bad) {
+            steps = c.solve(numeric)
+            conclusion = c.conclusion(numeric, steps)
+            message = "例题「${c.title}」已求解，共 ${steps.size} 步：${steps.joinToString(" → ") { it.subject }}。"
+        } else {
+            message = "例题参数读取失败，请手动确认参数。"
+        }
     }
 
     fun runCase(c: WorkbenchCase, values: Map<String, String>) {
@@ -55,6 +96,7 @@ fun WorkbenchScreen() {
         val resultSteps = try { c.solve(numeric) } catch (e: Exception) {
             message = "计算出错：${e.message ?: "参数不合法"}"; steps = emptyList(); conclusion = ""; return
         }
+        general = null
         steps = resultSteps
         conclusion = try { c.conclusion(numeric, resultSteps) } catch (e: Exception) { "结果已给出，见上方各步骤。" }
         message = "共拆解为 ${resultSteps.size} 步：${resultSteps.joinToString(" → ") { it.subject }}。"
@@ -62,45 +104,79 @@ fun WorkbenchScreen() {
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(14.dp)) {
         Text("综合解题台", color = Brand, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Text("不按学科切开：一道题自动串起单位换算、化学计量、物理定律与数学计算",
+        Text("数理化题目不用找页面：自动列方程、套公式、算单位，一步步用中文讲清楚",
             color = InkSoft, fontSize = 12.sp, lineHeight = 18.sp,
-            modifier = Modifier.padding(top = 5.dp, bottom = 14.dp))
+            modifier = Modifier.padding(top = 5.dp, bottom = 6.dp))
+        Text("能解：可列成代数方程的题、可套 48 个内置公式的题、可数值计算的算式与函数。纯证明题、需要课外专用数据的题建议改用自由列式。",
+            color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+            modifier = Modifier.padding(bottom = 14.dp))
 
         // ---------- 题目输入 ----------
-        SectionCard("第一步 · 描述题目", "支持中文题目；识别采用关键词题型匹配，命中后自动带出所需参数") {
+        SectionCard("第一步 · 描述题目", "中文题目、算式、方程都能直接贴进来；不再只认固定模板") {
             OutlinedTextField(
                 value = question, onValueChange = { question = it },
-                label = { Text("例如：2 mol 理想气体在 300 K 下占 10 L，求压强", fontSize = 11.sp) },
+                label = { Text("例如：笼子里有鸡和兔，共 20 个头、56 只脚，各几只？", fontSize = 11.sp) },
                 textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
                 colors = labFieldColorsLocal(), shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.fillMaxWidth(), minLines = 2
             )
             Spacer(Modifier.height(10.dp))
             Button(
-                onClick = {
-                    val c = ScienceWorkbench.recognize(question)
-                    if (c == null) message = "暂时没识别出题型，请直接点下方中文例题，或换一段更具体的题目描述。"
-                    else loadCase(c, fromExample = false)
-                },
+                onClick = { analyze(question) },
                 colors = ButtonDefaults.buttonColors(containerColor = Brand.copy(alpha = 0.12f)),
                 shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
-            ) { Text("识别题型", color = Brand, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+            ) { Text("分析并求解", color = Brand, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
         }
 
-        // ---------- 中文例题 ----------
-        SectionCard("中文例题 · 点一下自动带入", "覆盖气体、燃烧、电解、缓冲液、抛体、浓度与光子能量") {
+        // ---------- 自由列式 ----------
+        SectionCard("自由列式 · 任意方程组", "每行一个方程；变量自动识别（x、y、z、v0、theta 都行），线性用高斯消元，非线性求数值根") {
+            OutlinedTextField(
+                value = freeEq, onValueChange = { freeEq = it },
+                label = { Text("例如：x+y=20 换行 2x+4y=56", fontSize = 11.sp) },
+                textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, lineHeight = 21.sp),
+                colors = labFieldColorsLocal(), shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth(), minLines = 3
+            )
+            Spacer(Modifier.height(10.dp))
+            Button(
+                onClick = {
+                    val g = GeneralSolver.solveEquations(freeEq)
+                    clearAll()
+                    general = g
+                    message = "自由列式：${g.family} · ${g.title}（${g.steps.size} 步）。"
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = Accent.copy(alpha = 0.10f)),
+                shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()
+            ) { Text("解方程组 / 求根", color = Accent, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
+            Text("支持 + − × ÷ ^、括号、隐式乘（2x、3(x+1)）、sin/sqrt/ln 等函数；也支持一行一个方程或分号分隔。",
+                color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
+                modifier = Modifier.padding(top = 9.dp))
+        }
+
+        // ---------- 中文例题：通用 ----------
+        SectionCard("中文例题 · 点一下直接解", "覆盖应用题、方程、算式、单位、物理公式、化学计量与配平") {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GeneralSolver.examples.forEach { (label, text) ->
+                    Box(
+                        Modifier
+                            .background(PageBg, RoundedCornerShape(10.dp))
+                            .clickable { question = text; analyze(text) }
+                            .padding(horizontal = 12.dp, vertical = 9.dp)
+                    ) { Text(label, color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+        }
+
+        // ---------- 中文例题：跨学科长链 ----------
+        SectionCard("跨学科长链例题", "一道题串起单位换算、化学计量、物理定律与数学计算") {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ScienceWorkbench.cases.forEach { c ->
                     Box(
                         Modifier
-                            .background(CardBg, RoundedCornerShape(10.dp))
-                            .clickable {
-                                question = c.example
-                                loadCase(c, fromExample = true)
-                                runCase(c, ScienceWorkbench.prefill(c, c.example))
-                            }
+                            .background(PageBg, RoundedCornerShape(10.dp))
+                            .clickable { loadAndRunExample(c) }
                             .padding(horizontal = 12.dp, vertical = 9.dp)
-                    ) { Text(c.title, color = Brand, fontSize = 12.sp) }
+                    ) { Text(c.title, color = Accent, fontSize = 12.sp) }
                 }
             }
         }
@@ -108,10 +184,42 @@ fun WorkbenchScreen() {
         Text(message, color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
             modifier = Modifier.padding(vertical = 10.dp))
 
-        // ---------- 参数与求解 ----------
+        // ---------- 通用求解结果 ----------
+        val g = general
+        if (g != null) {
+            SectionCard("求解结果 · ${g.family}", g.title) {
+                if (g.equations.isNotEmpty()) {
+                    Box(Modifier.fillMaxWidth().background(PageBg, RoundedCornerShape(10.dp)).padding(12.dp)) {
+                        Column {
+                            Text("自动列出的方程 / 算式", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            g.equations.forEach { eq ->
+                                Text(eq, color = Ink, fontSize = 13.sp, lineHeight = 20.sp,
+                                    modifier = Modifier.padding(top = 4.dp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                }
+                g.steps.forEachIndexed { i, s -> StepCard(s, i) }
+                Spacer(Modifier.height(10.dp))
+                Box(Modifier.fillMaxWidth().background(Brand.copy(alpha = 0.08f), RoundedCornerShape(12.dp)).padding(14.dp)) {
+                    Column {
+                        Text("结果解读", color = Brand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(g.conclusion, color = Ink, fontSize = 14.sp, lineHeight = 21.sp,
+                            modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+                if (g.tip.isNotEmpty()) {
+                    Text(g.tip, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                        modifier = Modifier.padding(top = 9.dp))
+                }
+            }
+        }
+
+        // ---------- 模板参数与求解 ----------
         val c = pickedCase
         if (c != null) {
-            SectionCard("第二步 · 确认参数（${c.chain}）", "每个量都带单位；修改后重新求解即可看到步骤变化") {
+            SectionCard("确认参数（${c.chain}）", "每个量都带单位；修改后重新求解即可看到步骤变化") {
                 c.params.forEach { p ->
                     OutlinedTextField(
                         value = params[p.key] ?: p.defaultValue,
@@ -143,35 +251,10 @@ fun WorkbenchScreen() {
             }
         }
 
-        // ---------- 联动步骤 ----------
+        // ---------- 长链步骤结果 ----------
         if (steps.isNotEmpty()) {
-            SectionCard("第三步 · 求解步骤", "每一步都标明所属学科、公式、代入过程与中文解释") {
-                steps.forEachIndexed { i, s ->
-                    Card(
-                        colors = CardDefaults.cardColors(containerColor = PageBg),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
-                    ) {
-                        Column(Modifier.padding(13.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(Modifier.background(subjectColor(s.subject).copy(alpha = 0.12f), RoundedCornerShape(6.dp))
-                                    .padding(horizontal = 8.dp, vertical = 3.dp)) {
-                                    Text(s.subject, color = subjectColor(s.subject), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Spacer(Modifier.width(8.dp))
-                                Text("${i + 1}. ${s.title}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(Modifier.height(7.dp))
-                            Text("公式：${s.formula}", color = Brand, fontSize = 13.sp)
-                            Text("代入：${s.substitution}", color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
-                                modifier = Modifier.padding(top = 4.dp))
-                            Text("得到：${s.result}", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(top = 4.dp))
-                            Text(s.explain, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
-                                modifier = Modifier.padding(top = 5.dp))
-                        }
-                    }
-                }
+            SectionCard("求解步骤", "每一步都标明所属学科、公式、代入过程与中文解释") {
+                steps.forEachIndexed { i, s -> StepCard(s, i) }
                 if (conclusion.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Box(Modifier.fillMaxWidth().background(Brand.copy(alpha = 0.08f), RoundedCornerShape(12.dp)).padding(14.dp)) {
@@ -183,7 +266,7 @@ fun WorkbenchScreen() {
                     }
                 }
                 if (c?.plotHint?.isNotEmpty() == true) {
-                    Text("画图建议：把「${c.plotHint}」送进「首页 → 函数绘图」即可看到曲线；数学页的线性回归可做实验数据拟合。",
+                    Text("画图建议：把「${c.plotHint}」送进「首页 → 函数绘图」即可看到曲线。",
                         color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
                         modifier = Modifier.padding(top = 10.dp))
                 }
@@ -207,6 +290,34 @@ fun WorkbenchScreen() {
         }
 
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun StepCard(s: SolveStep, index: Int) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = PageBg),
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 5.dp)
+    ) {
+        Column(Modifier.padding(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.background(subjectColor(s.subject).copy(alpha = 0.12f), RoundedCornerShape(6.dp))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)) {
+                    Text(s.subject, color = subjectColor(s.subject), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(8.dp))
+                Text("${index + 1}. ${s.title}", color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.height(7.dp))
+            Text("公式：${s.formula}", color = Brand, fontSize = 13.sp, lineHeight = 19.sp)
+            Text("代入：${s.substitution}", color = Ink, fontSize = 12.sp, lineHeight = 18.sp,
+                modifier = Modifier.padding(top = 4.dp))
+            Text("得到：${s.result}", color = Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(s.explain, color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp,
+                modifier = Modifier.padding(top = 5.dp))
+        }
     }
 }
 
@@ -240,7 +351,7 @@ private fun FormulaLookupCard() {
     var expandedId by remember { mutableStateOf<String?>(null) }
     val results = remember(query) { ScienceWorkbench.searchFormulas(query) }
 
-    SectionCard("公式速查 · 带符号注解", "48 个公式（基础 24 + 补充 24），点公式展开每个符号的中文说明") {
+    SectionCard("公式速查 · 带符号注解", "48 个公式，点公式展开每个符号的中文说明") {
         OutlinedTextField(
             value = query, onValueChange = { query = it },
             label = { Text("搜公式或符号，如 理想气体 / 谐振 / 压强", fontSize = 11.sp) },
@@ -322,7 +433,7 @@ private fun UnitEngineCard() {
                     modifier = Modifier.padding(top = 6.dp))
             }
         }
-        Text("跨学科桥梁：mol/L ↔ Pa 需借助 PV=nRT（解题台「浓度与压强」题型）；J ↔ eV 用元电荷换算；kJ/mol ↔ J 用物质的量连接。",
+        Text("跨学科桥梁：mol/L ↔ Pa 需借助 PV=nRT；J ↔ eV 用元电荷换算；kJ/mol ↔ J 用物质的量连接。",
             color = InkSoft, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 10.dp))
     }
 }

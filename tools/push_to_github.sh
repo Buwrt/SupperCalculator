@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把本目录的源码与 v2.2.0 标签推送到 Buwrt/SupperCalculator。
+# 把本目录的源码与 v2.3.0 标签推送到 Buwrt/SupperCalculator。
 # 令牌只从环境变量读取，通过 http.extraHeader 传递，不写入 .git/config、不落盘。
 set -euo pipefail
 
@@ -14,11 +14,11 @@ AUTH=$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)
 echo "→ 推送源码到 $REPO (main)"
 git -c "http.extraHeader=AUTHORIZATION: basic $AUTH" push origin main
 
-echo "→ 创建/更新标签 v2.2.0"
-git tag -f v2.2.0 >/dev/null
+echo "→ 创建/更新标签 v2.3.0"
+git tag -f v2.3.0 >/dev/null
 
 echo "→ 推送标签（触发 GitHub Actions 自动构建 APK 并发布 Release）"
-git -c "http.extraHeader=AUTHORIZATION: basic $AUTH" push origin v2.2.0
+git -c "http.extraHeader=AUTHORIZATION: basic $AUTH" push origin v2.3.0
 
 cat <<'EOF'
 
