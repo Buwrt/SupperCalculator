@@ -103,7 +103,7 @@ fun HumanitiesSubjectScreen() {
 
             Spacer(Modifier.height(10.dp))
             ScienceText(HumanitiesData.stats(subject, stage), color = InkSoft, fontSize = 11.sp,
-                modifier = Modifier.padding(horizontal = 2.dp, bottom = 8.dp))
+                modifier = Modifier.padding(start = 2.dp, end = 2.dp, bottom = 8.dp))
 
             // ===== 内容 =====
             when (mode) {
