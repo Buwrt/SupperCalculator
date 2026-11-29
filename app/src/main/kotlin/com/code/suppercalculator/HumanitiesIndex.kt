@@ -38,7 +38,10 @@ object HumanitiesIndex {
         for (ch in s.trim()) {
             when {
                 ch == ' ' || ch == '\u3000' || ch == '\t' || ch == '\n' -> Unit
-                ch.code in 0xFF01..0xFF5E -> sb.append((ch.code - 0xFEE0).toChar())
+                ch.code in 0xFF01..0xFF5E -> {
+                    val ascii = (ch.code - 0xFEE0).toChar()
+                    sb.append(if (ascii in 'A'..'Z') ascii.lowercaseChar() else ascii)
+                }
                 ch in 'A'..'Z' -> sb.append(ch.lowercaseChar())
                 else -> sb.append(ch)
             }
