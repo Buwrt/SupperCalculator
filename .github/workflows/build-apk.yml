@@ -97,7 +97,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.6.4-apk
+          name: SupperCalculator-v2.6.5-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,9 +130,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.6.4 · 常见化合价全部给确定值
+            ## 超级计算器 v2.6.5 · 新增人文学科（历史 / 政治）
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.6.5**：底部新增第 5 个 Tab「人文」，历史与政治覆盖初中 → 高中 → 大学通识，含时间线（73 条）、知识点速查（33 条）、题库与解析（30 题）、人物·事件·概念卡（46 张），支持学段筛选与全文搜索，全部离线内置；既有页面样式完全未改。
 
             **v2.6.4**：1~92 号元素的常见化合价全部改成明确数值，不再使用任何占位文字；元素详情页点「改」还能把显示值改成你想要的写法。
 
