@@ -65,6 +65,30 @@ def main():
     check("无 INTERNET 权限", "android.permission.INTERNET" not in m)
     check("无 ACCESS_NETWORK_STATE 权限", "ACCESS_NETWORK_STATE" not in m)
 
+    # ---- 1.5 WebView 容器层（v2.7.2：彻底绕开 file://） ----
+    kt_path = ROOT / "app/src/main/kotlin/com/code/suppercalculator/AtlasMapScreen.kt"
+    kt = kt_path.read_text(encoding="utf-8") if kt_path.exists() else ""
+    # 去掉注释再判定：文档注释里会解释「为什么不再用 file://」，不算代码
+    kt_code = re.sub(r"/\*.*?\*/", "", kt, flags=re.S)
+    kt_code = re.sub(r"//[^\n]*", "", kt_code)
+    check("舆图页不再使用 file:///android_asset/",
+          bool(kt) and "file:///android_asset" not in kt_code)
+    check("使用 WebViewAssetLoader 标准 https 虚拟源",
+          "WebViewAssetLoader" in kt and "appassets.androidplatform.net" in kt
+          and "AssetsPathHandler" in kt)
+    check("请求严格域名白名单且全部经 AssetLoader 映射",
+          "uri.host == ATLAS_HOST" in kt
+          and "assetLoader.shouldInterceptRequest(uri)" in kt
+          and "blockedRef.incrementAndGet()" in kt)
+    check("收紧 file/content 访问并尊重 viewport",
+          all(s in kt for s in [
+              "setAllowFileAccess(false)", "setAllowContentAccess(false)",
+              "setAllowFileAccessFromFileURLs(false)",
+              "setAllowUniversalAccessFromFileURLs(false)",
+              "setUseWideViewPort(true)"]))
+    check("WebView 控制台错误回显到页顶状态条",
+          "onConsoleMessage" in kt and "jsError" in kt)
+
     # ---- 2. 外部 URL / 域名 ----
     bad_urls, bad_hosts, bad_calls = [], [], []
     for p in tfiles:

@@ -16,7 +16,7 @@ set -euo pipefail
 REPO="Buwrt/SupperCalculator"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="${ROOT}/.push_ab_work"
-VERSION="2.7.1"
+VERSION="2.7.2"
 TAG="v${VERSION}"
 
 echo "==> 源码包根目录: ${ROOT}"

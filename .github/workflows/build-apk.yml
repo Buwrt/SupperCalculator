@@ -105,7 +105,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.7.1-apk
+          name: SupperCalculator-v2.7.2-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -138,15 +138,17 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.7.1 · 离线历史舆图（白屏修复）+ 全学段教材速查
+            ## 超级计算器 v2.7.2 · 离线历史舆图（标准源根治白屏）+ 全学段教材速查
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.7.2（标准源根治）**：舆图页不再使用 `file:///android_asset/`。Android WebView 的 file:// 是 opaque origin、AssetManager 不认 query string、且限制 file→file 子资源，v2.7.0/v2.7.1 两次白屏均源于此（同一份页面在 Chromium 中实测 225 幅快照与全部控件正常渲染）。现改用 Android 官方 `WebViewAssetLoader`，页面跑在 `https://appassets.androidplatform.net/assets/atlas/index.html` 虚拟标准源，所有请求由 `AssetsPathHandler` 映射到 APK 内 assets，语义与真实 Web 完全一致；同时补 `setUseWideViewPort(true)` 让 100dvh 栅格按真机宽度排版，并把 WebView 控制台错误回显到页顶状态条。
 
             **v2.7.1（白屏修复）**：修正舆图页只显示羊皮纸底色、地图不渲染的问题 —— 上游懒加载脚本 URL 带 `?v=` 版本号，Android 的 `file:///android_asset/` 不认 query string 导致快照全部 404，页面一直停在 `is-awaiting-snapshot` 隐藏态。现已移除全部 `data-v-*`、把完整快照静态前置加载，并加页面内错误条与 8 秒强制渲染兜底。
 
             **v2.7.0（AB 融合）**：新增第 6 个 Tab「舆图」—— 内嵌离线交互历史地图，覆盖战国至现代 18 个时期、224 幅疆域快照、549 条编年大事与 880 条定点史事；人文库补入 **2704 条历史地理事实**（编年、定点史事、疆域阶段、20 名关、184 人物、200 古今地名、351 年号、124 政权、正史卷次、交通走廊），全库共 **4072 条**，按 48 册教材/专题逐章可查。前 5 个 Tab 与人文页样式一字未改。
 
-            **离线保证**：Manifest 零 uses-permission（无 INTERNET）；WebView 显式 setBlockNetworkLoads(true) 并只放行 file:/data:/about:/blob:，外部请求一律拦截且页顶实时计数；assets 内所有外部字体、统计、反馈、深链已在构建期剔除，`tools/verify_offline_atlas.py` 作为 CI 门禁逐文件复检（34 项全通过才打包）。CHGIS 派生的郡州府边界按条款**未收录**。
+            **离线保证**：Manifest 零 uses-permission（无 INTERNET）；Manifest 零 INTERNET 权限（系统层硬约束）+ shouldInterceptRequest 严格域名白名单 + 所有资源经 AssetLoader 取自 APK 内置 assets，外部请求一律拦截且页顶实时计数；assets 内所有外部字体、统计、反馈、深链已在构建期剔除，`tools/verify_offline_atlas.py` 作为 CI 门禁逐文件复检（39 项全通过才打包）。CHGIS 派生的郡州府边界按条款**未收录**。
 
             舆图基于「江山时序 Jiangshan Atlas」(DeanChensj/jiangshan-map, GPL-3.0)，本作品同样遵循 GPL-3.0；署名详见 ATTRIBUTION.md。
 

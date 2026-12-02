@@ -1,7 +1,29 @@
-# 超级计算器 v2.7.1 · AB 融合离线舆图版（白屏修复）
+# 超级计算器 v2.7.2 · AB 融合离线舆图版（标准源根治白屏）
 
 > 本包是在 **v2.6.6** 基础上做的「A + B」融合，前 5 个 Tab 与人文页样式**一字未改**。
 
+
+## v2.7.2 为什么又改了一次
+
+前两版都还在跟 `file:///android_asset/` 打交道：v2.7.0 是 `?v=` 版本号被 AssetManager
+当成文件名导致 404，v2.7.1 删掉版本号并把快照静态前置，但 Android WebView 的 `file://`
+是 opaque origin，`setAllowUniversalAccessFromFileURLs(false)` 还会限制 file→file 子资源，
+localStorage、动态 `<script>`、SVG `<image href>` 的行为都与标准 Web 不同。
+
+**验证结论**：把同一份 `assets/atlas` 用真实 Chromium 打开，225 幅快照、战国七雄、
+河流、时间轴、全部控件都正常渲染，`pageerror` 0、失败请求 0 —— 页面和数据都没问题，
+问题只在 Android WebView 的 file:// 容器。
+
+**根治做法**：改用 Android 官方 `WebViewAssetLoader`，页面挂在
+`https://appassets.androidplatform.net/assets/atlas/index.html` 虚拟标准源，所有请求由
+`AssetsPathHandler` 映射到 APK 内 assets；补 `setUseWideViewPort(true)` 让 `100dvh` 栅格
+按真机宽度排版；WebView 控制台错误与页面加载失败回显到页顶状态条。
+
+离线三层保证（比旧版更硬）：Manifest 零 `INTERNET` 权限（系统层）+
+`shouldInterceptRequest` 严格域名白名单（应用层）+ 全部资源取自 APK 内置 assets（资源层）。
+CI 门禁新增 5 项容器层断言。
+
+---
 
 ## v2.7.1 修了什么（白屏）
 
