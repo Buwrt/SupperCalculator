@@ -24,7 +24,10 @@ class OfflineFusionTest {
         ).forEach { book ->
             assertTrue("缺少专题册 $book", names.contains(book))
         }
-        assertTrue("册数应 ≥48，实际 ${names.size}", names.size >= 48)
+        // BOOK_RAW 共 48 行；其中 3 对同名专题册分属 HISTORY / POLITICS，
+        // 去重后只有 45 个名字，所以这里必须按「册记录数」而不是去重后的名字数判断。
+        assertTrue("册记录数应 ≥48，实际 ${HumanitiesCatalog.books.size}",
+            HumanitiesCatalog.books.size >= 48)
     }
 
     @Test fun `每个专题册都有章且章内可逐节浏览`() {
