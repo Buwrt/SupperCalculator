@@ -55,6 +55,7 @@ jobs:
         shell: bash
         run: |
           python3 tools/verify_offline_atlas.py
+          python3 tools/verify_catalog.py
 
       # 失败时把 Gradle 关键错误回显为 annotations，便于在不下载日志包的情况下定位问题
       - name: Run JVM unit tests

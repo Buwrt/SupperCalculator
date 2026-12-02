@@ -291,8 +291,12 @@ def main():
     for book, ch in chapters.items():
         chs = list(ch.keys())
         new_lines.append("\t".join(["HISTORY", "ALL", book, str(len(chs)), "|".join(chs)]))
-    raw_new = raw + ("\\n" if not raw.endswith("\\n") else "") + \
-              "\\n".join(l.replace("\t", "\\t") for l in new_lines) + "\\n"
+    # Kotlin 的 String.split(Char) 会保留尾随空串，BOOK_RAW 末尾绝不能带 \n：
+    # 否则 books 的 lazy 初始化会对空行做 c[3].toInt() 而抛 IndexOutOfBoundsException。
+    base = raw
+    while base.endswith("\\n"):
+        base = base[:-2]
+    raw_new = base + "\\n" + "\\n".join(l.replace("\t", "\\t") for l in new_lines)
     out = out[:mb.start(1)] + raw_new + out[mb.end(1):]
     print("新增册:", len(new_lines))
 
