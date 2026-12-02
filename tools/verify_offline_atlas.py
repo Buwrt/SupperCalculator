@@ -109,6 +109,19 @@ def main():
     check("index.html 不加载 atlas_track.js", "atlas_track.js" not in idx)
     check("index.html 不加载 atlas_feedback.js", "atlas_feedback.js" not in idx)
     check("index.html 带离线标记", 'name="atlas-offline"' in idx)
+    # —— 白屏根因专项：file:///android_asset 不接受 query string ——
+    # app.js 的 _lazyAssetUrl() 会读 data-v-* 拼出 "js/xxx.js?v=abc"，
+    # Android AssetManager 把 ?v= 当文件名一部分 → 404 → 页面永远停在
+    # is-awaiting-snapshot（CSS visibility:hidden），只剩羊皮纸底色。
+    check("index.html 无 data-v-* 资产版本号（懒加载 URL 不带 ?v=）",
+          not re.search(r'data-v-[A-Za-z0-9_-]+=', idx),
+          str(re.findall(r'data-v-[A-Za-z0-9_-]+=', idx)[:3]))
+    check("js/atlas_snapshots.js 已静态前置加载",
+          re.search(r'<script[^>]+src="js/atlas_snapshots\.js"', idx) is not None)
+    check("存在离线诊断条（JS 出错可见，不再无声白屏）",
+          "atlas-offline-error" in idx and "window.addEventListener('error'" in idx)
+    check("存在等待快照超时兜底", "is-awaiting-snapshot" in idx
+          and "快照加载超时" in idx)
     check("index.html 无 canonical / hreflang 外链",
           'rel="canonical"' not in idx and "hreflang" not in idx)
     check("index.html 无 JSON-LD 外链块", "application/ld+json" not in idx)

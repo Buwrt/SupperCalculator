@@ -7,7 +7,7 @@
   ],
   "network_requests": 0,
   "file_count": 192,
-  "total_bytes": 15030883,
+  "total_bytes": 15032199,
   "files": [
     {
       "path": "assets/favicon.svg",
@@ -781,8 +781,8 @@
     },
     {
       "path": "index.html",
-      "size": 83374,
-      "sha256": "9c81a32808b19144"
+      "size": 84690,
+      "sha256": "608dbe27ba8a8b53"
     },
     {
       "path": "js/app.js",

@@ -258,13 +258,60 @@ def patch_index():
     t, n9 = re.subn(r'\s*<link[^>]*rel="manifest"[^>]*>', '', t)
     # 4.9 指向部署期才生成的 topics/ 静态页：离线包不带，改成不可跳锚点
     t, n10 = re.subn(r'href="(topics/[^"]*|https?://[^"]*)"', 'href="#"', t)
-    # 4.10 注入离线标记
-    t = t.replace("<head>", "<head>\n    <meta name=\"atlas-offline\" content=\"1\" />\n"
-                            "    <!-- 离线包：外部字体/统计/反馈/深链已移除，运行时零网络请求 -->", 1)
+    # 4.11 【白屏根因】删掉 app <script> 上的 data-v-* 资产版本号。
+    # 上游 _lazyAssetUrl() 会读这些属性拼出 "js/atlas_snapshots.js?v=xxxx"。
+    # Android 的 file:///android_asset/ 不认 query string（把 ?v= 当作文件名的一部分），
+    # 于是所有懒加载脚本 404；_loadScriptOnce 把 onerror 吞成 resolve，页面永远停在
+    # is-awaiting-snapshot（CSS 把政权/边界/图例 visibility:hidden），只剩羊皮纸底色。
+    t, n11 = re.subn(r'\s+data-v-[A-Za-z0-9_-]+="[^"]*"', "", t)
+    # 4.12 把完整快照作为静态脚本前置加载：启动时 ATLAS_FULL_SNAPSHOTS_LOADED 即为 true，
+    # _ensureFullSnapshots() 直接返回，连懒加载请求都不发（双保险）。
+    def _preload_snapshots(m):
+        return '<script defer src="js/atlas_snapshots.js"></script>\n    ' + m.group(1)
+    t, n12 = re.subn(r'(<script defer id="atlas-app-script")', _preload_snapshots, t, count=1)
+    # 4.13 离线诊断：JS 出错直接显示在页面上，不再白屏无声；8 秒仍等待快照则强制渲染
+    diag = """    <meta name="atlas-offline" content="1" />
+    <!-- 离线包：外部字体/统计/反馈/深链已移除，运行时零网络请求 -->
+    <script>
+    /* 离线诊断条：任何脚本异常都可见，避免"只有背景色"的无声白屏 */
+    (function () {
+      function show(msg) {
+        var d = document.getElementById('atlas-offline-error');
+        if (!d) {
+          d = document.createElement('div');
+          d.id = 'atlas-offline-error';
+          d.style.cssText = 'position:fixed;z-index:99999;left:8px;right:8px;top:8px;'
+            + 'background:#b3261e;color:#fff;padding:10px 12px;border-radius:8px;'
+            + 'font:12px/1.5 sans-serif;white-space:pre-wrap;word-break:break-all;';
+          (document.body || document.documentElement).appendChild(d);
+        }
+        d.textContent = '舆图脚本异常：' + msg;
+      }
+      window.addEventListener('error', function (e) {
+        show((e.message || '未知错误') + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        show('Promise: ' + String((e.reason && e.reason.message) || e.reason));
+      });
+      window.addEventListener('DOMContentLoaded', function () {
+        setTimeout(function () {
+          var svg = document.getElementById('atlas-svg');
+          var key = document.getElementById('map-key');
+          if (svg && svg.classList.contains('is-awaiting-snapshot')) {
+            svg.classList.remove('is-awaiting-snapshot');
+            if (key) key.classList.remove('is-awaiting-snapshot');
+            show('快照加载超时，已用内置种子数据强制渲染');
+          }
+        }, 8000);
+      });
+    })();
+    </script>"""
+    t = t.replace("<head>", "<head>\n" + diag, 1)
     p.write_text(t, encoding="utf-8")
     log(f"[4] index.html 改写：字体 link -{n1}、track -{n2}、feedback -{n3}、"
         f"canonical -{n4}、hreflang -{n5}、JSON-LD -{n6}、外链锚点化 {n7}、"
-        f"?v= -{n8}、manifest -{n9}、topics 锚点 -{n10}")
+        f"?v= -{n8}、manifest -{n9}、topics 锚点 -{n10}、data-v-* -{n11}、"
+        f"快照静态前置 {n12}")
 
 
 def patch_js():

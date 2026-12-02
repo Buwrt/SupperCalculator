@@ -1,6 +1,30 @@
-# 超级计算器 v2.7.0 · AB 融合离线舆图版
+# 超级计算器 v2.7.1 · AB 融合离线舆图版（白屏修复）
 
 > 本包是在 **v2.6.6** 基础上做的「A + B」融合，前 5 个 Tab 与人文页样式**一字未改**。
+
+
+## v2.7.1 修了什么（白屏）
+
+v2.7.0 装好后「舆图」Tab 只有一片羊皮纸底色、地图不显示。原因不在权限也不在网络：
+
+上游 `app.js` 的 `_lazyAssetUrl()` 会读 `index.html` 里 `<script id="atlas-app-script">` 上的
+`data-v-*` 版本号，把按需加载的地图数据拼成 `js/atlas_snapshots.js?v=4fe44018`。
+**Android 的 `file:///android_asset/` 不接受 query string**，会把 `?v=` 当成文件名的一部分，
+于是 225 幅疆域快照、17 个朝代分片、人物/地名等增强脚本全部 404；`_loadScriptOnce` 又把
+`onerror` 吞成 `resolve()`，页面一直停在 `is-awaiting-snapshot`（CSS 里政权/边界/图例
+`visibility: hidden`），只剩背景色。顶部「已拦截外部请求 0 次」是正常的 —— 请求全是 file://，
+本来就不该被拦。
+
+修了四处，都是前端资源层，Kotlin 与离线保证一字未改：
+
+1. 构建期删掉全部 13 个 `data-v-*` 属性 → 懒加载 URL 变纯相对路径，file:// 能找到文件
+2. `js/atlas_snapshots.js` 静态前置加载 → 启动时 `ATLAS_FULL_SNAPSHOTS_LOADED=true`，连懒加载都不发
+3. 页面内诊断条：`window.onerror` / `unhandledrejection` 直接把错误显示在屏幕上，不再无声白屏
+4. 8 秒兜底：仍卡在等待态就强制移除隐藏 class，用内置种子数据渲染
+
+CI 门禁新增 4 项专项断言（共 **34 PASS / 0 FAIL**），逐条锁死这个回归。
+
+---
 
 ## 这一版多了什么
 
