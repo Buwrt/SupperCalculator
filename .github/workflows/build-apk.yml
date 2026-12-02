@@ -49,6 +49,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # 「确确实实离线」门禁：assets 里出现任何一个外部 URL / 域名 / 网络调用都直接失败，
+      # 不让它走到打包那一步。与 AndroidManifest 零权限、WebView 白名单共三层保证。
+      - name: Verify offline atlas bundle
+        shell: bash
+        run: |
+          python3 tools/verify_offline_atlas.py
+
       # 失败时把 Gradle 关键错误回显为 annotations，便于在不下载日志包的情况下定位问题
       - name: Run JVM unit tests
         shell: bash
@@ -97,7 +104,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.6.6-apk
+          name: SupperCalculator-v2.7.0-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -130,11 +137,15 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.6.6 · 人文考点全覆盖与全库检索
+            ## 超级计算器 v2.7.0 · 离线历史舆图 + 全学段教材速查
 
             完全离线、零权限的 Android 原生科学计算器。
 
-            **v2.6.6**：人文扩到 **1075 条可检索条目**（按教材册→章录入的 724 条考点 + 169 条章节导览 + 原有四类 182 条），初中历史/道法、高中纲要与选必、大学马原毛概纲要思修形策全覆盖；默认「全部检索」支持同义词、常见错字、拼音首字母与全拼，零结果给相近推荐，新增教材目录浏览与本机自建词条。既有页面样式与数理化功能一行未改。
+            **v2.7.0（AB 融合）**：新增第 6 个 Tab「舆图」—— 内嵌离线交互历史地图，覆盖战国至现代 18 个时期、224 幅疆域快照、549 条编年大事与 880 条定点史事；人文库补入 **2704 条历史地理事实**（编年、定点史事、疆域阶段、20 名关、184 人物、200 古今地名、351 年号、124 政权、正史卷次、交通走廊），全库共 **4072 条**，按 48 册教材/专题逐章可查。前 5 个 Tab 与人文页样式一字未改。
+
+            **离线保证**：Manifest 零 uses-permission（无 INTERNET）；WebView 显式 setBlockNetworkLoads(true) 并只放行 file:/data:/about:/blob:，外部请求一律拦截且页顶实时计数；assets 内所有外部字体、统计、反馈、深链已在构建期剔除，`tools/verify_offline_atlas.py` 作为 CI 门禁逐文件复检（28 项全通过才打包）。CHGIS 派生的郡州府边界按条款**未收录**。
+
+            舆图基于「江山时序 Jiangshan Atlas」(DeanChensj/jiangshan-map, GPL-3.0)，本作品同样遵循 GPL-3.0；署名详见 ATTRIBUTION.md。
 
             **v2.6.5**：底部新增第 5 个 Tab「人文」，历史与政治覆盖初中 → 高中 → 大学通识，含时间线（73 条）、知识点速查（33 条）、题库与解析（30 题）、人物·事件·概念卡（46 张），支持学段筛选与全文搜索，全部离线内置；既有页面样式完全未改。
 

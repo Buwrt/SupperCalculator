@@ -1,0 +1,973 @@
+{
+  "name": "江山时序 · 离线嵌入版 (Jiangshan Atlas offline bundle)",
+  "upstream": "https://github.com/DeanChensj/jiangshan-map",
+  "license": "GPL-3.0 (code & self-authored data)",
+  "excluded_layers": [
+    "prefecture (CHGIS V6 / Hartwell: academic non-commercial, no redistribution)"
+  ],
+  "network_requests": 0,
+  "file_count": 192,
+  "total_bytes": 15030883,
+  "files": [
+    {
+      "path": "assets/favicon.svg",
+      "size": 794,
+      "sha256": "227e6e6568260e91"
+    },
+    {
+      "path": "assets/icons/apple-touch-icon.png",
+      "size": 7787,
+      "sha256": "09f11c0466d591ea"
+    },
+    {
+      "path": "assets/icons/icon-192.png",
+      "size": 10459,
+      "sha256": "9b1c0c0d6c2c5c0a"
+    },
+    {
+      "path": "assets/icons/icon-512-maskable.png",
+      "size": 18048,
+      "sha256": "242f47e35532466c"
+    },
+    {
+      "path": "assets/icons/icon-512.png",
+      "size": 33194,
+      "sha256": "98f09f5433cd80c5"
+    },
+    {
+      "path": "assets/og_preview.png",
+      "size": 653676,
+      "sha256": "9584b250c9ebe5b2"
+    },
+    {
+      "path": "assets/terrain/5/22/10.webp",
+      "size": 6994,
+      "sha256": "988414fb69dc62eb"
+    },
+    {
+      "path": "assets/terrain/5/22/11.webp",
+      "size": 22114,
+      "sha256": "124b311b991d751a"
+    },
+    {
+      "path": "assets/terrain/5/22/12.webp",
+      "size": 66450,
+      "sha256": "4db06a6c097ce449"
+    },
+    {
+      "path": "assets/terrain/5/22/13.webp",
+      "size": 13954,
+      "sha256": "ab67819837fa7b72"
+    },
+    {
+      "path": "assets/terrain/5/22/14.webp",
+      "size": 6196,
+      "sha256": "bc6e78c32b28be91"
+    },
+    {
+      "path": "assets/terrain/5/23/10.webp",
+      "size": 38400,
+      "sha256": "a11950c26239f28f"
+    },
+    {
+      "path": "assets/terrain/5/23/11.webp",
+      "size": 37394,
+      "sha256": "5f3a9c7900bead28"
+    },
+    {
+      "path": "assets/terrain/5/23/12.webp",
+      "size": 31848,
+      "sha256": "8c7c90afbdc16bf2"
+    },
+    {
+      "path": "assets/terrain/5/23/13.webp",
+      "size": 38364,
+      "sha256": "a3be0ec036212e75"
+    },
+    {
+      "path": "assets/terrain/5/23/14.webp",
+      "size": 8746,
+      "sha256": "d1e0018dc7fa00d0"
+    },
+    {
+      "path": "assets/terrain/5/24/10.webp",
+      "size": 62762,
+      "sha256": "c98493730615e241"
+    },
+    {
+      "path": "assets/terrain/5/24/11.webp",
+      "size": 36090,
+      "sha256": "33c3e7570bcc3d38"
+    },
+    {
+      "path": "assets/terrain/5/24/12.webp",
+      "size": 43544,
+      "sha256": "97ab5020185c7e90"
+    },
+    {
+      "path": "assets/terrain/5/24/13.webp",
+      "size": 71580,
+      "sha256": "2f3243f02e3a324d"
+    },
+    {
+      "path": "assets/terrain/5/24/14.webp",
+      "size": 18810,
+      "sha256": "ac4b01be9a4be6b7"
+    },
+    {
+      "path": "assets/terrain/5/25/10.webp",
+      "size": 58954,
+      "sha256": "7a2f535407b3e8e2"
+    },
+    {
+      "path": "assets/terrain/5/25/11.webp",
+      "size": 27524,
+      "sha256": "ab10623c87836b08"
+    },
+    {
+      "path": "assets/terrain/5/25/12.webp",
+      "size": 46634,
+      "sha256": "73257822066c1e14"
+    },
+    {
+      "path": "assets/terrain/5/25/13.webp",
+      "size": 71686,
+      "sha256": "c76c5723898082c8"
+    },
+    {
+      "path": "assets/terrain/5/25/14.webp",
+      "size": 17138,
+      "sha256": "77cc940be63c2b77"
+    },
+    {
+      "path": "assets/terrain/5/26/10.webp",
+      "size": 54732,
+      "sha256": "f0e5efa538c1bbff"
+    },
+    {
+      "path": "assets/terrain/5/26/11.webp",
+      "size": 26430,
+      "sha256": "19bb9fa99685429d"
+    },
+    {
+      "path": "assets/terrain/5/26/12.webp",
+      "size": 19080,
+      "sha256": "f134d8117a6b047b"
+    },
+    {
+      "path": "assets/terrain/5/26/13.webp",
+      "size": 39122,
+      "sha256": "28aa325ea0384f81"
+    },
+    {
+      "path": "assets/terrain/5/26/14.webp",
+      "size": 3896,
+      "sha256": "b77d046277ab49d2"
+    },
+    {
+      "path": "assets/terrain/5/27/10.webp",
+      "size": 46954,
+      "sha256": "2f0198a8e3608d6c"
+    },
+    {
+      "path": "assets/terrain/5/27/11.webp",
+      "size": 32178,
+      "sha256": "ca98e045921951c0"
+    },
+    {
+      "path": "assets/terrain/5/27/12.webp",
+      "size": 24000,
+      "sha256": "bb9692f828c444eb"
+    },
+    {
+      "path": "assets/terrain/5/27/13.webp",
+      "size": 3590,
+      "sha256": "2e69d8bac83fc531"
+    },
+    {
+      "path": "assets/terrain/5/28/10.webp",
+      "size": 22410,
+      "sha256": "885660e929a9532e"
+    },
+    {
+      "path": "assets/terrain/5/28/11.webp",
+      "size": 13490,
+      "sha256": "15b898b0950939ad"
+    },
+    {
+      "path": "assets/terrain/5/28/12.webp",
+      "size": 12378,
+      "sha256": "cac256e24efb8e83"
+    },
+    {
+      "path": "assets/terrain/6/44/20.webp",
+      "size": 2368,
+      "sha256": "72314af46eb107b4"
+    },
+    {
+      "path": "assets/terrain/6/44/21.webp",
+      "size": 6438,
+      "sha256": "7200bd018b23113e"
+    },
+    {
+      "path": "assets/terrain/6/44/22.webp",
+      "size": 8550,
+      "sha256": "cfe8985ee0a62308"
+    },
+    {
+      "path": "assets/terrain/6/44/23.webp",
+      "size": 17666,
+      "sha256": "03138ad464f577cd"
+    },
+    {
+      "path": "assets/terrain/6/44/24.webp",
+      "size": 33798,
+      "sha256": "ca585222edae597f"
+    },
+    {
+      "path": "assets/terrain/6/44/25.webp",
+      "size": 30088,
+      "sha256": "caaef676544eac14"
+    },
+    {
+      "path": "assets/terrain/6/44/26.webp",
+      "size": 2064,
+      "sha256": "e2bed415cb811674"
+    },
+    {
+      "path": "assets/terrain/6/44/27.webp",
+      "size": 5838,
+      "sha256": "bd3209c8f5e0f61c"
+    },
+    {
+      "path": "assets/terrain/6/44/28.webp",
+      "size": 3618,
+      "sha256": "f20b2d10a4c8683d"
+    },
+    {
+      "path": "assets/terrain/6/45/20.webp",
+      "size": 2378,
+      "sha256": "4d0cc6f1667024f6"
+    },
+    {
+      "path": "assets/terrain/6/45/21.webp",
+      "size": 21122,
+      "sha256": "81a83bad901f7481"
+    },
+    {
+      "path": "assets/terrain/6/45/22.webp",
+      "size": 15512,
+      "sha256": "076b98771e8ca2ae"
+    },
+    {
+      "path": "assets/terrain/6/45/23.webp",
+      "size": 46382,
+      "sha256": "74a8b79bc6ea4df8"
+    },
+    {
+      "path": "assets/terrain/6/45/24.webp",
+      "size": 63448,
+      "sha256": "8418f6eedf6cb41b"
+    },
+    {
+      "path": "assets/terrain/6/45/25.webp",
+      "size": 82410,
+      "sha256": "8c7a4b02aa3a28ed"
+    },
+    {
+      "path": "assets/terrain/6/45/26.webp",
+      "size": 16110,
+      "sha256": "6f24d02e99eb09a2"
+    },
+    {
+      "path": "assets/terrain/6/45/27.webp",
+      "size": 21054,
+      "sha256": "b9470ac25e064fd1"
+    },
+    {
+      "path": "assets/terrain/6/45/28.webp",
+      "size": 30308,
+      "sha256": "3691c97239158848"
+    },
+    {
+      "path": "assets/terrain/6/46/20.webp",
+      "size": 11658,
+      "sha256": "4b74b1c96852973d"
+    },
+    {
+      "path": "assets/terrain/6/46/21.webp",
+      "size": 38252,
+      "sha256": "b7b6c561669653a6"
+    },
+    {
+      "path": "assets/terrain/6/46/22.webp",
+      "size": 33950,
+      "sha256": "231391e6189f61e2"
+    },
+    {
+      "path": "assets/terrain/6/46/23.webp",
+      "size": 54374,
+      "sha256": "54a3034f3fbd9336"
+    },
+    {
+      "path": "assets/terrain/6/46/24.webp",
+      "size": 13644,
+      "sha256": "056edefec481a677"
+    },
+    {
+      "path": "assets/terrain/6/46/25.webp",
+      "size": 75422,
+      "sha256": "dfdc8b275b9323b2"
+    },
+    {
+      "path": "assets/terrain/6/46/26.webp",
+      "size": 62382,
+      "sha256": "cf90b5db801f4bdc"
+    },
+    {
+      "path": "assets/terrain/6/46/27.webp",
+      "size": 23372,
+      "sha256": "bfd5e4a1dcd7a631"
+    },
+    {
+      "path": "assets/terrain/6/46/28.webp",
+      "size": 37138,
+      "sha256": "c01b855c2ce7b365"
+    },
+    {
+      "path": "assets/terrain/6/47/20.webp",
+      "size": 69706,
+      "sha256": "e52d4a65157ed59c"
+    },
+    {
+      "path": "assets/terrain/6/47/21.webp",
+      "size": 92530,
+      "sha256": "8b50975175b48663"
+    },
+    {
+      "path": "assets/terrain/6/47/22.webp",
+      "size": 42686,
+      "sha256": "db44d868d8fd665c"
+    },
+    {
+      "path": "assets/terrain/6/47/23.webp",
+      "size": 40396,
+      "sha256": "38c7a5fb9d654271"
+    },
+    {
+      "path": "assets/terrain/6/47/24.webp",
+      "size": 38714,
+      "sha256": "fdfd0f554fc16a09"
+    },
+    {
+      "path": "assets/terrain/6/47/25.webp",
+      "size": 55158,
+      "sha256": "96ff9237f955e406"
+    },
+    {
+      "path": "assets/terrain/6/47/26.webp",
+      "size": 84570,
+      "sha256": "9277fb4542ab7309"
+    },
+    {
+      "path": "assets/terrain/6/47/27.webp",
+      "size": 16034,
+      "sha256": "e198af8caa374d80"
+    },
+    {
+      "path": "assets/terrain/6/47/28.webp",
+      "size": 10782,
+      "sha256": "8400522b48414cbc"
+    },
+    {
+      "path": "assets/terrain/6/48/20.webp",
+      "size": 83282,
+      "sha256": "c58b92f7de21ce7e"
+    },
+    {
+      "path": "assets/terrain/6/48/21.webp",
+      "size": 66766,
+      "sha256": "2eb932d1ae94d8ca"
+    },
+    {
+      "path": "assets/terrain/6/48/22.webp",
+      "size": 50104,
+      "sha256": "b156caf49bc9cb2c"
+    },
+    {
+      "path": "assets/terrain/6/48/23.webp",
+      "size": 29524,
+      "sha256": "42d2708a5b5f526a"
+    },
+    {
+      "path": "assets/terrain/6/48/24.webp",
+      "size": 28598,
+      "sha256": "f45c197ff00c810e"
+    },
+    {
+      "path": "assets/terrain/6/48/25.webp",
+      "size": 65980,
+      "sha256": "62a730ce89f83bcc"
+    },
+    {
+      "path": "assets/terrain/6/48/26.webp",
+      "size": 86726,
+      "sha256": "ea1adbce6133ef51"
+    },
+    {
+      "path": "assets/terrain/6/48/27.webp",
+      "size": 51194,
+      "sha256": "c76fca8d3f23c6ee"
+    },
+    {
+      "path": "assets/terrain/6/48/28.webp",
+      "size": 21574,
+      "sha256": "7dd05608417473c6"
+    },
+    {
+      "path": "assets/terrain/6/49/20.webp",
+      "size": 81386,
+      "sha256": "576f8c33585a0e32"
+    },
+    {
+      "path": "assets/terrain/6/49/21.webp",
+      "size": 89960,
+      "sha256": "ccb6568300a55d73"
+    },
+    {
+      "path": "assets/terrain/6/49/22.webp",
+      "size": 68004,
+      "sha256": "ccd5f5ba09c6e138"
+    },
+    {
+      "path": "assets/terrain/6/49/23.webp",
+      "size": 22718,
+      "sha256": "e97b92407a416273"
+    },
+    {
+      "path": "assets/terrain/6/49/24.webp",
+      "size": 47248,
+      "sha256": "c198975dc89f10fb"
+    },
+    {
+      "path": "assets/terrain/6/49/25.webp",
+      "size": 80224,
+      "sha256": "bbd9c21683bc81a2"
+    },
+    {
+      "path": "assets/terrain/6/49/26.webp",
+      "size": 94306,
+      "sha256": "894a9d301891b1a6"
+    },
+    {
+      "path": "assets/terrain/6/49/27.webp",
+      "size": 86842,
+      "sha256": "ff08182afb4d3df4"
+    },
+    {
+      "path": "assets/terrain/6/49/28.webp",
+      "size": 73184,
+      "sha256": "f80a48e94a01be0b"
+    },
+    {
+      "path": "assets/terrain/6/50/20.webp",
+      "size": 73630,
+      "sha256": "a3a76ce6b91baa76"
+    },
+    {
+      "path": "assets/terrain/6/50/21.webp",
+      "size": 84262,
+      "sha256": "5b9cdfad9957f7d3"
+    },
+    {
+      "path": "assets/terrain/6/50/22.webp",
+      "size": 55564,
+      "sha256": "0d2e794c59021ead"
+    },
+    {
+      "path": "assets/terrain/6/50/23.webp",
+      "size": 17866,
+      "sha256": "2f56e18ca7902e30"
+    },
+    {
+      "path": "assets/terrain/6/50/24.webp",
+      "size": 35458,
+      "sha256": "142bae53f87fe3c4"
+    },
+    {
+      "path": "assets/terrain/6/50/25.webp",
+      "size": 92120,
+      "sha256": "517a95ddb57654ea"
+    },
+    {
+      "path": "assets/terrain/6/50/26.webp",
+      "size": 83094,
+      "sha256": "5e68410526252731"
+    },
+    {
+      "path": "assets/terrain/6/50/27.webp",
+      "size": 97428,
+      "sha256": "ebdadb8f4e82907a"
+    },
+    {
+      "path": "assets/terrain/6/50/28.webp",
+      "size": 69466,
+      "sha256": "1cd7d32d1bcbea9f"
+    },
+    {
+      "path": "assets/terrain/6/51/20.webp",
+      "size": 68712,
+      "sha256": "682fc504b0780da7"
+    },
+    {
+      "path": "assets/terrain/6/51/21.webp",
+      "size": 87966,
+      "sha256": "e88705380731f8ba"
+    },
+    {
+      "path": "assets/terrain/6/51/22.webp",
+      "size": 48260,
+      "sha256": "c3cb6b6aa307aabb"
+    },
+    {
+      "path": "assets/terrain/6/51/23.webp",
+      "size": 19138,
+      "sha256": "d2bd27afb824e283"
+    },
+    {
+      "path": "assets/terrain/6/51/24.webp",
+      "size": 47256,
+      "sha256": "c9d551db1777f062"
+    },
+    {
+      "path": "assets/terrain/6/51/25.webp",
+      "size": 83764,
+      "sha256": "d9030ed88f5537bb"
+    },
+    {
+      "path": "assets/terrain/6/51/26.webp",
+      "size": 89494,
+      "sha256": "ca06e4e01882fbcf"
+    },
+    {
+      "path": "assets/terrain/6/51/27.webp",
+      "size": 87798,
+      "sha256": "3982894a525c2c9b"
+    },
+    {
+      "path": "assets/terrain/6/51/28.webp",
+      "size": 14384,
+      "sha256": "24ab83aee784690d"
+    },
+    {
+      "path": "assets/terrain/6/52/20.webp",
+      "size": 83626,
+      "sha256": "4b853ee553d55049"
+    },
+    {
+      "path": "assets/terrain/6/52/21.webp",
+      "size": 63618,
+      "sha256": "50905d28fc2de85b"
+    },
+    {
+      "path": "assets/terrain/6/52/22.webp",
+      "size": 22368,
+      "sha256": "fb20f0486420f1a3"
+    },
+    {
+      "path": "assets/terrain/6/52/23.webp",
+      "size": 40934,
+      "sha256": "3b5bddac7bab2545"
+    },
+    {
+      "path": "assets/terrain/6/52/24.webp",
+      "size": 40858,
+      "sha256": "35892d84abcaf1d7"
+    },
+    {
+      "path": "assets/terrain/6/52/25.webp",
+      "size": 20364,
+      "sha256": "2dc9b2136e4699fa"
+    },
+    {
+      "path": "assets/terrain/6/52/26.webp",
+      "size": 56392,
+      "sha256": "653260e6d273abd0"
+    },
+    {
+      "path": "assets/terrain/6/52/27.webp",
+      "size": 71848,
+      "sha256": "6abbd0997f3d0d10"
+    },
+    {
+      "path": "assets/terrain/6/52/28.webp",
+      "size": 1884,
+      "sha256": "5a2a958186d16593"
+    },
+    {
+      "path": "assets/terrain/6/53/20.webp",
+      "size": 89334,
+      "sha256": "46e6e3d8fe340d1b"
+    },
+    {
+      "path": "assets/terrain/6/53/21.webp",
+      "size": 81948,
+      "sha256": "4ad691b098f0cff5"
+    },
+    {
+      "path": "assets/terrain/6/53/22.webp",
+      "size": 54824,
+      "sha256": "9194adf726a68449"
+    },
+    {
+      "path": "assets/terrain/6/53/23.webp",
+      "size": 36300,
+      "sha256": "cf6e27d78c2fad1e"
+    },
+    {
+      "path": "assets/terrain/6/53/24.webp",
+      "size": 25142,
+      "sha256": "43453d42d7e10bc6"
+    },
+    {
+      "path": "assets/terrain/6/53/25.webp",
+      "size": 10068,
+      "sha256": "f97a432d23e252e8"
+    },
+    {
+      "path": "assets/terrain/6/53/26.webp",
+      "size": 42718,
+      "sha256": "b1196d5a1130dd6d"
+    },
+    {
+      "path": "assets/terrain/6/53/27.webp",
+      "size": 22690,
+      "sha256": "fe259f304e443c54"
+    },
+    {
+      "path": "assets/terrain/6/53/28.webp",
+      "size": 11120,
+      "sha256": "5d443bbcc8896a75"
+    },
+    {
+      "path": "assets/terrain/6/54/20.webp",
+      "size": 69380,
+      "sha256": "6e63bb6205f4029c"
+    },
+    {
+      "path": "assets/terrain/6/54/21.webp",
+      "size": 54180,
+      "sha256": "53fd700344b97a9f"
+    },
+    {
+      "path": "assets/terrain/6/54/22.webp",
+      "size": 31704,
+      "sha256": "db9ee39bba59b8d6"
+    },
+    {
+      "path": "assets/terrain/6/54/23.webp",
+      "size": 66338,
+      "sha256": "e561b6b608e55b29"
+    },
+    {
+      "path": "assets/terrain/6/54/24.webp",
+      "size": 56006,
+      "sha256": "d52c21db9926e673"
+    },
+    {
+      "path": "assets/terrain/6/54/25.webp",
+      "size": 23296,
+      "sha256": "be2b3755ef052b72"
+    },
+    {
+      "path": "assets/terrain/6/54/26.webp",
+      "size": 1448,
+      "sha256": "8934979ba8c8623c"
+    },
+    {
+      "path": "assets/terrain/6/54/27.webp",
+      "size": 3136,
+      "sha256": "079bf82a81628bf5"
+    },
+    {
+      "path": "assets/terrain/6/55/20.webp",
+      "size": 86438,
+      "sha256": "c950d2b34de25be0"
+    },
+    {
+      "path": "assets/terrain/6/55/21.webp",
+      "size": 74142,
+      "sha256": "4affd3119ae4d784"
+    },
+    {
+      "path": "assets/terrain/6/55/22.webp",
+      "size": 42360,
+      "sha256": "81b255dcacf98271"
+    },
+    {
+      "path": "assets/terrain/6/55/23.webp",
+      "size": 47184,
+      "sha256": "2e2775234cb7f4c4"
+    },
+    {
+      "path": "assets/terrain/6/55/24.webp",
+      "size": 2078,
+      "sha256": "1aee59a308d7e3c3"
+    },
+    {
+      "path": "assets/terrain/6/55/25.webp",
+      "size": 36576,
+      "sha256": "f686fb46d5668549"
+    },
+    {
+      "path": "assets/terrain/6/55/26.webp",
+      "size": 5772,
+      "sha256": "b7f83dae140c369a"
+    },
+    {
+      "path": "assets/terrain/6/55/27.webp",
+      "size": 2084,
+      "sha256": "5fec14acd0debef7"
+    },
+    {
+      "path": "assets/terrain/6/56/20.webp",
+      "size": 30006,
+      "sha256": "b78a3600731051cf"
+    },
+    {
+      "path": "assets/terrain/6/56/21.webp",
+      "size": 29020,
+      "sha256": "0b370a55f9c5f776"
+    },
+    {
+      "path": "assets/terrain/6/56/22.webp",
+      "size": 36854,
+      "sha256": "e6484fb86f269d47"
+    },
+    {
+      "path": "assets/terrain/6/56/23.webp",
+      "size": 7902,
+      "sha256": "23e7ac5ad8a9db00"
+    },
+    {
+      "path": "assets/terrain/6/56/24.webp",
+      "size": 3320,
+      "sha256": "f1dea86f8277b199"
+    },
+    {
+      "path": "assets/terrain/6/56/25.webp",
+      "size": 19480,
+      "sha256": "aff43bb874088b02"
+    },
+    {
+      "path": "assets/terrain/index.json",
+      "size": 1191,
+      "sha256": "a3c5227ff84c8cc1"
+    },
+    {
+      "path": "assets/terrain_relief.webp",
+      "size": 546230,
+      "sha256": "65919c811d226e31"
+    },
+    {
+      "path": "assets/terrain_relief_mobile.webp",
+      "size": 99248,
+      "sha256": "a0cd2245ce8cf902"
+    },
+    {
+      "path": "css/style.css",
+      "size": 150260,
+      "sha256": "a3bb124c6c9ae2b8"
+    },
+    {
+      "path": "index.html",
+      "size": 83374,
+      "sha256": "9c81a32808b19144"
+    },
+    {
+      "path": "js/app.js",
+      "size": 519431,
+      "sha256": "962cdd7c11c5c9f0"
+    },
+    {
+      "path": "js/atlas_api.js",
+      "size": 75444,
+      "sha256": "10c0b676846aa4ed"
+    },
+    {
+      "path": "js/atlas_boot.js",
+      "size": 48822,
+      "sha256": "c2383cd3306d3d24"
+    },
+    {
+      "path": "js/atlas_feedback.js",
+      "size": 97,
+      "sha256": "b10e7c86d0b8c339"
+    },
+    {
+      "path": "js/atlas_genealogy.js",
+      "size": 61765,
+      "sha256": "744b28148137c851"
+    },
+    {
+      "path": "js/atlas_narrator.js",
+      "size": 22402,
+      "sha256": "d9f546a18f1ca3ce"
+    },
+    {
+      "path": "js/atlas_person.js",
+      "size": 121072,
+      "sha256": "f59a144b3558e4ef"
+    },
+    {
+      "path": "js/atlas_quiz.js",
+      "size": 43453,
+      "sha256": "95f802ce37743b1c"
+    },
+    {
+      "path": "js/atlas_search.js",
+      "size": 64290,
+      "sha256": "5525965880e8b817"
+    },
+    {
+      "path": "js/atlas_snapshots.js",
+      "size": 2064845,
+      "sha256": "a1ef733eb6c9f15f"
+    },
+    {
+      "path": "js/atlas_track.js",
+      "size": 97,
+      "sha256": "b10e7c86d0b8c339"
+    },
+    {
+      "path": "js/china_geo_data.js",
+      "size": 103418,
+      "sha256": "9a794924ad80a914"
+    },
+    {
+      "path": "js/event_pinyin.js",
+      "size": 268116,
+      "sha256": "a0df9a7b5ed9e7c3"
+    },
+    {
+      "path": "js/i18n_dict.js",
+      "size": 413036,
+      "sha256": "9ea6fe7333fc9c8a"
+    },
+    {
+      "path": "js/lore_core.js",
+      "size": 126520,
+      "sha256": "d0dd9dfdf59ff812"
+    },
+    {
+      "path": "js/lore_detail.js",
+      "size": 763562,
+      "sha256": "0cbb285096ca7e41"
+    },
+    {
+      "path": "js/map_data.js",
+      "size": 345338,
+      "sha256": "b90c5806e5e6c20b"
+    },
+    {
+      "path": "js/milestone_sources.js",
+      "size": 11105,
+      "sha256": "967b840e5071f30a"
+    },
+    {
+      "path": "js/quiz_poster.js",
+      "size": 97,
+      "sha256": "b10e7c86d0b8c339"
+    },
+    {
+      "path": "js/snapshots/beisong.js",
+      "size": 131232,
+      "sha256": "22f6c3470b9bf42b"
+    },
+    {
+      "path": "js/snapshots/donghan.js",
+      "size": 124272,
+      "sha256": "a29667cc92b2b03a"
+    },
+    {
+      "path": "js/snapshots/dongjin.js",
+      "size": 126584,
+      "sha256": "c9186b84e5a990b7"
+    },
+    {
+      "path": "js/snapshots/ming.js",
+      "size": 150207,
+      "sha256": "92def0be35aae39a"
+    },
+    {
+      "path": "js/snapshots/nanbei.js",
+      "size": 137180,
+      "sha256": "2f86f25c69e0c6fa"
+    },
+    {
+      "path": "js/snapshots/nansong.js",
+      "size": 157350,
+      "sha256": "8c74cfe47aaf897c"
+    },
+    {
+      "path": "js/snapshots/qin.js",
+      "size": 91499,
+      "sha256": "e31930c692efafb4"
+    },
+    {
+      "path": "js/snapshots/qing.js",
+      "size": 294385,
+      "sha256": "053653823594e3ea"
+    },
+    {
+      "path": "js/snapshots/roc.js",
+      "size": 155207,
+      "sha256": "036ccc4866490438"
+    },
+    {
+      "path": "js/snapshots/sanguo.js",
+      "size": 57950,
+      "sha256": "3ce599b4207aff51"
+    },
+    {
+      "path": "js/snapshots/sui.js",
+      "size": 94753,
+      "sha256": "9108c1d72ad0f199"
+    },
+    {
+      "path": "js/snapshots/tang.js",
+      "size": 280410,
+      "sha256": "9afc537085ec70a6"
+    },
+    {
+      "path": "js/snapshots/wudai.js",
+      "size": 142378,
+      "sha256": "9035b57b765da0ab"
+    },
+    {
+      "path": "js/snapshots/xihan.js",
+      "size": 144010,
+      "sha256": "1923e53106f3712e"
+    },
+    {
+      "path": "js/snapshots/xijin.js",
+      "size": 63017,
+      "sha256": "d493bd6a124fd235"
+    },
+    {
+      "path": "js/snapshots/yuan.js",
+      "size": 80991,
+      "sha256": "8df3bac8642dcac0"
+    },
+    {
+      "path": "js/snapshots/zhanguo.js",
+      "size": 84372,
+      "sha256": "a90f19e0339b1cf2"
+    },
+    {
+      "path": "js/zh_hant.js",
+      "size": 36533,
+      "sha256": "3afdab47a0fffcc4"
+    }
+  ]
+}

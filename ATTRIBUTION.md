@@ -1,0 +1,51 @@
+# 署名与许可 · Attribution
+
+本仓库（SuperCalculator / 超级计算器）基于 **GPL-3.0** 开源，与上游许可兼容。
+
+## 内嵌的「江山时序」离线舆图
+
+- 上游项目：**Chronicles of the Realm · 江山时序**
+  <https://github.com/DeanChensj/jiangshan-map>
+- 官方网站：<https://deanchen.me/jiangshan-map/>
+- 许可：**GNU GPL-3.0**（代码与项目自整理数据）
+- 采用范围：`app/src/main/assets/atlas/` 下的页面、脚本、样式、地形晕渲图片；
+  `HumanitiesCatalog.kt` 中 2704 条「专题·历史地理」事实条目。
+- 本项目是**第三方衍生/嵌入版本**，不是江山时序官方站点。
+
+### 上游各图层的来源与授权（据上游 README「数据来源与授权」）
+
+| 图层 / 内容 | 来源 | 授权 |
+| :-- | :-- | :-- |
+| 页面、脚本、CLI、构建工具 | 江山时序 | GPL-3.0 |
+| 政权疆域轮廓 `polity` | aourednik/historical-basemaps（GPL-3.0）为起点，依史籍手工重绘 | GPL-3.0 |
+| 一级政区 `region`（刺史部/道/路/省） | 依史籍手工绘制 | GPL-3.0 |
+| 古地名、编年大事、行迹、人物年谱、地名沿革 | 江山时序依史籍整理 | GPL-3.0 |
+| 现代省界、水系湖泊 | DataV GeoAtlas（阿里云）/ 公有领域 | 以 DataV GeoAtlas 条款为准 / 公有领域 |
+| 地形晕渲图片 | AWS Terrain Tiles（SRTM/GMTED2010/ETOPO1，公有领域）渲染 | GPL-3.0（图片） |
+| 古琴录音 | Wikimedia Commons，公有领域 | **离线包已裁掉，未收录** |
+
+### 明确未收录的图层
+
+**郡 / 州 / 府级边界（`prefecture`）** 源自 **CHGIS V6**（哈佛大学费正清中国研究中心、复旦大学历史地理研究中心）与 **Robert M. Hartwell China Historical GIS**，其条款为「仅限学术、非商业用途，**不得再分发**」，**不适用 GPL-3.0**。
+
+因此本离线包：
+- 从 225 个快照源文件里清空了所有 `snapshot.prefectures` 引用；
+- 删除了全部仅由该层引用的几何要素；
+- 用上游 `scripts/build_atlas.js` 重新生成 `atlas_snapshots.js` / `atlas_boot.js` / `snapshots/*.js`；
+- `tools/verify_offline_atlas.py` 断言产物里所有 `prefectures` 数组为空、无 `CHGIS` 字样。
+
+如需该层，请从 CHGIS 官方渠道（Harvard Dataverse）按其条款获取。
+
+上游引用格式：*CHGIS, Version: 6. © Fairbank Center for Chinese Studies of Harvard University and the Center for Historical Geographical Studies at Fudan University, 2016.*
+
+### 上游对二次开发的要求（已遵守）
+
+- 在应用「关于」弹窗与本文件保留上游名称与可见链接；
+- 标明这是第三方衍生版本，不以官方站点身份出现；
+- 保留 GPL-3.0 许可与上游原始来源说明；
+- 历史疆域为**示意性近似边界**，非测绘成果，不作权威边界依据。
+
+## 本仓库原有部分
+
+基于 A-zhu1/SupperCalculator (GPL-3.0) 扩展；数理化引擎、教材知识点、题库、概念卡、
+人文检索与本机词条均为本仓库自有内容。

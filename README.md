@@ -1,3 +1,47 @@
+# 超级计算器 v2.7.0 · AB 融合离线舆图版
+
+> 本包是在 **v2.6.6** 基础上做的「A + B」融合，前 5 个 Tab 与人文页样式**一字未改**。
+
+## 这一版多了什么
+
+**A 层 · 数据融合**：`HumanitiesCatalog.kt` 追加 **2704 条历史地理事实**（549 编年大事、880 定点史事、223 疆域阶段、20 名关、191 人物/行迹、291 古今地名、351 年号、124 政权小传、59 正史卷次、16 交通走廊），全库从 1368 → **4072 条**，教材/专题册从 38 → **48 册**，全部走原有的「一个框检索 + 错题/拼音/同义词 + 教材逐章浏览」，纯 Kotlin 数据、零网络。
+
+**B 层 · 交互舆图**：底部新增第 6 个 Tab「舆图」，内嵌完全离线的交互历史地图 —— 18 个时期、225 幅政权/一级政区快照、549 编年大事、880 定点史事、1781 城池点位、时间轴拖动、Ghost Boundary 差分、现代省界叠层、点地溯源、点人溯事。
+
+## 确确实实离线
+
+四层约束，逐条可复核（详见 [离线说明.md](离线说明.md)）：
+
+1. `AndroidManifest.xml` **零 `<uses-permission>`**，无 `INTERNET`；
+2. `AtlasMapScreen.kt` 的 WebView `setBlockNetworkLoads(true)` + 协议白名单，外部请求一律拦截并在页顶计数；
+3. 构建期剔除全部外部字体/统计/反馈/深链，**地形索引内联进 JS，运行时零 `fetch`**；
+4. CI 在 `gradle test` 前跑 `tools/verify_offline_atlas.py`，**30 项门禁全过才打包**。
+
+`CHGIS V6 / Hartwell` 派生的郡/州/府边界按其条款**未收录**（禁止再分发、不适用 GPL-3.0），署名与图层授权见 [ATTRIBUTION.md](ATTRIBUTION.md)。
+
+## 怎么拿到新 APK
+
+本包是**完整可编译源码**，未附带新 APK（构建环境需 JDK 17 + Android SDK 35，本机不具备）。两种方式：
+
+```bash
+# 方式 A：一键推送 + 让 GitHub Actions 出包并拉回
+export GITHUB_TOKEN="<新建的细粒度令牌：仅本仓库 Contents 读写、设过期时间>"
+bash tools/push_ab.sh
+
+# 方式 B：本地 Android Studio / Gradle
+gradle test assembleRelease
+```
+
+⚠️ 之前聊天里出现过的 `ghp_` 令牌**已失效（401）**，请重新生成；任何贴进聊天/日志的令牌都应视为已泄露并撤销。
+
+## 本地自检（不需要 Android 环境）
+
+```bash
+python3 tools/verify_offline_atlas.py     # 离线门禁：30 PASS / 0 FAIL
+```
+
+---
+
 # SupperCalculator · 超级计算器 v2.6.6
 
 一个**完全离线、零权限**的 Android 原生科学计算器。纯 Kotlin + Jetpack Compose，不申请任何网络权限，无广告、无后台追踪。

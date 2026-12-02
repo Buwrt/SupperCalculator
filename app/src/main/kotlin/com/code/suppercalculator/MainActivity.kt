@@ -80,6 +80,7 @@ fun MainScreen() {
                 TabItem("化学", selectedTab == 2) { selectedTab = 2 }
                 TabItem("物理", selectedTab == 3) { selectedTab = 3 }
                 TabItem("人文", selectedTab == 4) { selectedTab = 4 }   // v2.6.5：历史 / 政治
+                TabItem("舆图", selectedTab == 5) { selectedTab = 5 }   // v2.7.0：离线历史地图
             }
         }
     ) { paddingValues ->
@@ -90,6 +91,7 @@ fun MainScreen() {
                 2 -> ChemSubjectScreen()
                 3 -> PhysSubjectScreen()
                 4 -> HumanitiesSubjectScreen()
+                5 -> AtlasMapScreen()
             }
         }
     }
@@ -166,7 +168,7 @@ fun MainScreen() {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
             containerColor = CardBg,
-            title = { ScienceText("超级计算器 v2.6.6", color = Brand, fontWeight = FontWeight.Bold) },
+            title = { ScienceText("超级计算器 v2.7.0", color = Brand, fontWeight = FontWeight.Bold) },
             text = {
                 ScienceText(
                     "完全离线、零权限的 Android 原生科学计算器。\n\n" +
@@ -186,8 +188,12 @@ fun MainScreen() {
                     "v2.6.3：↑↓ 重新写回配平后的方程式，并单独解释为什么某个符号没出现\n" +
                     "v2.6.4：1~92 号元素常见化合价全部给明确数值，也可自行改写\n" +
                     "v2.6.5：新增第 5 个 Tab「人文」，历史与政治覆盖初中→高中→大学通识\n" +
-                    "v2.6.6：人文扩到 1000+ 条可检索条目，支持同义词/错字/拼音检索、零结果推荐、教材目录与自建词条\n\n" +
-                    "基于 GPL-3.0 开源协议，源码与安装包同仓库发布。",
+                    "v2.6.6：人文扩到 1000+ 条可检索条目，支持同义词/错字/拼音检索、零结果推荐、教材目录与自建词条\n" +
+                    "v2.7.0：新增「舆图」Tab —— 离线交互历史地图（18 时期 / 224 幅疆域快照 / 549 编年大事）；"
+                    + "人文数据补入 2704 条历史地理事实（定点史事、名关、人物、古今地名、年号、政权、史源卷次）。\n" +
+                    "舆图零联网：无 INTERNET 权限，WebView 只放行本地文件，外部请求一律拦截并在页顶计数。\n\n" +
+                    "舆图基于「江山时序 Jiangshan Atlas」(DeanChensj/jiangshan-map, GPL-3.0)，"
+                    + "已剔除 CHGIS 郡州府图层；本作品同样遵循 GPL-3.0。",
                     color = Ink,
                     fontSize = 14.sp,
                     lineHeight = 21.sp
