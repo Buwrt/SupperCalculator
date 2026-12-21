@@ -332,8 +332,12 @@ private fun bigrams(s: String): Set<String> {
             it.meta.contains("舆图"))
 
     private fun familyOf(items: List<HumanitiesIndex.Item>, t: String): String {
-        if (items.any { isGeo(it) } || listOf("疆域", "版图", "都城", "沿革", "政权", "年号", "郡", "关隘")
+        // 题干里有明确地理词，或主命中条目本身就是历史地理专题，才归历史地理。
+        // 早期用 items.any { isGeo(it) }：商鞅变法因关联条目里混进一条
+        // 「专题·定点史事」的咸阳记录，整题被误判成 人文·历史地理。
+        if (listOf("疆域", "版图", "都城", "沿革", "政权", "年号", "郡", "关隘", "舆图")
                 .any { t.contains(it) }) return "人文·历史地理"
+        if (items.firstOrNull()?.let { isGeo(it) } == true) return "人文·历史地理"
         val sub = items.firstOrNull()?.subject
         return if (sub == HumSubject.POLITICS) "人文·政治" else "人文·历史"
     }

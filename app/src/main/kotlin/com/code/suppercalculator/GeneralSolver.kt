@@ -871,6 +871,15 @@ object GeneralSolver {
         val phys = routePhysics(t, nums)
         if (phys != null) return phys
 
+        // 5.5) 明确的历史年份问法优先给人文学科。
+        // 「公元前221年发生了什么？」里的 221 会被下面的纯算式路径当成算式算出来，
+        // 所以必须在 tryCalculate 之前拦下，交给 HumanitiesSolver.solveYear 查内置年表。
+        if (Regex("""(?:公元前|前)?\d{1,4}\s*年""").containsMatchIn(original) &&
+            listOf("发生了", "发生", "哪一年", "哪年", "何时", "什么年份", "这一年", "年代")
+                .any { original.contains(it) }) {
+            HumanitiesSolver.solve(original)?.let { return it }
+        }
+
         // 6) 纯算式 / 单变量表达式（无等号）
         val arithmetic = tryCalculate(t)
         if (arithmetic != null) return arithmetic
