@@ -17,9 +17,9 @@ import androidx.compose.ui.unit.sp
 
 /** 学科标签配色 */
 private fun subjectColor(subject: String) = when (subject) {
-    "化学", "化学·计量", "化学·方程式" -> Brand
-    "物理" -> Accent
-    "数学", "单位" -> Ink
+    "化学", "化学·计量", "化学·方程式", "历史地理" -> Brand
+    "物理", "政治" -> Accent
+    "数学", "单位", "历史" -> Ink
     else -> Brand
 }
 
@@ -48,6 +48,12 @@ private fun buildAnalysis(text: String, g: GeneralOutcome?, c: WorkbenchCase?): 
 
     val inputType = when {
         t.isEmpty() -> "等待输入"
+        g?.family?.startsWith("人文·") == true -> when {
+            g.title.contains("选择题") || g.title.contains("判断题") || g.title.contains("单选") -> "人文·客观题"
+            g.title.startsWith("时间线") -> "人文·年份/时间线题"
+            g.family.contains("历史地理") -> "人文·历史地理题"
+            else -> "人文·简答题"
+        }
         t.contains("配平") || Regex("""[A-Z][a-z]?\d*\s*\+.*=""").containsMatchIn(t) -> "化学方程式"
         t.contains("换算") || t.contains("换成") || (t.contains("等于多少") && UnitEngine.parse(t) != null) -> "单位换算"
         looksLikeEquationInput(t) -> if (t.contains("\n") || t.contains(";") || t.contains("；")) "方程组（多行）" else "方程 / 等式"
@@ -68,6 +74,12 @@ private fun buildAnalysis(text: String, g: GeneralOutcome?, c: WorkbenchCase?): 
         fam.contains("化学·计量") -> "化学计量 → 摩尔质量 / 物质的量"
         fam.contains("方程组") || fam.contains("方程") -> "自由列式 → 高斯消元 / 数值求根"
         fam == "算式" -> "算式求值 → 表达式引擎"
+        fam.startsWith("人文·历史地理") -> "人文解题引擎 → 教材考点 + 历史地理事实 + 舆图帧定位"
+        fam.startsWith("人文·") && g?.title?.startsWith("时间线") == true -> "人文解题引擎 → 内置大事年表（含舆图对照）"
+        fam.startsWith("人文·") && (g?.title?.contains("选择题") == true || g?.title?.contains("判断题") == true) ->
+            "人文解题引擎 → 离线题库匹配 + 逐项核对"
+        fam.startsWith("人文·") && (g?.questions?.size ?: 0) > 1 -> "人文解题引擎 → 按提问角度逐问作答"
+        fam.startsWith("人文·") -> "人文解题引擎 → 4072 条教材考点 + 时间线/知识点/概念卡"
         else -> "通用求解引擎"
     }
 
@@ -193,7 +205,7 @@ fun WorkbenchScreen() {
         }
 
         analysis = buildAnalysis(t, null, null)
-        notice = "没能识别出题型。可以在「更多工具 → 自由列式」里写方程，或点例题填入输入框；能列成代数方程、能套 48 个内置公式、能做数值计算的题都可解。"
+        notice = "没能识别出题型。可以在「更多工具 → 自由列式」里写方程，或点例题填入输入框；数理化（方程、公式、配平、单位）与人文（历史、政治、时间线、历史地理）的题都可解，全部离线。"
     }
 
     /** 模板题改参数重算，结果仍回到同一块结果区 */
@@ -232,13 +244,13 @@ fun WorkbenchScreen() {
                         ScienceText("输入", color = Brand, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.width(8.dp))
-                    ScienceText("把任何数理化内容贴这里", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    ScienceText("把任何学科的题目贴这里", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
             visualTransformation = ChemicalVisualTransformation,
                     value = question, onValueChange = { question = it },
-                    placeholder = { ScienceText("例如：笼子里有鸡和兔，共 20 个头、56 只脚，各几只？\n也可贴方程组：x+y=20 换行 2x+4y=56\n或算式、36 km/h 换成 m/s、配平 C2H6+O2=CO2+H2O", fontSize = 12.sp, lineHeight = 18.sp, color = InkSoft) },
+                    placeholder = { ScienceText("例如：笼子里有鸡和兔，共 20 个头、56 只脚，各几只？\n也可贴方程组：x+y=20 换行 2x+4y=56\n或算式、36 km/h 换成 m/s、配平 C2H6+O2=CO2+H2O\n历史/政治：简述商鞅变法的背景、内容与意义\n年份/舆图：公元前221年发生了什么？", fontSize = 12.sp, lineHeight = 18.sp, color = InkSoft) },
                     textStyle = LocalTextStyle.current.copy(fontSize = 14.sp, lineHeight = 21.sp),
                     colors = labFieldColorsLocal(), shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(), minLines = 4
@@ -256,7 +268,7 @@ fun WorkbenchScreen() {
                         shape = RoundedCornerShape(10.dp), modifier = Modifier.weight(1f)
                     ) { ScienceText("清空", color = InkSoft, fontSize = 14.sp) }
                 }
-                ScienceText("支持：中文应用题 · 多行方程组 · 算式与函数 · 单位换算 · 化学配平 · 公式关键词",
+                ScienceText("支持全学科：数学应用题 · 方程组 · 算式与函数 · 单位换算 · 化学配平与计量 · 物理公式 · 历史/政治简答与选择题 · 时间线 · 历史地理舆图",
                     color = InkSoft, fontSize = 11.sp, lineHeight = 16.sp,
                     modifier = Modifier.padding(top = 10.dp))
             }

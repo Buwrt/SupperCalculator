@@ -8,7 +8,7 @@
   <https://github.com/DeanChensj/jiangshan-map>
 - 官方网站：<https://deanchen.me/jiangshan-map/>
 - 许可：**GNU GPL-3.0**（代码与项目自整理数据）
-- 采用范围（v2.7.3 起）：`app/src/main/assets/atlas_img/` 下 **224 幅由上游数据构建的疆域 WebP 图片**及其 `index.json`；`HumanitiesCatalog.kt` 中 2704 条「专题·历史地理」事实条目。
+- 采用范围（v2.7.3 起）：`app/src/main/assets/atlas_img/` 下 **224 幅由上游数据构建的疆域 WebP 图片**及其 `index.json`；`HumanitiesCatalog.kt` 中 2704 条「专题·历史地理」事实条目；`AtlasEvents.kt` 由其中带年份的编年大事与定点史事构造，`AtlasFrames.kt` 由帧索引与 caption 构造。
 - 这 224 幅图片是**在构建期用 Chromium 加载上游离线页面、逐朝代渲染后截图并压缩**得到的演绎作品，仍属 GPL-3.0 覆盖范围，署名与上游链接义务不变。生成脚本见 `tools/bake_atlas_images.js` 与 `tools/bake_atlas_index.py`。
 - v2.7.0~v2.7.2 曾内嵌 `app/src/main/assets/atlas/` 网页包（页面/脚本/样式/地形晕渲），因 Android WebView 容器层白屏，v2.7.3 起已移除；手机端不再运行任何上游 JS。
 - 本项目是**第三方衍生/嵌入版本**，不是江山时序官方站点。

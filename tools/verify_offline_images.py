@@ -89,6 +89,60 @@ def main():
     g = GRADLE.read_text(encoding="utf-8") if GRADLE.exists() else ""
     check("build.gradle.kts 已移除 androidx.webkit", "androidx.webkit" not in g)
 
+    # ---- 4. v2.7.4：能搜时间、能看「这个时期发生了什么」 ----
+    KD = ROOT / "app/src/main/kotlin/com/code/suppercalculator"
+    frames_kt = KD / "AtlasFrames.kt"
+    events_kt = KD / "AtlasEvents.kt"
+    fk = frames_kt.read_text(encoding="utf-8") if frames_kt.exists() else ""
+    ek = events_kt.read_text(encoding="utf-8") if events_kt.exists() else ""
+
+    check("存在 AtlasFrames.kt 帧索引", bool(fk))
+    check("帧带真实起止年份", "val yearStart: Int" in fk and "val yearEnd: Int" in fk)
+    check("帧索引提供按年份定位与搜索",
+          "fun frameForYear(" in fk and "fun search(" in fk)
+    # 帧索引行数必须与图片数一致
+    fm = re.search(r'private const val RAW = "([^"]*)"', fk)
+    ftext = fm.group(1).replace("\\n", "\n").replace("\\t", "\t") if fm else ""
+    flines = [x for x in ftext.split("\n") if x.strip()]
+    check("帧索引条数 == 图片数", len(flines) == len(items),
+          f"帧 {len(flines)} / 图 {len(items)}")
+    bad_span = []
+    for ln in flines:
+        c = ln.split("\t")
+        if len(c) >= 6:
+            a, b = int(c[4]), int(c[5])
+            if a > b or a < -500 or b > 2100:
+                bad_span.append(c[0])
+    check("所有帧年份区间合法", not bad_span, str(bad_span[:4]))
+
+    check("存在 AtlasEvents.kt 事件库", bool(ek))
+    check("事件库含 编年大事/定点史事/教材时间线",
+          all(x in ek for x in ["编年大事", "定点史事", "教材时间线"]))
+    check("事件库提供区间查询与搜索",
+          "fun inRange(" in ek and "fun forFrame(" in ek and "fun search(" in ek)
+    ei = ek.find("private val RAW_CHUNKS")
+    ej = ek.find("\n    )", ei)
+    ev_chunks = re.findall(r'"((?:[^"\\]|\\.)*)"', ek[ei:ej if ej > ei else len(ek)])
+    ev_lines = [x for lit in ev_chunks
+                for x in lit.replace("\\n", "\n").split("\n") if x.strip()]
+    check("解析出的史事 >= 1400 条", len(ev_lines) >= 1400, f"{len(ev_lines)} 条")
+    check("生成脚本齐备",
+          (ROOT / "tools/gen_atlas_frames.py").is_file() and
+          (ROOT / "tools/gen_atlas_events.py").is_file())
+
+    check("舆图页提供时间/事件搜索框",
+          "OutlinedTextField(" in kt and "AtlasFrames.search(" in kt and "AtlasEvents.search(" in kt)
+    check("舆图页列出本时期史事",
+          "本时期发生了什么" in kt and "AtlasEvents.forFrame(" in kt)
+    check("舆图页可由史事反查帧", "AtlasFrames.frameForYear(" in kt)
+
+    # 综合解题台全学科
+    gs = KD / "GeneralSolver.kt"
+    gsk = gs.read_text(encoding="utf-8") if gs.exists() else ""
+    check("综合解题台已接入人文学科解题", "HumanitiesSolver.solve(original)" in gsk)
+    check("解题台例题含历史/政治/舆图",
+          all(x in gsk for x in ["历史·简答", "政治·简答", "历史地理·舆图"]))
+
     print(f"\n========================================================\n"
           f"结果: {len(PASS)} PASS / {len(FAIL)} FAIL\n"
           f"========================================================")
