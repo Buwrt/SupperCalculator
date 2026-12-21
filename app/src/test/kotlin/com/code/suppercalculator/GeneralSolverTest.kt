@@ -148,7 +148,7 @@ class GeneralSolverTest {
     }
 
     @Test fun `例题清单完整且都能求解`() {
-        assertEquals(16, GeneralSolver.examples.size)
+        assertEquals(21, GeneralSolver.examples.size)
         GeneralSolver.examples.forEach { (label, text) ->
             val g = GeneralSolver.solve(text)
             assertNotNull("例题「$label」未能求解：$text", g)

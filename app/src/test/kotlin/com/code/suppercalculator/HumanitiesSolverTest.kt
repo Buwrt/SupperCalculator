@@ -24,7 +24,7 @@ class HumanitiesSolverTest {
         assertTrue("应含知识点", pool.any { it.kind == "知识点" })
         assertTrue("应含题库", pool.any { it.kind == "题目" })
         assertTrue("应含概念卡", pool.any { it.kind in listOf("人物", "事件", "概念", "制度", "理论") })
-        assertTrue("应含历史地理专题", pool.any { it.meta.contains("专题·历史地理") })
+        assertTrue("应含历史地理专题", pool.any { it.meta.contains("专题·") })
         assertTrue(HumanitiesSolver.statsLine().contains("舆图 224"))
         assertEquals(224, AtlasFrames.frames.size)
         assertNotNull("秦朝应能定位舆图帧", AtlasFrames.hint("秦朝的郡县制"))

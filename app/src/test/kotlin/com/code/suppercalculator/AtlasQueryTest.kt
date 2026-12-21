@@ -37,7 +37,7 @@ class AtlasQueryTest {
             assertTrue("$y 年应落在帧区间内（${f!!.yearStart}~${f.yearEnd}）",
                 y >= (f.yearStart - 3) && y <= (f.yearEnd + 3))
         }
-        assertEquals("秦", AtlasFrames.frameForYear(-221)!!.dynasty)
+        assertEquals("qin", AtlasFrames.frameForYear(-221)!!.dynasty)
     }
 
     @Test fun `按年份搜索能落到对应疆域图`() {

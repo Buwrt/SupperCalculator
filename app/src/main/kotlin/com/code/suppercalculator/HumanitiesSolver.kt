@@ -230,8 +230,8 @@ private fun bigrams(s: String): Set<String> {
     // ==================== 二、年份 / 时间线题 ====================
 
     private fun solveYear(t: String): GeneralOutcome? {
-        val asksYear = listOf("哪一年", "发生于", "发生在", "这一年", "什么年份", "何时", "年代")
-            .any { t.contains(it) }
+        val asksYear = listOf("哪一年", "发生于", "发生在", "发生了什么", "发生了", "这一年",
+            "什么年份", "何时", "年代", "哪年", "什么事").any { t.contains(it) }
         if (!asksYear) return null
         val mm = Regex("""(?:公元前|前)?(\d{1,4})\s*年""").find(t) ?: return null
         val y0 = mm.groupValues[1].toIntOrNull() ?: return null
@@ -252,6 +252,13 @@ private fun bigrams(s: String): Set<String> {
                 it.summary, it.significance,
                 if (it.keywords.isNotEmpty()) "关键词：${it.keywords.joinToString("、")}" else "据内置大事年表。")
         }
+        // v2.7.4：把「这个年份发生了什么」也用内置编年/定点史事答出来
+        val yearEvents = AtlasEvents.inRange(y - 1, y + 1).take(8)
+        if (yearEvents.isNotEmpty()) {
+            steps += gs("历史", "当年史事", "年份 → 编年大事 / 定点史事", "$y 年",
+                yearEvents.joinToString("；") { "${it.title}（${it.site}）" }.take(240),
+                "据 App 内置 ${AtlasEvents.count} 条离线史事，可在『舆图』Tab 搜该年份核对。")
+        }
         val frame = AtlasFrames.hintLine(t)
         if (frame.isNotEmpty()) steps += gs("历史地理", "舆图对照", "年份 → 疆域快照", "$y 年", frame, "可拖时间轴到对应年代查看。")
 
@@ -261,8 +268,10 @@ private fun bigrams(s: String): Set<String> {
             title = "时间线 · ${if (y < 0) "前${-y}" else y} 年",
             steps = steps,
             conclusion = if (exact.isNotEmpty())
-                "${if (y < 0) "公元前 ${-y}" else y} 年：$names。${exact.first().significance}"
-            else "内置年表中没有恰好 $y 年，最接近的是：$names。",
+                "${if (y < 0) "公元前 ${-y}" else y} 年：$names。${exact.first().significance}" +
+                    if (yearEvents.isNotEmpty()) "\n当年史事：${yearEvents.take(3).joinToString("；") { it.title }}" else ""
+            else "内置年表中没有恰好 $y 年，最接近的是：$names。" +
+                    if (yearEvents.isNotEmpty()) "\n当年史事：${yearEvents.take(3).joinToString("；") { it.title }}" else "",
             tip = "时间线来自 App 内置 73 条大事年表 + 4072 条教材考点，全部离线。" +
                 if (frame.isNotEmpty()) " $frame" else "",
             questions = list.map { SubAnswer(it.title, "${it.yearLabel} · ${it.summary}",
@@ -309,7 +318,7 @@ private fun bigrams(s: String): Set<String> {
     }
 
     private fun isGeo(it: HumanitiesIndex.Item?): Boolean =
-        it != null && (it.meta.contains("专题·历史地理") || it.kind == "疆域阶段" ||
+        it != null && (it.meta.contains("专题·") || it.kind == "疆域阶段" ||
             it.meta.contains("舆图"))
 
     private fun familyOf(items: List<HumanitiesIndex.Item>, t: String): String {
