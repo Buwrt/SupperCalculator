@@ -190,9 +190,9 @@ object AtlasEvents {
         val s = q.trim().replace("公元前", "前").replace("公元", "")
         if (s.isEmpty()) return emptyList()
         val ym = Regex("""(前)?\\s*(\\d{1,4})""").find(s)
-        if (ym != null && (ym.group(0).length >= 3 || s.length <= 6)) {
-            var y = ym.group(2).toInt()
-            if (ym.group(1) != null) y = -y
+        if (ym != null && (ym.groupValues[0].length >= 3 || s.length <= 6)) {
+            var y = ym.groupValues[2].toInt()
+            if (ym.groupValues[1].isNotEmpty()) y = -y
             return all.sortedBy { kotlin.math.abs(it.year - y) }
                 .filter { kotlin.math.abs(it.year - y) <= 20 }.take(limit)
         }

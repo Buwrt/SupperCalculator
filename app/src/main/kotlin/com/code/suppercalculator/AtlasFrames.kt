@@ -67,8 +67,8 @@ object AtlasFrames {
         if (s.isEmpty()) return emptyList()
         val m = Regex("""(前)?\s*(\d{1,4})""").find(s)
         if (m != null && s.length <= 9) {
-            var y = m.group(2).toInt()
-            if (m.group(1) != null) y = -y
+            var y = m.groupValues[2].toInt()
+            if (m.groupValues[1].isNotEmpty()) y = -y
             val cover = frames.filter { y >= it.yearStart && y <= it.yearEnd }
             if (cover.isNotEmpty()) return cover.take(limit)
             return frames.sortedBy {
