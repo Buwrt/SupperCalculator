@@ -66,9 +66,10 @@ jobs:
           CODE=${PIPESTATUS[0]}
           if [ "$CODE" -ne 0 ]; then
             {
-              grep -nE "(^e: |error:|FAILURE|What went wrong|Execution failed|FAILED|Caused by:|Unresolved reference|None of the following|Could not|Task .* not found)" /tmp/gradle-test.log | head -n 25
+              # 断言消息放最前面：GitHub 只保留前 10 条 failure annotation
               echo "--- junit failures ---"
-              find app/build/test-results -name "*.xml" -type f -exec grep -oE '<failure message="[^"]*"' {} \; 2>/dev/null | head -n 40
+              find app/build/test-results -name "*.xml" -type f -exec grep -oE '<failure message="[^"]*"' {} \; 2>/dev/null | head -n 8
+              grep -nE "(^e: |error:|FAILURE|What went wrong|Execution failed|FAILED|Caused by:|Unresolved reference|None of the following|Could not|Task .* not found)" /tmp/gradle-test.log | head -n 25
               echo "--- tail ---"
               tail -n 18 /tmp/gradle-test.log
             } | head -n 90 | while IFS= read -r l; do echo "::error::$l"; done

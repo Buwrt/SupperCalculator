@@ -137,8 +137,18 @@ object HumanitiesSolver {
         return solveTopic(text)
     }
 
+    /** 历史地理专题册（其余「专题·易混辨析」等属教材增补，不算历史地理） */
+    private val GEO_BOOKS = listOf("专题·编年大事", "专题·定点史事", "专题·历代疆域",
+        "专题·天下名关", "专题·人物行迹", "专题·古今地名", "专题·帝王年号",
+        "专题·政权小传", "专题·史源卷次", "专题·交通走廊")
+
     private fun looksHuman(text: String): Boolean {
         if (SCI_SHAPES.any { text.contains(it) }) return false
+        // 「公元前221年发生了什么」这类年份问法，题干里没有任何朝代/制度词，
+        // 必须单独放行，否则会被下面的锚点与提示词门槛全部挡掉。
+        if (Regex("""(?:公元前|前)?\d{1,4}\s*年""").containsMatchIn(text) &&
+            listOf("发生了", "哪一年", "哪年", "何时", "什么年份", "这一年", "年代")
+                .any { text.contains(it) }) return true
         if (anchors(text).isNotEmpty()) return true
         if (AtlasFrames.hint(text) != null && HUM_HINT_WORDS.any { text.contains(it) }) return true
         return HUM_HINT_WORDS.count { text.contains(it) } >= 2
@@ -318,7 +328,7 @@ private fun bigrams(s: String): Set<String> {
     }
 
     private fun isGeo(it: HumanitiesIndex.Item?): Boolean =
-        it != null && (it.meta.contains("专题·") || it.kind == "疆域阶段" ||
+        it != null && (GEO_BOOKS.any { b -> it.meta.contains(b) } || it.kind == "疆域阶段" ||
             it.meta.contains("舆图"))
 
     private fun familyOf(items: List<HumanitiesIndex.Item>, t: String): String {
