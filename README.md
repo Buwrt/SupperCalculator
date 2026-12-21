@@ -1,7 +1,32 @@
-# 超级计算器 v2.7.2 · AB 融合离线舆图版（标准源根治白屏）
+# 超级计算器 v2.7.3 · AB 融合离线舆图版（原生图片根治白屏）
 
 > 本包是在 **v2.6.6** 基础上做的「A + B」融合，前 5 个 Tab 与人文页样式**一字未改**。
 
+
+## v2.7.3 为什么把 WebView 整个删掉
+
+v2.7.2 的容器层自检日志显示：`pageReady=true`、`blocked=0`、`jsError=无`、
+`render=已渲染 225 幅快照 · 政权形状 35`，`atlas/index.html 可打开: true`，
+懒加载脚本也全部 `HIT` 命中本地文件。**数据、脚本、DOM、渲染逻辑全是对的，
+屏幕却仍是一片羊皮纸底色** —— 这排除了「资源没加载」，把问题锁定在
+Android WebView 的布局 / 尺寸 / 可视性层（`100dvh` 栅格、viewport 缩放、
+SVG viewBox 与容器错位、深色模式反色等）。继续调容器只是在赌下一次。
+
+**根治**：不在手机上跑网页了。构建期用 Chromium 把 224 幅疆域逐朝画成 WebP，
+随 APK 放进 `assets/atlas_img/`；手机端删掉 `WebView` / `WebViewAssetLoader` /
+`androidx.webkit`，改用 Compose `Image` + `BitmapFactory` 直接显示本地位图。
+显示一张本地图片和显示 App 图标是同一条代码路径 —— **零 WebView、零 JS 引擎、
+零 origin 概念、零 INTERNET 权限**，系统层面不可能再白屏。
+
+保留：时间轴拖动切朝、上一幅/下一幅、双指缩放、每幅朝代与说明文字。
+失去：点城池弹沿革卡、hover 高亮、Ghost Boundary 动画等网页交互；其文字内容
+（549 编年大事、880 定点史事、291 古今地名、184 人物等 2704 条）仍在人文库 4072 条里，
+按教材逐章可查。图片是上游数据的演绎作品，GPL-3.0 署名见 `ATTRIBUTION.md`。
+
+CI 门禁改为 `tools/verify_offline_images.py`：逐幅校验 WebP 文件头、体积、
+`index.json` 索引一致性、年份有序、零 WebView 残留与 Manifest 零权限。
+
+---
 
 ## v2.7.2 为什么又改了一次
 

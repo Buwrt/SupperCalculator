@@ -14,8 +14,8 @@ android {
         applicationId = "com.code.suppercalculator"
         minSdk = 26          // Android 8.0，与 README 安装说明一致
         targetSdk = 35
-        versionCode = 22
-        versionName = "2.7.2"
+        versionCode = 23
+        versionName = "2.7.3"
     }
 
     buildTypes {
@@ -53,8 +53,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
-    // WebViewAssetLoader：把离线舆图挂到标准 https 虚拟源，绕开 file:// 的 opaque origin
-    implementation("androidx.webkit:webkit:1.12.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 

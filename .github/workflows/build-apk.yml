@@ -51,10 +51,10 @@ jobs:
 
       # 「确确实实离线」门禁：assets 里出现任何一个外部 URL / 域名 / 网络调用都直接失败，
       # 不让它走到打包那一步。与 AndroidManifest 零权限、WebView 白名单共三层保证。
-      - name: Verify offline atlas bundle
+      - name: Verify offline atlas images
         shell: bash
         run: |
-          python3 tools/verify_offline_atlas.py
+          python3 tools/verify_offline_images.py
           python3 tools/verify_catalog.py
 
       # 失败时把 Gradle 关键错误回显为 annotations，便于在不下载日志包的情况下定位问题
@@ -105,7 +105,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.7.2-apk
+          name: SupperCalculator-v2.7.3-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -138,9 +138,11 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.7.2 · 离线历史舆图（标准源根治白屏）+ 全学段教材速查
+            ## 超级计算器 v2.7.3 · 离线历史舆图（原生图片根治白屏）+ 全学段教材速查
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.7.3（原生图片根治）**：舆图页彻底删除 WebView / WebViewAssetLoader / androidx.webkit。前三次白屏的容器层调试日志显示 `pageReady=true`、`jsError=无`、`已渲染 225 幅快照 · 政权形状 35 · 拦截 0 次`，数据、脚本、DOM 全部正常却看不见 —— 问题在 WebView 的布局/尺寸/可视性。本版改为**构建期烤图 + 原生 Image**：224 幅疆域在 Chromium 中逐朝画成 WebP 随 APK 内置，手机端用 Compose `Image` + `BitmapFactory` 显示本地位图，配时间轴 Slider、上一幅/下一幅、双指缩放与朝代说明。显示本地位图与显示 App 图标走同一代码路径，零 WebView、零 JS 引擎、零 origin 概念、零 INTERNET 权限，系统层面不再有白屏可能。
 
             **v2.7.2（标准源根治）**：舆图页不再使用 `file:///android_asset/`。Android WebView 的 file:// 是 opaque origin、AssetManager 不认 query string、且限制 file→file 子资源，v2.7.0/v2.7.1 两次白屏均源于此（同一份页面在 Chromium 中实测 225 幅快照与全部控件正常渲染）。现改用 Android 官方 `WebViewAssetLoader`，页面跑在 `https://appassets.androidplatform.net/assets/atlas/index.html` 虚拟标准源，所有请求由 `AssetsPathHandler` 映射到 APK 内 assets，语义与真实 Web 完全一致；同时补 `setUseWideViewPort(true)` 让 100dvh 栅格按真机宽度排版，并把 WebView 控制台错误回显到页顶状态条。
 
@@ -148,7 +150,7 @@ jobs:
 
             **v2.7.0（AB 融合）**：新增第 6 个 Tab「舆图」—— 内嵌离线交互历史地图，覆盖战国至现代 18 个时期、224 幅疆域快照、549 条编年大事与 880 条定点史事；人文库补入 **2704 条历史地理事实**（编年、定点史事、疆域阶段、20 名关、184 人物、200 古今地名、351 年号、124 政权、正史卷次、交通走廊），全库共 **4072 条**，按 48 册教材/专题逐章可查。前 5 个 Tab 与人文页样式一字未改。
 
-            **离线保证**：Manifest 零 uses-permission（无 INTERNET）；Manifest 零 INTERNET 权限（系统层硬约束）+ shouldInterceptRequest 严格域名白名单 + 所有资源经 AssetLoader 取自 APK 内置 assets，外部请求一律拦截且页顶实时计数；assets 内所有外部字体、统计、反馈、深链已在构建期剔除，`tools/verify_offline_atlas.py` 作为 CI 门禁逐文件复检（39 项全通过才打包）。CHGIS 派生的郡州府边界按条款**未收录**。
+            **离线保证**：Manifest 零 uses-permission（无 INTERNET）；Manifest 零 INTERNET 权限（系统层硬约束）+ 舆图资源全部为 APK 内置 WebP 位图 + 无 WebView / 无 JS 引擎 / 无网络请求通道；CI 由 `tools/verify_offline_images.py` 逐幅复检文件头、体积、索引与零 WebView 残留；assets 内所有外部字体、统计、反馈、深链已在构建期剔除，`tools/verify_offline_images.py` 作为 CI 门禁逐幅复检（门禁全通过才打包）。CHGIS 派生的郡州府边界按条款**未收录**。
 
             舆图基于「江山时序 Jiangshan Atlas」(DeanChensj/jiangshan-map, GPL-3.0)，本作品同样遵循 GPL-3.0；署名详见 ATTRIBUTION.md。
 

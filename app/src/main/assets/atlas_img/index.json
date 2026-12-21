@@ -1,0 +1,2022 @@
+{
+  "version": 1,
+  "count": 224,
+  "items": [
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_a",
+      "caption": "战国初期（前403—前331年 · 三家分晋、田氏代齐与魏霸中原）",
+      "file": "000_s_zhanguo_a.webp",
+      "exact": true,
+      "shapes": 35
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_a2",
+      "caption": "战国中期之初（前330 — 前317 · 雕阴之战秦尽取河西与五国相王）",
+      "file": "001_s_zhanguo_a2.webp",
+      "exact": true,
+      "shapes": 36
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_b0",
+      "caption": "战国中期前叶（前316 — 前307 · 秦灭巴蜀与丹阳之战取汉中）",
+      "file": "002_s_zhanguo_b0.webp",
+      "exact": true,
+      "shapes": 36
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_b1",
+      "caption": "战国中期（前306 — 前301 · 楚怀王灭越与胡服骑射）",
+      "file": "003_s_zhanguo_b1.webp",
+      "exact": true,
+      "shapes": 35
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_b",
+      "caption": "战国中期后叶（前300 — 前297 · 燕将秦开辟燕北五郡与赵略中山）",
+      "file": "004_s_zhanguo_b.webp",
+      "exact": true,
+      "shapes": 35
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_b2",
+      "caption": "战国中后期（前296 — 前279 · 赵灭中山与乐毅破齐）",
+      "file": "005_s_zhanguo_b2.webp",
+      "exact": true,
+      "shapes": 33
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_c",
+      "caption": "战国后期（前260年 · 白起拔郢与长平之战）",
+      "file": "006_s_zhanguo_c.webp",
+      "exact": true,
+      "shapes": 32
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_c2",
+      "caption": "战国晚期（前249年 · 楚考烈王灭鲁与秦灭两周置三川郡）",
+      "file": "007_s_zhanguo_c2.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_c3",
+      "caption": "战国晚期（前247年 · 秦取赵晋阳、置太原郡）",
+      "file": "008_s_zhanguo_c3.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_d",
+      "caption": "秦王政亲政前夕（前242年 · 灭周置三川、东郡与六国合纵终结）",
+      "file": "009_s_zhanguo_d.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e1",
+      "caption": "秦王扫六合 · 首灭韩国（前230年 · 内史腾俘韩王安，置颍川郡）",
+      "file": "010_s_zhanguo_e1.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e2",
+      "caption": "秦王扫六合 · 攻克邯郸灭赵（前228年 · 王翦破赵，公子嘉奔代）",
+      "file": "011_s_zhanguo_e2.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e3",
+      "caption": "秦王扫六合 · 易水破燕拔蓟城（前226年 · 燕王喜东保辽东）",
+      "file": "012_s_zhanguo_e3.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e4",
+      "caption": "秦王扫六合 · 水灌大梁灭魏（前225年 · 三晋尽入于秦）",
+      "file": "013_s_zhanguo_e4.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e5",
+      "caption": "秦王扫六合 · 王翦灭楚（前223年 · 燕代尚存）",
+      "file": "014_s_zhanguo_e5.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": -403,
+      "dynasty": "zhanguo",
+      "snap": "s_zhanguo_e6",
+      "caption": "秦王扫六合 · 灭燕与代，唯余齐国（前222年）",
+      "file": "015_s_zhanguo_e6.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin_a",
+      "caption": "前 221 — 前 215 · 秦灭六国初年：北未收河套，南未平百越",
+      "file": "016_s_qin_a.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin_b",
+      "caption": "前 215 — 前 214 · 蒙恬北击匈奴：收复河套设九原郡，修筑长城",
+      "file": "017_s_qin_b.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin",
+      "caption": "前 214 — 前 210 · 秦平百越与大一统鼎盛：设桂林、象、南海三郡，北筑万里长城",
+      "file": "018_s_qin.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin_c",
+      "caption": "前 209 — 前 208 · 大泽乡起义与六国复立：陈胜建张楚，楚、赵、燕、齐复国反秦，秦廷退守关中河洛与巴蜀岭南",
+      "file": "019_s_qin_c.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin_d",
+      "caption": "前 207 · 巨鹿之战与赵佗据南海：项羽巨鹿破秦主力，南海尉赵佗绝秦道聚兵自守",
+      "file": "020_s_qin_d.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": -214,
+      "dynasty": "qin",
+      "snap": "s_qin_chuhan",
+      "caption": "前 206 — 前 202 · 秦亡与楚汉相争：陈胜起义后赵、燕、齐复国，项羽分封十八诸侯，秦将赵佗据岭南立南越、无诸复立闽越，刘邦还定三秦与项羽争霸",
+      "file": "021_s_qin_chuhan.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_a",
+      "caption": "前 202 — 前 174 · 汉初：郡国并行，匈奴据河套、月氏居河西，南越自立",
+      "file": "022_s_xihan_a.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_a2",
+      "caption": "前 174 — 前 127 · 匈奴破月氏据河西：汉初文景之治，匈奴控河套与河西走廊",
+      "file": "023_s_xihan_a2.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b1",
+      "caption": "前 127 — 前 121 · 武帝北击匈奴：卫青收复河套，置朔方、五原郡",
+      "file": "024_s_xihan_b1.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b2",
+      "caption": "前 121 — 前 111 · 河西之战：霍去病受降浑邪王，开河西走廊设武威、酒泉郡",
+      "file": "025_s_xihan_b2.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b3a",
+      "caption": "前 111 — 前 110 · 平定南越与列河西四郡：设南海、交趾等郡，分置张掖、敦煌郡",
+      "file": "026_s_xihan_b3a.webp",
+      "exact": true,
+      "shapes": 18
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b3b",
+      "caption": "前 110 — 前 109 · 东平闽越与经略琼州：灭闽越迁民江淮，于海南岛置珠崖、儋耳二郡",
+      "file": "027_s_xihan_b3b.webp",
+      "exact": true,
+      "shapes": 17
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b3",
+      "caption": "前 109 — 前 108 · 经营西南夷：滇王降汉，置益州郡赐金印",
+      "file": "028_s_xihan_b3.webp",
+      "exact": true,
+      "shapes": 16
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_b",
+      "caption": "前 108 — 前 60 · 灭卫氏朝鲜：置乐浪、玄菟、真番、临屯四郡",
+      "file": "029_s_xihan_b.webp",
+      "exact": true,
+      "shapes": 16
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_c",
+      "caption": "前 60 — 公元 8 · 设西域都护府：西域三十六国正式纳入版图",
+      "file": "030_s_xihan_c.webp",
+      "exact": true,
+      "shapes": 16
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_d",
+      "caption": "8 — 23 · 王莽代汉建新：托古改制与西域断绝，北疆匈奴复叛，绿林赤眉起兵",
+      "file": "031_s_xihan_d.webp",
+      "exact": true,
+      "shapes": 16
+    },
+    {
+      "year": -100,
+      "dynasty": "xihan",
+      "snap": "s_xihan_e",
+      "caption": "23 — 25 · 绿林赤眉起义与更始政权：绿林军拥立汉宗室刘玄为更始帝入长安，宗室刘秀以大司马徇河北独立发展，赤眉军与陇蜀群雄并起",
+      "file": "032_s_xihan_e.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_a",
+      "caption": "25 — 36 · 光武建武初年：刘秀定都洛阳，隗嚣据陇右、窦融保河西，36 年平蜀灭公孙述",
+      "file": "033_s_donghan_a.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_b0",
+      "caption": "36 — 42 · 光武平蜀后：卢芳降附与交趾二征起兵（40—42）",
+      "file": "034_s_donghan_b0.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_b",
+      "caption": "43 — 48 · 马援南征交趾：平定二征之乱，立铜柱定东汉极南疆界",
+      "file": "035_s_donghan_b.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_b2",
+      "caption": "48 — 73 · 南匈奴内附：匈奴南北分裂，南单于居河套美稷",
+      "file": "036_s_donghan_b2.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_c",
+      "caption": "73 — 91 · 三通西域：窦固取伊吾卢，班超出使西域经略南道",
+      "file": "037_s_donghan_c.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan",
+      "caption": "91 — 107 · 燕然勒石与西域重归：窦宪破北匈奴，班超定西域五十余国任都护",
+      "file": "038_s_donghan.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_107",
+      "caption": "107 — 123 · 永初罢都护：羌乱隔绝陇道，东汉撤西域都护，北匈奴复役属西域诸国",
+      "file": "039_s_donghan_107.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_123",
+      "caption": "123 — 189 · 班勇复通西域：以西域长史屯柳中，降车师、焉耆，此后不复置都护",
+      "file": "040_s_donghan_123.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_d1",
+      "caption": "189—195 年 · 董卓入京与关东诸侯并起",
+      "file": "041_s_donghan_d1.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_d2",
+      "caption": "196—197 年 · 曹操迎献帝迁许：吕布据徐州，袁术据淮南称帝",
+      "file": "042_s_donghan_d2.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_198",
+      "caption": "198—199 年 · 下邳之战：曹操擒吕布尽取徐州，袁术困守淮南，袁绍灭公孙瓒并河北",
+      "file": "043_s_donghan_198.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_d",
+      "caption": "200—207 年 · 官渡之战与曹操统一北方",
+      "file": "044_s_donghan_d.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_e0",
+      "caption": "208—210 年 · 赤壁之战：孙刘破曹与刘备据荆州",
+      "file": "045_s_donghan_e0.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_e1",
+      "caption": "211—213 年 · 潼关之战曹操平定关陇",
+      "file": "046_s_donghan_e1.webp",
+      "exact": true,
+      "shapes": 24
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_e",
+      "caption": "214 年 · 刘备入成都，跨有荆、益二州",
+      "file": "047_s_donghan_e.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_e2",
+      "caption": "215—218 年 · 曹操平汉中与孙刘湘水划界",
+      "file": "048_s_donghan_e2.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 100,
+      "dynasty": "donghan",
+      "snap": "s_donghan_f",
+      "caption": "219—220 年 · 刘备取汉中与吕蒙白衣渡江袭荆州",
+      "file": "049_s_donghan_f.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo_220",
+      "caption": "220 — 221 · 曹丕代汉称帝：曹魏受禅建立，刘备据益州、孙权据荆扬，辽东公孙氏割据",
+      "file": "050_s_sanguo_220.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo_221",
+      "caption": "221 — 228 · 刘备成都称帝建蜀汉：曹魏、蜀汉称帝对峙，孙权据荆扬称吴王，辽东公孙氏割据",
+      "file": "051_s_sanguo_221.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo_a",
+      "caption": "229 — 237 · 三国鼎立定型：孙权称帝建吴并迁都建业，曹魏、蜀汉、孙吴三分天下，辽东公孙氏割据",
+      "file": "052_s_sanguo_a.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo",
+      "caption": "238 — 263 · 司马懿平辽东与三国鼎立：曹魏灭公孙渊收复辽东乐浪，与蜀吴三分天下",
+      "file": "053_s_sanguo.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo_b",
+      "caption": "263 — 265 · 魏灭蜀汉：曹魏兼并巴蜀，与孙吴南北对峙",
+      "file": "054_s_sanguo_b.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 250,
+      "dynasty": "sanguo",
+      "snap": "s_sanguo_c",
+      "caption": "265 — 280 · 西晋代魏：司马炎建晋，与江东孙吴对峙",
+      "file": "055_s_sanguo_c.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 300,
+      "dynasty": "xijin",
+      "snap": "s_xijin_a",
+      "caption": "280 — 304 · 西晋太康一统：灭吴后全国重归一统",
+      "file": "056_s_xijin_a.webp",
+      "exact": true,
+      "shapes": 18
+    },
+    {
+      "year": 300,
+      "dynasty": "xijin",
+      "snap": "s_xijin",
+      "caption": "304 — 306 · 十六国之始：匈奴刘渊在并州起兵建汉赵",
+      "file": "057_s_xijin.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 300,
+      "dynasty": "xijin",
+      "snap": "s_xijin_a2",
+      "caption": "306 — 311 · 八王之乱终局与成汉称帝：李雄在蜀称帝建大成（成汉），刘渊汉赵据并州",
+      "file": "058_s_xijin_a2.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 300,
+      "dynasty": "xijin",
+      "snap": "s_xijin_b",
+      "caption": "311 — 316 · 永嘉之乱：汉赵攻陷洛阳俘怀帝，愍帝于长安即位，316 年长安陷落西晋亡",
+      "file": "059_s_xijin_b.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_317",
+      "caption": "317 — 319 · 东晋初立与汉赵、成汉、前凉、代、前燕并立：司马睿建晋于建康，北方汉赵尚未分裂",
+      "file": "060_s_dongjin_317.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_a0",
+      "caption": "319 — 327 · 东晋初立与两赵并立：司马睿建晋于建康，北方前赵（汉赵）与石勒后赵分据关陇河北",
+      "file": "061_s_dongjin_a0.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_327",
+      "caption": "327 — 329 · 前凉置高昌郡与两赵并立：张骏擒赵贞置高昌郡，北方前赵与后赵仍分据关陇河北",
+      "file": "062_s_dongjin_327.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_a",
+      "caption": "329 — 347 · 后赵统一北方大部：石勒灭前赵尽有中原关陇，与东晋、成汉、前凉、前燕并立",
+      "file": "063_s_dongjin_a.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_a2",
+      "caption": "347 — 350 · 桓温灭成汉：东晋收复巴蜀，北方后赵、前凉、代、前燕并立",
+      "file": "064_s_dongjin_a2.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_350",
+      "caption": "350 — 351 · 冉闵代赵建冉魏：冉闵于邺城灭石鉴建冉魏，后赵残部尚据关陇襄国，与东晋、前凉、代、前燕并立",
+      "file": "065_s_dongjin_350.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_351",
+      "caption": "351 — 352 · 苻健建前秦：苻健据长安称天王建前秦，与中原冉魏、辽东前燕、河西前凉、代北代国并立",
+      "file": "066_s_dongjin_351.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_b",
+      "caption": "352 — 370 · 前燕灭冉魏入据中原：前秦与前燕东西对峙，东晋北伐争衡",
+      "file": "067_s_dongjin_b.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_b2",
+      "caption": "370 — 373 · 前秦灭前燕：苻坚、王猛攻灭前燕尽吞华北，河西前凉与塞北代国尚存",
+      "file": "068_s_dongjin_b2.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_373",
+      "caption": "373 — 376 · 前秦取梁、益：周仲孙退走南中，巴蜀入秦，河西前凉与塞北代国尚存",
+      "file": "069_s_dongjin_373.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_c",
+      "caption": "376 — 384 · 苻坚统一北方：前秦灭前凉、代国尽兼北方，与东晋沿淮水—淝水对峙（383 淝水之战）",
+      "file": "070_s_dongjin_c.webp",
+      "exact": true,
+      "shapes": 17
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_384",
+      "caption": "384 — 385 · 慕容垂建后燕、姚苌建后秦：淝水战后东晋收复荆襄，前秦益州刺史仍守成都，北方再度分裂",
+      "file": "071_s_dongjin_384.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_385",
+      "caption": "385 — 386 · 乞伏国仁建西秦、吕光建后凉：关中后秦与陇西西秦分立，吕光据姑臧建后凉",
+      "file": "072_s_dongjin_385.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_d0",
+      "caption": "386 — 397 · 拓跋珪复代建北魏：北魏据代北崛起，与后燕、后秦、西秦、后凉并立",
+      "file": "073_s_dongjin_d0.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_397",
+      "caption": "397 — 398 · 秃发乌孤建南凉、段业与沮渠蒙逊建北凉：河西裂为南凉与北凉，北魏南下中原",
+      "file": "074_s_dongjin_397.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_d1",
+      "caption": "398 — 399 · 北魏迁都平城称帝：拓跋珪入据中原迁都平城，后燕截为南北两部，河西南凉、北凉并立",
+      "file": "075_s_dongjin_d1.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_399",
+      "caption": "399 — 404 · 慕容德据广固建南燕：南燕割据青齐兖，与北魏、后秦、西秦、南凉、北凉、后燕并立",
+      "file": "076_s_dongjin_399.webp",
+      "exact": true,
+      "shapes": 24
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_404",
+      "caption": "404 — 407 · 刘裕平桓玄与谯纵建谯蜀：刘裕起兵复晋，谯纵据巴蜀建谯蜀",
+      "file": "077_s_dongjin_404.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_d",
+      "caption": "407 — 410 · 赫连勃勃建胡夏、冯跋建北燕：胡夏据朔方、北燕代后燕，与北魏、后秦、西秦、南燕、南凉、北凉、谯蜀并立",
+      "file": "078_s_dongjin_d.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_410",
+      "caption": "410 — 413 · 刘裕北伐灭南燕：攻克广固收复山东青齐，巴蜀谯蜀尚存",
+      "file": "079_s_dongjin_410.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_e",
+      "caption": "413 — 417 · 朱龄石平谯蜀收复巴蜀：东晋尽复四川，北方北魏、后秦、西秦、胡夏、北燕、北凉并立",
+      "file": "080_s_dongjin_e.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 383,
+      "dynasty": "dongjin",
+      "snap": "s_dongjin_f",
+      "caption": "417 — 420 · 刘裕北伐灭后秦：收复洛阳、长安，东晋疆域北抵黄河",
+      "file": "081_s_dongjin_f.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_0",
+      "caption": "420 — 427 · 刘裕代晋建宋：南朝刘宋立国，北方北魏、胡夏、西秦、北燕、北凉并立",
+      "file": "082_s_nanbei_0.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_427",
+      "caption": "427 — 431 · 北魏攻克统万城并取关中河南：胡夏退保陇东，与北魏、刘宋、西秦、北燕、北凉并立",
+      "file": "083_s_nanbei_427.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_0b",
+      "caption": "431 — 436 · 西秦与胡夏相继败亡：北魏尽取关中陇右，与刘宋、北燕、北凉并立",
+      "file": "084_s_nanbei_0b.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_0c",
+      "caption": "436 — 439 · 北魏灭北燕：辽西并入北魏，唯余河西北凉",
+      "file": "085_s_nanbei_0c.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_a",
+      "caption": "439 — 469 · 北魏统一北方，与刘宋隔黄河对峙（元嘉北伐与饮马长江）",
+      "file": "086_s_nanbei_a.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_a2",
+      "caption": "469 — 479 · 北魏攻取淮北四州：慕容白曜克青齐，刘宋北界自黄河退至淮水",
+      "file": "087_s_nanbei_a2.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_b",
+      "caption": "479 — 502 · 北魏 / 南齐",
+      "file": "088_s_nanbei_b.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_c",
+      "caption": "502 — 534 · 北魏 / 梁",
+      "file": "089_s_nanbei_c.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_d",
+      "caption": "534 — 550 · 东魏 / 西魏 / 梁",
+      "file": "090_s_nanbei_d.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_d1",
+      "caption": "550 — 553 · 高洋代东魏建北齐与侯景之乱：北齐、西魏与萧梁鼎立，巴蜀尚属萧梁",
+      "file": "091_s_nanbei_d1.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_d2",
+      "caption": "553 — 554 · 西魏尉迟迥平蜀：巴蜀汉中并入西魏，梁元帝萧绎都江陵",
+      "file": "092_s_nanbei_d2.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_d3",
+      "caption": "554 — 557 · 西魏于谨克江陵立萧詧为西梁主，北齐南拓江淮",
+      "file": "093_s_nanbei_d3.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_e",
+      "caption": "557 — 573 · 北齐 / 北周 / 陈（陈初划江而守）",
+      "file": "094_s_nanbei_e.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_e2",
+      "caption": "573 — 577 · 陈宣帝太建北伐：吴明彻大破北齐军尽复淮南，陈疆北抵淮水",
+      "file": "095_s_nanbei_e2.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 500,
+      "dynasty": "nanbei",
+      "snap": "s_nanbei_f",
+      "caption": "577 — 581 · 北周灭北齐：周武帝宇文邕统一北方，与江南陈朝南北对峙",
+      "file": "096_s_nanbei_f.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 605,
+      "dynasty": "sui",
+      "snap": "s_sui_a",
+      "caption": "581 — 587 · 隋初南北对峙：杨坚代周建隋，江陵西梁存续，与江南陈朝隔江并立",
+      "file": "097_s_sui_a.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 605,
+      "dynasty": "sui",
+      "snap": "s_sui_a2",
+      "caption": "587 — 589 · 隋文帝废西梁并入隋境，大军临江蓄势灭陈",
+      "file": "098_s_sui_a2.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 605,
+      "dynasty": "sui",
+      "snap": "s_sui",
+      "caption": "589 — 609 · 隋灭陈一统全国：结束三百年分裂，开凿南北大运河",
+      "file": "099_s_sui.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 605,
+      "dynasty": "sui",
+      "snap": "s_sui_c",
+      "caption": "609 — 616 · 隋炀帝西巡开边：破吐谷浑，置西海、河源、鄯善、且末四郡",
+      "file": "100_s_sui_c.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 605,
+      "dynasty": "sui",
+      "snap": "s_sui_d",
+      "caption": "617—618 年 · 隋末群雄并起：李渊入关中，瓦岗围洛阳",
+      "file": "101_s_sui_d.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_0",
+      "caption": "618—621 年 · 武德建唐与统一战争初期",
+      "file": "102_s_tang_0.webp",
+      "exact": true,
+      "shapes": 32
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_0b",
+      "caption": "621—624 年 · 虎牢决战与河北、江淮再乱",
+      "file": "103_s_tang_0b.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a0",
+      "caption": "624—630 年 · 平定江淮与武德一统",
+      "file": "104_s_tang_a0.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a1",
+      "caption": "630 — 634 · 李靖灭东突厥：尊太宗为“天可汗”，囊括阴山漠南并置羁縻府州",
+      "file": "105_s_tang_a1.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a1b",
+      "caption": "635 — 639 · 李靖平吐谷浑：六总管远征青海，慕容顺归降、册封诺曷钵为河源郡王",
+      "file": "106_s_tang_a1b.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a2",
+      "caption": "640 — 647 · 侯君集平高昌与薛延陀之役：置西州与初设安西都护府（治交河城）",
+      "file": "107_s_tang_a2.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a2b",
+      "caption": "648 — 656 · 阿史那社尔平龟兹置安西四镇与王玄策破中天竺：西域尽入安西都护府，天竺震动",
+      "file": "108_s_tang_a2b.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a3",
+      "caption": "657 — 662 · 苏定方灭西突厥：置昆陵、濛池都护府，唐朝西疆极于咸海",
+      "file": "109_s_tang_a3.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a3b",
+      "caption": "663 — 668 · 吐蕃并吞吐谷浑：禄东赞攻灭吐谷浑，诺曷钵率残部内附凉州，青海高原入吐蕃",
+      "file": "110_s_tang_a3b.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a4",
+      "caption": "668 — 670 · 李勣灭高句丽：于平壤置安东都护府，盛唐六大都护府极盛疆域",
+      "file": "111_s_tang_a4.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a4b",
+      "caption": "670 — 676 · 吐蕃陷安西四镇：大非川兵败，唐罢龟兹、于阗、焉耆、疏勒四镇，安西都护府退治西州",
+      "file": "112_s_tang_a4b.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a6",
+      "caption": "676 — 679 · 安东内迁辽东：安东都护府移驻辽东故城，安西四镇仍陷吐蕃",
+      "file": "113_s_tang_a6.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a",
+      "caption": "679 — 686 · 裴行俭复四镇：碎叶代焉耆为四镇之一，调露元年设安南都护府",
+      "file": "114_s_tang_a.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a7",
+      "caption": "686 — 690 · 武后拔四镇：垂拱二年弃龟兹、于阗、疏勒、碎叶四镇，四镇复陷吐蕃",
+      "file": "115_s_tang_a7.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_wz0",
+      "caption": "690 — 692 · 武周改制：武则天改唐为周定都神都洛阳，安西四镇仍陷吐蕃",
+      "file": "116_s_tang_wz0.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_wz1",
+      "caption": "692 — 698 · 王孝杰复四镇：大破吐蕃收复龟兹等四镇，安西都护府还治龟兹",
+      "file": "117_s_tang_wz1.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_wz1b",
+      "caption": "698 — 702 · 大祚荣立震国：粟末靺鞨据东牟山自立，武周东北退守辽东",
+      "file": "118_s_tang_wz1b.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_wz2",
+      "caption": "702 — 705 · 武周设北庭：武则天于庭州置北庭都护府，与安西都护府分辖天山南北",
+      "file": "119_s_tang_wz2.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a5z",
+      "caption": "705 — 713 · 神龙复唐：中宗复唐国号，震国大祚荣尚未受唐册封",
+      "file": "120_s_tang_a5z.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a5y",
+      "caption": "713 — 726 · 开元盛世：玄宗册封大祚荣为渤海郡王，洱海六诏未合",
+      "file": "121_s_tang_a5y.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_726",
+      "caption": "726 — 738 · 开元盛世：置黑水都督府领黑水靺鞨，洱海六诏未合",
+      "file": "122_s_tang_726.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_a5",
+      "caption": "738 — 755 · 南诏统一六诏：皮逻阁受封云南王，玄宗册封大祚荣为渤海郡王",
+      "file": "123_s_tang_a5.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_b0a",
+      "caption": "755 — 757 · 安史之乱爆发：安禄山据河北、河南称帝大燕，两京相继陷落，玄宗幸蜀、肃宗灵武即位",
+      "file": "124_s_tang_b0a.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_b0b",
+      "caption": "757 — 763 · 两京光复与史思明再起：郭子仪借回纥兵收复长安、洛阳，史思明据河北再叛并一度复陷洛阳",
+      "file": "125_s_tang_b0b.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_b0",
+      "caption": "763 — 764 · 安史之乱平定：史朝义败亡，降将田承嗣、李怀仙、李宝臣分领魏博、幽州、成德，藩镇割据肇端",
+      "file": "126_s_tang_b0.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_b1",
+      "caption": "764 — 790 · 吐蕃陷河陇与孤悬西域：凉州失守河西走廊被截断，安西、北庭孤悬绝域坚守",
+      "file": "127_s_tang_b1.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_b",
+      "caption": "790 — 840 · 河西与西域失陷：沙州、北庭相继陷落，陇右河西尽入吐蕃",
+      "file": "128_s_tang_b.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_840",
+      "caption": "840 — 848 · 回鹘汗国崩溃：黠戛斯破回鹘牙帐据漠北，回鹘诸部西迁南下，唐会昌年间破乌介可汗",
+      "file": "129_s_tang_840.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_c",
+      "caption": "848 — 880 · 张议潮归义军收复河西：沙州起义驱逐吐蕃，收复瓜沙等十一州归唐",
+      "file": "130_s_tang_c.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_d1",
+      "caption": "881 — 884 · 黄巢攻入长安称帝大齐：黄巢大军渡江破洛阳、入长安建国号大齐，唐僖宗奔蜀，李克用等会诸镇收复长安",
+      "file": "131_s_tang_d1.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 741,
+      "dynasty": "tang",
+      "snap": "s_tang_d2",
+      "caption": "885 — 907 · 唐末藩镇彻底裂解：朱温据宣武河南、李克用据河东、王建据西川、杨行密据淮南、钱镠据两浙，唐室仅存关中一隅",
+      "file": "132_s_tang_d2.webp",
+      "exact": true,
+      "shapes": 40
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_a",
+      "caption": "907 — 923 · 后梁：朱温代唐，与河东李氏晋国（含燕云）争衡，十国分立",
+      "file": "133_s_wudai_a.webp",
+      "exact": true,
+      "shapes": 45
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_b1",
+      "caption": "923 — 925 · 后唐灭后梁：李存勖定都洛阳统一北方，前蜀、渤海尚存",
+      "file": "134_s_wudai_b1.webp",
+      "exact": true,
+      "shapes": 44
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_b",
+      "caption": "925 — 934 · 后唐灭前蜀：巴蜀并入后唐版图；926 年契丹灭渤海国",
+      "file": "135_s_wudai_b.webp",
+      "exact": true,
+      "shapes": 42
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_b2",
+      "caption": "934 — 936 · 后蜀自立：孟知祥在成都称帝建后蜀，燕云仍属后唐",
+      "file": "136_s_wudai_b2.webp",
+      "exact": true,
+      "shapes": 43
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_c0",
+      "caption": "936 — 937 · 石敬瑭建后晋：割燕云十六州予契丹，江淮尚为杨吴",
+      "file": "137_s_wudai_c0.webp",
+      "exact": true,
+      "shapes": 43
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_c",
+      "caption": "937 — 945 · 李昪代吴建南唐：北方后晋与契丹并立，南方南唐、闽、吴越争衡",
+      "file": "138_s_wudai_c.webp",
+      "exact": true,
+      "shapes": 43
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_c2",
+      "caption": "945 — 947 · 南唐灭闽：南唐攻灭闽国，与吴越瓜分福建之地",
+      "file": "139_s_wudai_c2.webp",
+      "exact": true,
+      "shapes": 42
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_d",
+      "caption": "947 — 951 · 后汉：契丹改国号辽，刘知远建后汉，闽入南唐与吴越",
+      "file": "140_s_wudai_d.webp",
+      "exact": true,
+      "shapes": 43
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_e",
+      "caption": "951 — 955 · 后周太祖与世宗初期：郭威建周，北汉据太原依附辽国，南唐仍据江北淮南",
+      "file": "141_s_wudai_e.webp",
+      "exact": true,
+      "shapes": 44
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_955",
+      "caption": "955 — 958 · 周世宗西取秦凤、南征淮南：后蜀失秦、凤、阶、成四州，后周三征南唐",
+      "file": "142_s_wudai_955.webp",
+      "exact": true,
+      "shapes": 44
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_e1",
+      "caption": "958 — 959 · 周世宗平淮南：南唐献江北淮南十四州，后周与南唐以长江为界",
+      "file": "143_s_wudai_e1.webp",
+      "exact": true,
+      "shapes": 44
+    },
+    {
+      "year": 950,
+      "dynasty": "wudai",
+      "snap": "s_wudai_e2",
+      "caption": "959 — 960 · 周世宗北伐幽燕：收复瀛、莫、易三州与瓦桥三关",
+      "file": "144_s_wudai_e2.webp",
+      "exact": true,
+      "shapes": 44
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a0",
+      "caption": "960 — 963 · 北宋立国初年：陈桥兵变建宋，南方诸国与北汉尚未平定",
+      "file": "145_s_beisong_a0.webp",
+      "exact": true,
+      "shapes": 38
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a",
+      "caption": "963 — 965 · 平定荆湖：宋军假途灭虢平荆南与湖南",
+      "file": "146_s_beisong_a.webp",
+      "exact": true,
+      "shapes": 35
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a2",
+      "caption": "965 — 971 · 宋灭后蜀：王全斌平蜀，巴蜀并入北宋版图",
+      "file": "147_s_beisong_a2.webp",
+      "exact": true,
+      "shapes": 34
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a3",
+      "caption": "971 — 975 · 宋灭南汉：潘美平岭南，两广并入北宋版图",
+      "file": "148_s_beisong_a3.webp",
+      "exact": true,
+      "shapes": 33
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a4",
+      "caption": "975 — 978 · 宋灭南唐：曹彬克金陵，江南并入北宋版图",
+      "file": "149_s_beisong_a4.webp",
+      "exact": true,
+      "shapes": 32
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_a5",
+      "caption": "978 — 979 · 吴越纳土：钱俶与陈洪进纳土归宋，唯余河东北汉",
+      "file": "150_s_beisong_a5.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_b0",
+      "caption": "979 — 1038 · 宋辽并立：宋太宗灭北汉结束五代十国，澶渊之盟定宋辽边界",
+      "file": "151_s_beisong_b0.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_b",
+      "caption": "1038 — 1071 · 宋、辽、西夏三足并立：1038 年李元昊称帝建大夏",
+      "file": "152_s_beisong_b.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_b1",
+      "caption": "1072 — 1103 · 王韶熙河开边：收复熙、河、洮、岷、叠、宕六州，新置熙河路",
+      "file": "153_s_beisong_b1.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_b2",
+      "caption": "1104 — 1114 · 河湟开边：王厚、童贯收复青唐吐蕃故地，置西宁州与陇右都护府",
+      "file": "154_s_beisong_b2.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_c",
+      "caption": "1115 — 1125 · 女真崛起：完颜阿骨打建金，攻克辽上京、东京与辽东",
+      "file": "155_s_beisong_c.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1100,
+      "dynasty": "beisong",
+      "snap": "s_beisong_d",
+      "caption": "1125 — 1127 · 金灭辽：金军尽占北方，耶律大石西迁建西辽",
+      "file": "156_s_beisong_d.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_1127",
+      "caption": "1127 — 1134 · 宋室南渡与金据襄阳六郡：康王赵构南渡称帝，金与伪齐南据襄阳、随、郢、唐、邓、信阳，逼近荆鄂",
+      "file": "157_s_nansong_1127.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_a0",
+      "caption": "1134 — 1141 · 岳飞收复襄阳六郡与北伐中原：南宋收复襄阳、随、郢、唐、邓、信阳，前线推进至商州、郾城一线",
+      "file": "158_s_nansong_a0.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_a",
+      "caption": "1141 — 1206 · 绍兴和议定界：宋金东以淮水、西以大散关为界，南北对峙",
+      "file": "159_s_nansong_a.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_b0",
+      "caption": "1206 — 1215 · 大蒙古国崛起：铁木真统一漠北诸部称成吉思汗",
+      "file": "160_s_nansong_b0.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_c",
+      "caption": "1215 — 1227 · 蒙古吞并金国北方：1215 攻陷金中都，金迁都汴京，黄河以北与辽东入蒙古；1218 灭西辽",
+      "file": "161_s_nansong_c.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_d",
+      "caption": "1227 — 1234 · 蒙古灭西夏：西夏并入蒙古，金朝孤守河南蔡州",
+      "file": "162_s_nansong_d.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_e0",
+      "caption": "1234 — 1247 · 宋蒙联军灭金：金亡于蔡州，宋蒙直接对峙；吐蕃诸部尚未归附",
+      "file": "163_s_nansong_e0.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_e",
+      "caption": "1247 — 1253 · 凉州会盟吐蕃归附：萨迦班智达与阔端定盟，吐蕃正式归附大蒙古国",
+      "file": "164_s_nansong_e.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_b",
+      "caption": "1253 — 1259 · 忽必烈灭大理：蒙古跨金沙江平大理，对南宋形成三面包围",
+      "file": "165_s_nansong_b.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_1259",
+      "caption": "1259 — 1271 · 蒙哥入蜀与钓鱼城之战：蒙古据成都、汉中与川西北，南宋凭重庆、合州、夔州诸山城固守川东",
+      "file": "166_s_nansong_1259.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_f",
+      "caption": "1271 — 1276 · 忽必烈建国号大元：大蒙古国改称元，襄阳陷落后元军渡江逼近临安",
+      "file": "167_s_nansong_f.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1200,
+      "dynasty": "nansong",
+      "snap": "s_nansong_g",
+      "caption": "1276 — 1279 · 临安陷落与闽广行朝：元军入临安，宋室退保福州、广州至崖山",
+      "file": "168_s_nansong_g.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_a",
+      "caption": "1279 — 1287 · 崖山灭宋与元初创制：灭南宋统一全国，置总制院统辖吐蕃军政",
+      "file": "169_s_yuan_a.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan",
+      "caption": "1288 — 1335 · 大元大一统：1288 年改总制院为宣政院，西藏正式纳入中央宣政院直辖",
+      "file": "170_s_yuan.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_1335",
+      "caption": "1335 — 1351 · 元朝后期：伊利汗国解体、日本入南北朝，元廷权臣更迭、黄河屡决",
+      "file": "171_s_yuan_1335.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_1351",
+      "caption": "1351—1356 年 · 红巾初起：刘福通颍州举义与徐寿辉建天完",
+      "file": "172_s_yuan_1351.webp",
+      "exact": true,
+      "shapes": 23
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_b",
+      "caption": "1356—1363 年 · 群雄逐鹿：朱元璋克集庆、张士诚据平江",
+      "file": "173_s_yuan_b.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_c",
+      "caption": "1363—1366 年 · 鄱阳湖决战后朱元璋兼并陈友谅",
+      "file": "174_s_yuan_c.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1300,
+      "dynasty": "yuan",
+      "snap": "s_yuan_1367",
+      "caption": "1367 年 · 朱元璋灭张士诚、降方国珍：尽有江浙，誓师北伐",
+      "file": "175_s_yuan_1367.webp",
+      "exact": true,
+      "shapes": 24
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_0a",
+      "caption": "1368—1369 年 · 朱元璋建明与徐达北伐克大都",
+      "file": "176_s_ming_0a.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_0b",
+      "caption": "1369—1371 年 · 徐达克定晋陕与北元南北对峙",
+      "file": "177_s_ming_0b.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_0c",
+      "caption": "1371—1382 年 · 平定四川明夏与经营西番",
+      "file": "178_s_ming_0c.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_0d",
+      "caption": "1382—1388 年 · 平定云南与北征金山前夕",
+      "file": "179_s_ming_0d.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_a0",
+      "caption": "1388—1407 年 · 洪武一统版图与北元（鞑靼 · 瓦剌）并立",
+      "file": "180_s_ming_a0.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_a",
+      "caption": "1407—1409 年 · 平安南设交趾布政使司",
+      "file": "181_s_ming_a.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_1409",
+      "caption": "1409—1427 年 · 设奴儿干都司（永乐极盛疆域）",
+      "file": "182_s_ming_1409.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_a2",
+      "caption": "1427—1449 年 · 仁宣之治与罢交趾布政使司",
+      "file": "183_s_ming_a2.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_b0",
+      "caption": "1449 — 1513 · 土木堡之变后：九边防线成形，哈密卫仍为关西七卫之首；奴儿干都司久已停罢，东北退守辽东边墙",
+      "file": "184_s_ming_b0.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_b",
+      "caption": "1513 — 1616 · 吐鲁番据哈密，关西诸卫内迁，北边收缩至长城、辽东",
+      "file": "185_s_ming_b.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_1616",
+      "caption": "1616 — 1621 · 后金兴起辽东：努尔哈赤称汗建后金，萨尔浒之战重创明军，明尚守辽阳、沈阳",
+      "file": "186_s_ming_1616.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_c0",
+      "caption": "1621 — 1636 · 沈辽之战后：后金攻克沈阳、辽阳并迁都，明朝退守关宁锦防线",
+      "file": "187_s_ming_c0.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_c",
+      "caption": "1636 — 1643 · 皇太极改国号大清：清并漠南蒙古频入塞，中原流民起义烽起",
+      "file": "188_s_ming_c.webp",
+      "exact": true,
+      "shapes": 27
+    },
+    {
+      "year": 1450,
+      "dynasty": "ming",
+      "snap": "s_ming_c2",
+      "caption": "1643 — 1644 · 李自成破潼关入秦与张献忠据湖广：大顺据秦豫、大西据湘鄂",
+      "file": "189_s_ming_c2.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a00",
+      "caption": "1644 — 1645 · 清军入关与南明、大顺、大西并立：清廷定都北京控制北方，弘光立于南京，李自成据陕甘、张献忠据四川",
+      "file": "190_s_qing_a00.webp",
+      "exact": true,
+      "shapes": 33
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a0",
+      "caption": "1645 — 1652 · 清军下江南与南明抗清：清军平定陕川江南，南明隆武、永历政权据两广云贵及湘南抗清",
+      "file": "191_s_qing_a0.webp",
+      "exact": true,
+      "shapes": 31
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_1652",
+      "caption": "1652 — 1661 · 清据闽粤与李定国西南反攻：清军平定广东，李定国出滇黔克桂林、衡阳重振南明抗清",
+      "file": "192_s_qing_1652.webp",
+      "exact": true,
+      "shapes": 31
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a0b",
+      "caption": "1661 — 1662 · 郑成功收复台湾与南明永历终局：明郑设承天府奉永历正朔，李定国于滇西抗清",
+      "file": "193_s_qing_a0b.webp",
+      "exact": true,
+      "shapes": 31
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a1",
+      "caption": "1662 — 1673 · 永历蒙难与康熙亲政：南明大陆抗清终结，台湾明郑奉永历正朔，三藩起兵前夕",
+      "file": "194_s_qing_a1.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a",
+      "caption": "1673 — 1681 · 三藩之乱与明郑抗清：吴三桂起兵建立吴周据西南，耿精忠、尚之信及郑经响应",
+      "file": "195_s_qing_a.webp",
+      "exact": true,
+      "shapes": 31
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_a2",
+      "caption": "1681 — 1683 · 平定三藩：西南全境入清，施琅攻台前夕",
+      "file": "196_s_qing_a2.webp",
+      "exact": true,
+      "shapes": 30
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_b1",
+      "caption": "1683 — 1691 · 施琅收台湾与尼布楚条约：置台湾府，划定中俄东段边界",
+      "file": "197_s_qing_b1.webp",
+      "exact": true,
+      "shapes": 29
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_b",
+      "caption": "1691 — 1720 · 多伦会盟定漠北：喀尔喀蒙古正式内附纳入清朝版图",
+      "file": "198_s_qing_b.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_c",
+      "caption": "1720 — 1755 · 驱准入藏与平定青海：设驻藏大臣、西宁办事大臣，《恰克图条约》",
+      "file": "199_s_qing_c.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_1755",
+      "caption": "1755 — 1759 · 平定准噶尔：清军定伊犁收天山北路，大小和卓据南疆回部",
+      "file": "200_s_qing_1755.webp",
+      "exact": true,
+      "shapes": 28
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_d",
+      "caption": "1759 — 1796 · 乾隆极盛疆域：平定准噶尔与回部，设伊犁将军统辖天山南北",
+      "file": "201_s_qing_d.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_e",
+      "caption": "1796 — 1853 · 嘉道时期：白莲教起义、鸦片战争与金田起义爆发",
+      "file": "202_s_qing_e.webp",
+      "exact": true,
+      "shapes": 24
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_e2",
+      "caption": "1853 — 1858 · 太平天国定都天京与西征鼎盛：据武昌、九江、安庆至天京沿江重镇",
+      "file": "203_s_qing_e2.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_e3",
+      "caption": "1858 — 1860 · 《瑷珲条约》失黑龙江以北；太平天国退守安庆至天京皖江防线",
+      "file": "204_s_qing_e3.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_e4",
+      "caption": "1860 — 1864 · 《北京条约》失乌苏里江以东；太平天国失安庆、东取苏浙与天京合围",
+      "file": "205_s_qing_e4.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_f0",
+      "caption": "1864 — 1876 · 同治新疆变乱：阿古柏据南疆及吐鲁番、乌鲁木齐，1871 沙俄强占伊犁，清军退守哈密、巴里坤",
+      "file": "206_s_qing_f0.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_1876",
+      "caption": "1876 — 1881 · 左宗棠西征收复新疆：1876 克乌鲁木齐，1877—1878 收复南疆，伊犁仍为沙俄所占",
+      "file": "207_s_qing_1876.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_f",
+      "caption": "1881 — 1895 · 曾纪泽改订条约收复伊犁与新疆建省：1881 签约收回伊犁九城，1884 新疆建省",
+      "file": "208_s_qing_f.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_g0",
+      "caption": "1895 — 1898 · 甲午战败与马关条约：割让台湾、澎湖予日本，列强瓜分狂潮前夕",
+      "file": "209_s_qing_g0.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 1800,
+      "dynasty": "qing",
+      "snap": "s_qing_g",
+      "caption": "1898 — 1912 · 戊戌瓜分狂潮与晚清危局：德租胶州湾、俄租旅大、英租威海卫与九龙新界",
+      "file": "210_s_qing_g.webp",
+      "exact": true,
+      "shapes": 24
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_a0",
+      "caption": "1912 — 1915 · 民初共和与北京临时政府：清帝退位南北议和，中华民国建立",
+      "file": "211_s_roc_a0.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_w1",
+      "caption": "1916 — 1919 · 袁世凯病逝与北洋军阀割据：皖系段祺瑞掌北京中枢，直系、奉系兴起，孙中山于广州护法南北对峙",
+      "file": "212_s_roc_w1.webp",
+      "exact": true,
+      "shapes": 25
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_w2",
+      "caption": "1920 — 1923 · 直皖与第一次直奉战争：曹锟、吴佩孚直系独霸北京与长江，张作霖退守关外，孙中山重建广州大元帅府",
+      "file": "213_s_roc_w2.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_w3",
+      "caption": "1924 — 1925 · 北伐前夕六大派系：奉系张作霖入关、孙传芳五省联军、直系吴佩孚、冯玉祥国民军与两广国民政府对峙",
+      "file": "214_s_roc_w3.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_w3b",
+      "caption": "1926 · 北伐出师：国民革命军连克长沙、武昌、南昌、福州，孙传芳退保苏浙皖，吴佩孚困守河南，冯玉祥五原誓师入陕",
+      "file": "215_s_roc_w3b.webp",
+      "exact": true,
+      "shapes": 26
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_w4",
+      "caption": "1927 · 国民革命军北伐：克上海、定都南京，冯玉祥与阎锡山响应，与奉系张作霖安国军隔河对峙",
+      "file": "216_s_roc_w4.webp",
+      "exact": true,
+      "shapes": 21
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_a",
+      "caption": "1928 — 1930 · 东北易帜与北伐完成：张学良通电易帜，南京国民政府完成形式统一",
+      "file": "217_s_roc_a.webp",
+      "exact": true,
+      "shapes": 19
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_b0",
+      "caption": "1931 · 九一八事变：日军关东军突袭沈阳北大营，侵占辽宁、吉林两省",
+      "file": "218_s_roc_b0.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc",
+      "caption": "1932 — 1937 · 伪满洲国建立与全面抗战爆发：日本扶植溥仪在长春建伪“满洲国”，东北四省沦陷",
+      "file": "219_s_roc.webp",
+      "exact": true,
+      "shapes": 20
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_1938",
+      "caption": "1938 — 1944 · 抗战战略相持阶段：国民政府迁都重庆苦撑正面战场，陕甘宁边区与敌后战场并立",
+      "file": "220_s_roc_1938.webp",
+      "exact": true,
+      "shapes": 22
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_c",
+      "caption": "1945 · 抗战胜利台湾光复：中国收回台湾、澎湖与东北四省，“秋海棠”版图重光",
+      "file": "221_s_roc_c.webp",
+      "exact": true,
+      "shapes": 18
+    },
+    {
+      "year": 1936,
+      "dynasty": "roc",
+      "snap": "s_roc_d",
+      "caption": "1946 — 1949 · 承认外蒙古独立与解放战争：外蒙古正式脱离中国，版图由“秋海棠”变为“雄鸡”",
+      "file": "222_s_roc_d.webp",
+      "exact": true,
+      "shapes": 18
+    },
+    {
+      "year": 2026,
+      "dynasty": "prc",
+      "snap": "s_prc",
+      "caption": "2026 · prc 疆域快照 s_prc",
+      "file": "223_s_prc.webp",
+      "exact": false,
+      "shapes": 0
+    }
+  ]
+}
