@@ -138,7 +138,16 @@ def main():
     # v2.7.5：地图不能被面板挤成缩略图
     check("舆图页提供全屏看图模式", "⛶ 全屏看图" in kt and "var fullscreen" in kt)
     check("事件面板默认收起，不抢地图高度", "showEvents by remember { mutableStateOf(false) }" in kt)
-    check("图片区以 weight(1f) 拿走剩余空间", "imageBox(Modifier.weight(1f)" in kt)
+    check("全屏模式图片吃满剩余空间", "imageBox(Modifier.weight(1f)" in kt)
+    # 同版本界面修订：整页一条滚动轴，不再有嵌套的小滚动框
+    check("常规模式整页垂直滚动", ".verticalScroll(rememberScrollState())" in kt_code)
+    check("图片按 720:960 原始比例固定高度", "aspectRatio(0.75f)" in kt_code)
+    check("事件/搜索列表不再被 heightIn 截成小框", "heightIn(max" not in kt_code)
+    check("事件列表完整展开可一路滑到底", "curEvents.take(60)" in kt_code)
+    check("列表末尾提供收起入口", "收起 ▲" in kt)
+    # 用户要求版本号不要修改
+    check("versionName 仍为 2.7.5", 'versionName = "2.7.5"' in g)
+    check("versionCode 仍为 25", "versionCode = 25" in g)
 
     # 综合解题台全学科
     gs = KD / "GeneralSolver.kt"

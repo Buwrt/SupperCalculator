@@ -28,14 +28,16 @@ import org.json.JSONObject
 import kotlin.math.roundToInt
 
 /**
- * 江山时序 · 离线舆图页（v2.7.5）。
+ * 江山时序 · 离线舆图页（v2.7.5 界面修订，版本号不变）。
  *
- * v2.7.4 补了时间搜索和「本时期发生了什么」，但状态条、搜索框、标题、
- * 事件面板、时间轴一起挤压 weight(1f) 的图片区，900×1200 的竖版烤图被 Fit 成
- * 中间一张缩略图 —— 用户反馈「地图看不到」。这版让地图重新拿回屏幕：
- *  - 「全屏看图」模式：只留图片 + 极简控制条，图片吃满整屏
- *  - 常规模式：事件面板默认收起、状态条文案压缩、标题单行、搜索结果限高
- *  - 仍保留双指缩放，且缩放时自动隐藏面板给图片让位
+ * 上一版把「本时期发生了什么」和搜索结果各自塞进 heightIn(130/140dp) + verticalScroll
+ * 的小框里，用户反馈「滑动只有这一部分」：手指只能在那个小框里滚，一次只看到两三条，
+ * 事件文字还被从中间截断。这版改为**整页一条滚动轴**：
+ *  - 常规模式整页 verticalScroll，图片按 720:960 原始比例固定高度（fillMaxWidth + aspectRatio），
+ *    不再被 weight(1f) 与面板互相挤压
+ *  - 搜索结果与事件列表都不再自带滚动框，完整展开在整页里，能一路滑到底
+ *  - 事件面板默认收起，展开后末尾给「收起 ▲」方便回到地图
+ *  - 全屏看图模式保持独立，只留图片与极简控制条，吃满整屏
  *
  * 仍然零 WebView、零 JS 引擎、零 INTERNET 权限，全部数据取自 APK 内置 assets。
  * 上游：https://github.com/DeanChensj/jiangshan-map （GPL-3.0），署名见 ATTRIBUTION.md。
@@ -142,153 +144,164 @@ fun AtlasMapScreen() {
             }
         }
     } else {
-    // ==================== 常规模式 ====================
-    Column(Modifier.fillMaxSize().background(PageBg)) {
-        // 状态条：单行，不折行占高度
-        Row(
-            Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
+        // ==================== 常规模式：整页一条滚动轴 ====================
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(PageBg)
+                .verticalScroll(rememberScrollState())
         ) {
-            ScienceText("● 离线舆图", color = Brand, fontSize = 13.sp)
-            Spacer(Modifier.width(8.dp))
-            ScienceText("${frames.size} 幅 · 零网络", color = InkSoft, fontSize = 11.sp, maxLines = 1,
-                modifier = Modifier.weight(1f))
-            ScienceText("⛶ 全屏看图", color = Brand, fontSize = 12.sp,
-                modifier = Modifier.clickable { fullscreen = true; zoom = 1f })
-        }
+            // 状态条：单行，不折行占高度
+            Row(
+                Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScienceText("● 离线舆图", color = Brand, fontSize = 13.sp)
+                Spacer(Modifier.width(8.dp))
+                ScienceText("${frames.size} 幅 · 零网络", color = InkSoft, fontSize = 11.sp, maxLines = 1,
+                    modifier = Modifier.weight(1f))
+                ScienceText("⛶ 全屏看图", color = Brand, fontSize = 12.sp,
+                    modifier = Modifier.clickable { fullscreen = true; zoom = 1f })
+            }
 
-        // 时间 / 朝代 / 事件搜索
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            label = { ScienceText("搜时间或事件：1840 / 前221 / 安史之乱 / 唐", fontSize = 12.sp) },
-            singleLine = true,
-            textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = Brand, unfocusedBorderColor = Hairline
-            ),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)
-        )
+            // 时间 / 朝代 / 事件搜索
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { ScienceText("搜时间或事件：1840 / 前221 / 安史之乱 / 唐", fontSize = 12.sp) },
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(fontSize = 14.sp),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Brand, unfocusedBorderColor = Hairline
+                ),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)
+            )
 
-        if (query.isNotBlank()) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 140.dp)
-                    .padding(horizontal = 12.dp)
-                    .background(CardBg, RoundedCornerShape(12.dp))
-                    .verticalScroll(rememberScrollState())
-                    .padding(10.dp)
+            // 搜索结果：整页内完整展开，不再自己开一个小滚动框
+            if (query.isNotBlank()) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .background(CardBg, RoundedCornerShape(12.dp))
+                        .padding(10.dp)
+                ) {
+                    ScienceText(
+                        "匹配 ${frameHits.size} 幅疆域 · ${eventHits.size} 条史事（点一下跳转）",
+                        color = Brand, fontSize = 12.sp
+                    )
+                    frameHits.forEach { f ->
+                        ScienceText(
+                            "〔图 ${f.index + 1}〕${yearLabel(f.yearStart)}—${yearLabel(f.yearEnd)} · ${f.caption}",
+                            color = Ink, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                .clickable { jumpTo(f.index) }
+                        )
+                    }
+                    eventHits.forEach { e ->
+                        ScienceText(
+                            "〔${yearLabel(e.year)}〕${e.title} · ${e.site}",
+                            color = InkSoft, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
+                        )
+                    }
+                    if (frameHits.isEmpty() && eventHits.isEmpty()) {
+                        ScienceText("没有匹配，试试年份（如 755）、朝代（如 北宋）或事件名", color = InkSoft, fontSize = 12.sp)
+                    }
+                    ScienceText("✕ 关闭结果，回到地图", color = Brand, fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp).clickable { query = "" })
+                }
+            }
+
+            // 当前帧标题（单行）
+            Row(
+                Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 ScienceText(
-                    "匹配 ${frameHits.size} 幅疆域 · ${eventHits.size} 条史事（点一下跳转）",
-                    color = Brand, fontSize = 12.sp
+                    if (cur == null) "未找到内置地图"
+                    else "${yearLabel(cur.yearStart)}—${yearLabel(cur.yearEnd)} · ${cur.caption}",
+                    color = Ink, fontSize = 12.sp, maxLines = 1,
+                    modifier = Modifier.weight(1f)
                 )
-                frameHits.forEach { f ->
-                    ScienceText(
-                        "〔图 ${f.index + 1}〕${yearLabel(f.yearStart)}—${yearLabel(f.yearEnd)} · ${f.caption}",
-                        color = Ink, fontSize = 12.sp, maxLines = 2,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                            .clickable { jumpTo(f.index) }
-                    )
-                }
-                eventHits.forEach { e ->
-                    ScienceText(
-                        "〔${yearLabel(e.year)}〕${e.title} · ${e.site}",
-                        color = InkSoft, fontSize = 12.sp, maxLines = 2,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                            .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
-                    )
-                }
-                if (frameHits.isEmpty() && eventHits.isEmpty()) {
-                    ScienceText("没有匹配，试试年份（如 755）、朝代（如 北宋）或事件名", color = InkSoft, fontSize = 12.sp)
-                }
+                ScienceText("${index + 1}/${frames.size}", color = InkSoft, fontSize = 11.sp)
             }
-        }
 
-        // 当前帧标题（单行，不再撑两行）
-        Row(
-            Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 5.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ScienceText(
-                if (cur == null) "未找到内置地图"
-                else "${yearLabel(cur.yearStart)}—${yearLabel(cur.yearEnd)} · ${cur.caption}",
-                color = Ink, fontSize = 12.sp, maxLines = 1,
-                modifier = Modifier.weight(1f)
-            )
-            ScienceText("${index + 1}/${frames.size}", color = InkSoft, fontSize = 11.sp)
-        }
+            // 地图主体：按烤图原始比例 720:960 固定高度，完整铺满宽度
+            imageBox(Modifier.fillMaxWidth().aspectRatio(0.75f))
 
-        // 地图主体：拿走所有剩余空间
-        imageBox(Modifier.weight(1f).fillMaxWidth())
-
-        // 本时期发生了什么（默认收起，不抢地图高度）
-        Row(
-            Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ScienceText(
-                "本时期发生了什么（${curEvents.size} 条）${if (showEvents) " ▾" else " ▸"}",
-                color = Brand, fontSize = 12.sp,
-                modifier = Modifier.clickable { showEvents = !showEvents }
-            )
-            Spacer(Modifier.width(8.dp))
-            ScienceText("同期编年 / 定点史事 / 教材时间线", color = InkSoft, fontSize = 11.sp, maxLines = 1)
-        }
-        if (showEvents) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 130.dp)
-                    .background(CardBg)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp, vertical = 4.dp)
+            // 本时期发生了什么（默认收起；展开后完整列出，随整页滚动）
+            Row(
+                Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                if (curEvents.isEmpty()) {
-                    ScienceText("这一区间暂无收录史事，可在上方搜索其他年份", color = InkSoft, fontSize = 12.sp)
-                } else {
-                    curEvents.take(60).forEach { e ->
-                        Column(
-                            Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
-                        ) {
-                            ScienceText("${yearLabel(e.year)} · ${e.title}",
-                                color = Ink, fontSize = 12.sp, maxLines = 2)
-                            ScienceText(
-                                "${e.kind}${if (e.site.isEmpty()) "" else " · ${e.site}"} · ${e.detail.take(70)}",
-                                color = InkSoft, fontSize = 11.sp, maxLines = 2
-                            )
+                ScienceText(
+                    "本时期发生了什么（${curEvents.size} 条）${if (showEvents) " ▾" else " ▸"}",
+                    color = Brand, fontSize = 12.sp,
+                    modifier = Modifier.clickable { showEvents = !showEvents }
+                )
+                Spacer(Modifier.width(8.dp))
+                ScienceText("同期编年 / 定点史事 / 教材时间线", color = InkSoft, fontSize = 11.sp, maxLines = 1)
+            }
+            if (showEvents) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 4.dp)
+                ) {
+                    if (curEvents.isEmpty()) {
+                        ScienceText("这一区间暂无收录史事，可在上方搜索其他年份", color = InkSoft, fontSize = 12.sp)
+                    } else {
+                        curEvents.take(60).forEach { e ->
+                            Column(
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                    .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
+                            ) {
+                                ScienceText("${yearLabel(e.year)} · ${e.title}",
+                                    color = Ink, fontSize = 12.sp)
+                                ScienceText(
+                                    "${e.kind}${if (e.site.isEmpty()) "" else " · ${e.site}"} · ${e.detail.take(70)}",
+                                    color = InkSoft, fontSize = 11.sp
+                                )
+                            }
+                        }
+                        if (curEvents.size > 60) {
+                            ScienceText("以上为前 60 条，共 ${curEvents.size} 条；可搜年份看其他条目",
+                                color = InkSoft, fontSize = 11.sp)
                         }
                     }
+                    ScienceText("收起 ▲ 回到地图", color = Brand, fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 8.dp).clickable { showEvents = false })
                 }
             }
-        }
 
-        if (last > 0) {
-            Slider(
-                value = index.toFloat(),
-                onValueChange = { index = it.roundToInt().coerceIn(0, last) },
-                valueRange = 0f..last.toFloat(),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
-            )
+            if (last > 0) {
+                Slider(
+                    value = index.toFloat(),
+                    onValueChange = { index = it.roundToInt().coerceIn(0, last) },
+                    valueRange = 0f..last.toFloat(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp)
+                )
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScienceText("◀ 上一幅", color = Brand, fontSize = 12.sp,
+                    modifier = Modifier.clickable { if (index > 0) index-- })
+                ScienceText(
+                    if (zoom > 1.01f) "双指缩放 ${zoom}x · 点此复原" else "双指可放大 · 点⛶看大图",
+                    color = InkSoft, fontSize = 11.sp,
+                    modifier = Modifier.clickable { zoom = 1f }
+                )
+                ScienceText("下一幅 ▶", color = Brand, fontSize = 12.sp,
+                    modifier = Modifier.clickable { if (index < last) index++ })
+            }
+            Spacer(Modifier.height(10.dp))
         }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ScienceText("◀ 上一幅", color = Brand, fontSize = 12.sp,
-                modifier = Modifier.clickable { if (index > 0) index-- })
-            ScienceText(
-                if (zoom > 1.01f) "双指缩放 ${zoom}x · 点此复原" else "双指可放大 · 点⛶看大图",
-                color = InkSoft, fontSize = 11.sp,
-                modifier = Modifier.clickable { zoom = 1f }
-            )
-            ScienceText("下一幅 ▶", color = Brand, fontSize = 12.sp,
-                modifier = Modifier.clickable { if (index < last) index++ })
-        }
-    }
     }
 }
