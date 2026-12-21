@@ -145,6 +145,19 @@ def main():
     check("事件/搜索列表不再被 heightIn 截成小框", "heightIn(max" not in kt_code)
     check("事件列表完整展开可一路滑到底", "curEvents.take(60)" in kt_code)
     check("列表末尾提供收起入口", "收起 ▲" in kt)
+    # 同版本再修订：有图片也要有文字介绍，且能滑得到
+    check("图片手势只在双指时消费（单指让位整页滚动）",
+          "awaitEachGesture" in kt_code and
+          'event.changes.count { it.pressed } >= 2' in kt_code and
+          "detectTransformGestures" not in kt_code)
+    check("文字介绍位于图片上方（首屏可见）",
+          kt_code.find("本时期发生了什么") < kt_code.find("imageBox(Modifier.fillMaxWidth().aspectRatio"))
+    check("文字介绍默认展示前 3 条", "curEvents.take(3)" in kt_code)
+    check("提供展开全部入口", "展开全部" in kt)
+    s = kt_code.find('if (cur == null) "未找到内置地图"')
+    e = kt_code.find('ScienceText("${index + 1}/${frames.size}"', s)
+    title_seg = kt_code[s:e] if s >= 0 and e > s else ""
+    check("当前帧标题不再截成一行", bool(title_seg) and "maxLines = 1" not in title_seg)
     # 用户要求版本号不要修改
     check("versionName 仍为 2.7.5", 'versionName = "2.7.5"' in g)
     check("versionCode 仍为 25", "versionCode = 25" in g)

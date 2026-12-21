@@ -4,7 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -86,11 +86,26 @@ fun AtlasMapScreen() {
         query = ""
     }
 
-    // 图片区：唯一的渲染路径，永远是一张 APK 内置位图
+    // 图片区：唯一的渲染路径，永远是一张 APK 内置位图。
+    // 关键：只在「双指」时消费手势。旧的 detectTransformGestures 会把单指滑动也
+    // consume 掉，而图片占了首屏绝大部分面积，父级 verticalScroll 收不到单指拖动，
+    // 于是图片下面的「本时期发生了什么」永远滑不到 —— 用户看到「有图片没有文字介绍」。
+    // 单指一律不消费，交给整页滚动；双指才做缩放并消费，避免缩放时页面跟着滚。
     val imageBox: @Composable (Modifier) -> Unit = { mod ->
         Box(
             mod.background(CardBg).pointerInput(Unit) {
-                detectTransformGestures { _, _, z, _ -> zoom = (zoom * z).coerceIn(1f, 6f) }
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            val z = event.calculateZoom()
+                            if (z != 1f) zoom = (zoom * z).coerceIn(1f, 6f)
+                            event.changes.forEach { if (it.positionChanged()) it.consume() }
+                        }
+                        // 单指：不消费，让父级 verticalScroll 接管
+                    } while (event.changes.any { it.pressed })
+                }
             },
             contentAlignment = Alignment.Center
         ) {
@@ -215,7 +230,7 @@ fun AtlasMapScreen() {
                 }
             }
 
-            // 当前帧标题（单行）
+            // 当前帧标题 / 朝代文字介绍：完整显示，不再被 maxLines=1 截成半句
             Row(
                 Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -223,16 +238,14 @@ fun AtlasMapScreen() {
                 ScienceText(
                     if (cur == null) "未找到内置地图"
                     else "${yearLabel(cur.yearStart)}—${yearLabel(cur.yearEnd)} · ${cur.caption}",
-                    color = Ink, fontSize = 12.sp, maxLines = 1,
+                    color = Ink, fontSize = 12.sp,
                     modifier = Modifier.weight(1f)
                 )
                 ScienceText("${index + 1}/${frames.size}", color = InkSoft, fontSize = 11.sp)
             }
 
-            // 地图主体：按烤图原始比例 720:960 固定高度，完整铺满宽度
-            imageBox(Modifier.fillMaxWidth().aspectRatio(0.75f))
-
-            // 本时期发生了什么（默认收起；展开后完整列出，随整页滚动）
+            // 本时期发生了什么（文字介绍）：放到图片**上方**，默认就展示前 3 条，
+            // 不用先滑过整张大图才看到；展开后完整列表也在图片上方，随整页滚动。
             Row(
                 Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -245,38 +258,43 @@ fun AtlasMapScreen() {
                 Spacer(Modifier.width(8.dp))
                 ScienceText("同期编年 / 定点史事 / 教材时间线", color = InkSoft, fontSize = 11.sp, maxLines = 1)
             }
-            if (showEvents) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(CardBg)
-                        .padding(horizontal = 14.dp, vertical = 4.dp)
-                ) {
-                    if (curEvents.isEmpty()) {
-                        ScienceText("这一区间暂无收录史事，可在上方搜索其他年份", color = InkSoft, fontSize = 12.sp)
-                    } else {
-                        curEvents.take(60).forEach { e ->
-                            Column(
-                                Modifier.fillMaxWidth().padding(vertical = 4.dp)
-                                    .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
-                            ) {
-                                ScienceText("${yearLabel(e.year)} · ${e.title}",
-                                    color = Ink, fontSize = 12.sp)
-                                ScienceText(
-                                    "${e.kind}${if (e.site.isEmpty()) "" else " · ${e.site}"} · ${e.detail.take(70)}",
-                                    color = InkSoft, fontSize = 11.sp
-                                )
-                            }
-                        }
-                        if (curEvents.size > 60) {
-                            ScienceText("以上为前 60 条，共 ${curEvents.size} 条；可搜年份看其他条目",
-                                color = InkSoft, fontSize = 11.sp)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(CardBg)
+                    .padding(horizontal = 14.dp, vertical = 4.dp)
+            ) {
+                if (curEvents.isEmpty()) {
+                    ScienceText("这一区间暂无收录史事，可在上方搜索其他年份", color = InkSoft, fontSize = 12.sp)
+                } else {
+                    (if (showEvents) curEvents.take(60) else curEvents.take(3)).forEach { e ->
+                        Column(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
+                        ) {
+                            ScienceText("${yearLabel(e.year)} · ${e.title}",
+                                color = Ink, fontSize = 12.sp)
+                            ScienceText(
+                                "${e.kind}${if (e.site.isEmpty()) "" else " · ${e.site}"} · ${e.detail.take(70)}",
+                                color = InkSoft, fontSize = 11.sp
+                            )
                         }
                     }
-                    ScienceText("收起 ▲ 回到地图", color = Brand, fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 8.dp).clickable { showEvents = false })
+                    if (showEvents && curEvents.size > 60) {
+                        ScienceText("以上为前 60 条，共 ${curEvents.size} 条；可搜年份看其他条目",
+                            color = InkSoft, fontSize = 11.sp)
+                    }
+                    ScienceText(
+                        if (showEvents) "收起 ▲ 回到地图" else "展开全部 ${curEvents.size} 条 ▾  ·  下滑看完整大图",
+                        color = Brand, fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                            .clickable { showEvents = !showEvents }
+                    )
                 }
             }
+
+            // 地图主体：按烤图原始比例 720:960 固定高度，完整铺满宽度
+            imageBox(Modifier.fillMaxWidth().aspectRatio(0.75f))
 
             if (last > 0) {
                 Slider(
