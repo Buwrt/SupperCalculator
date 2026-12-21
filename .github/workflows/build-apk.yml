@@ -106,7 +106,7 @@ jobs:
       - name: Upload APK as Actions artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SupperCalculator-v2.7.4-apk
+          name: SupperCalculator-v2.7.5-apk
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
 
@@ -139,9 +139,14 @@ jobs:
           name: "超级计算器 ${{ github.ref_name }} · 通用求解"
           files: ${{ steps.apk.outputs.path }}
           body: |
-            ## 超级计算器 v2.7.4 · 全学科解题台 + 可查时间的离线舆图
+            ## 超级计算器 v2.7.5 · 全学科解题台 + 全屏可查时间的离线舆图
 
             完全离线、零权限的 Android 原生科学计算器。
+
+            **v2.7.5（地图看得见）**：v2.7.4 的状态条、搜索框、标题、事件面板、时间轴一起挤压
+            `weight(1f)` 的图片区，900×1200 竖版烤图被 `Fit` 成中间一张缩略图。本版新增「⛶ 全屏看图」
+            （只留图片与极简控制条，图片吃满整屏）、事件面板默认收起、状态条与标题压成单行、
+            搜索结果限高 140dp，让地图重新拿回屏幕；双指缩放保留。
 
             **v2.7.4（全学科 + 可查时间）**：① 综合解题台接入 `HumanitiesSolver`，用 4072 条教材考点、73 条时间线、33 条知识点、30 道题库与解析、46 张概念卡与 224 幅舆图帧作答，历史 / 政治 / 历史地理的简答、选择、年份与疆域题都能贴进去求解，数理化路由一条不动。② 舆图补上「这个时期发生了什么」：1427 条编年大事/定点史事 + 73 条教材时间线按年份区间列出；③ 舆图可搜时间：输入 `1840` / `前221` / `北宋` / `安史之乱` 直接定位到对应疆域图，224 帧均带从 caption 解析出的真实起止年份。
 

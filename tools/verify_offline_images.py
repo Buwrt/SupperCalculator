@@ -135,6 +135,10 @@ def main():
     check("舆图页列出本时期史事",
           "本时期发生了什么" in kt and "AtlasEvents.forFrame(" in kt)
     check("舆图页可由史事反查帧", "AtlasFrames.frameForYear(" in kt)
+    # v2.7.5：地图不能被面板挤成缩略图
+    check("舆图页提供全屏看图模式", "⛶ 全屏看图" in kt and "var fullscreen" in kt)
+    check("事件面板默认收起，不抢地图高度", "showEvents by remember { mutableStateOf(false) }" in kt)
+    check("图片区以 weight(1f) 拿走剩余空间", "imageBox(Modifier.weight(1f)" in kt)
 
     # 综合解题台全学科
     gs = KD / "GeneralSolver.kt"
