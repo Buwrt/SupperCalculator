@@ -161,12 +161,21 @@ def main():
     # ---- 5. 上游信息层：在位纪年 / 史源 / Ghost 差分 / 点地溯源·点人溯事 ----
     lore_kt = (KD / "AtlasLore.kt").read_text(encoding="utf-8") if (KD / "AtlasLore.kt").exists() else ""
     def raw_of(name):
-        m = re.search(r'private const val %s = "([^"]*)"' % name, lore_kt)
-        return m.group(1).replace("\\n", "\n") if m else ""
-    r_rows = [x for x in raw_of("REIGNS_RAW").split("\n") if x.strip()]
-    p_rows = [x for x in raw_of("PHASES_RAW").split("\n") if x.strip()]
-    l_rows = [x for x in raw_of("LORE_RAW").split("\n") if x.strip()]
-    s_rows = [x for x in raw_of("SOURCES_RAW").split("\n") if x.strip()]
+        # 字符串字面量按 UTF-8 上限分块存放，与 AtlasEvents.kt 的 RAW_CHUNKS 同思路
+        m = re.search(r'private val %s_CHUNKS = listOf\((.*?)\n    \)' % name, lore_kt, re.S)
+        if not m:
+            return ""
+        return "\n".join(x.replace("\\n", "\n") for x in re.findall(r'"([^"]*)"', m.group(1)))
+
+    # 任何单个字面量都不得逼近 JVM CONSTANT_Utf8 的 65535 字节上限
+    lits = [x for x in re.findall(r'"([^"]*)"', lore_kt) if len(x) > 100]
+    check("信息层字面量不超 JVM UTF8 常量上限",
+          bool(lits) and max(len(x.encode("utf-8")) for x in lits) < 60000,
+          f"最大 {max((len(x.encode('utf-8')) for x in lits), default=0)} 字节")
+    r_rows = [x for x in raw_of("REIGNS").split("\n") if x.strip()]
+    p_rows = [x for x in raw_of("PHASES").split("\n") if x.strip()]
+    l_rows = [x for x in raw_of("LORE").split("\n") if x.strip()]
+    s_rows = [x for x in raw_of("SOURCES").split("\n") if x.strip()]
     check("存在 AtlasLore.kt 上游信息层", bool(lore_kt))
     check("生成脚本 gen_atlas_lore.py 齐备", (ROOT / "tools/gen_atlas_lore.py").is_file())
     check("在位纪年 351 条", len(r_rows) == 351, f"{len(r_rows)} 条")

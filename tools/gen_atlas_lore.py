@@ -113,8 +113,28 @@ def main():
     # ---- 4) 史源卷次（供在位条展示「据某史书」）----
     sources = [clean(c[4], 90) for c in rows if c[2] == "专题·史源卷次"]
 
-    def esc(rows_):
-        return "\\n".join(rows_)
+    # JVM CONSTANT_Utf8 上限 65535 字节：中文按 3 字节算，单个字符串字面量必须分块。
+    # 与 AtlasEvents.kt 的 RAW_CHUNKS 同思路，运行时 joinToString 拼回来不受限。
+    def chunks_of(rows_, max_bytes=50000):
+        out, cur, size = [], [], 0
+        for r in rows_:
+            b = len(r.encode("utf-8")) + 1  # 换行在 class 里占 1 字节
+            if cur and size + b > max_bytes:
+                out.append("\\n".join(cur))
+                cur, size = [], 0
+            cur.append(r)
+            size += b
+        if cur:
+            out.append("\\n".join(cur))
+        return out
+
+    def decl(name, rows_):
+        cs = chunks_of(rows_)
+        body = ",\n".join('        "%s"' % c for c in cs)
+        return "    private val %s_CHUNKS = listOf(\n%s\n    )" % (name, body)
+
+    def dump_chunks(name, rows_):
+        return len(chunks_of(rows_))
 
     kt = '''package com.code.suppercalculator
 
@@ -142,30 +162,30 @@ object AtlasLore {
     data class Lore(val kind: String, val title: String, val body: String,
                     val tip: String, val keys: String, val year: Int)
 
-    private const val REIGNS_RAW = "%s"
-    private const val PHASES_RAW = "%s"
-    private const val LORE_RAW = "%s"
-    private const val SOURCES_RAW = "%s"
+    // 分块常量池：每个字面量 UTF-8 远小于 65535 字节，运行时拼接不受 JVM 常量限制。
+%s
 
     val reigns: List<Reign> by lazy {
-        REIGNS_RAW.split("\\n").mapNotNull { line ->
+        REIGNS_CHUNKS.joinToString("\\n").split("\\n").mapNotNull { line ->
             val c = line.split("\\t")
             if (c.size < 5) null else Reign(c[0].toIntOrNull() ?: 0, c[1], c[2], c[3], c[4])
         }
     }
     val phases: List<Phase> by lazy {
-        PHASES_RAW.split("\\n").mapNotNull { line ->
+        PHASES_CHUNKS.joinToString("\\n").split("\\n").mapNotNull { line ->
             val c = line.split("\\t")
             if (c.size < 4) null else Phase(c[0], c[1], c[2], c[3])
         }
     }
     val all: List<Lore> by lazy {
-        LORE_RAW.split("\\n").mapNotNull { line ->
+        LORE_CHUNKS.joinToString("\\n").split("\\n").mapNotNull { line ->
             val c = line.split("\\t")
             if (c.size < 6) null else Lore(c[0], c[1], c[2], c[3], c[4], c[5].toIntOrNull() ?: 0)
         }
     }
-    val sources: List<String> by lazy { SOURCES_RAW.split("\\n").filter { it.isNotEmpty() } }
+    val sources: List<String> by lazy {
+        SOURCES_CHUNKS.joinToString("\\n").split("\\n").filter { it.isNotEmpty() }
+    }
 
     /** 与帧序号严格同序（生成时按 index.json items 对齐） */
     fun phaseFor(frameIndex: Int): Phase? = phases.getOrNull(frameIndex)
@@ -205,7 +225,10 @@ object AtlasLore {
     }
 }
 ''' % (len(reigns), len(sources), len(phases), len(lores),
-       esc(reigns), esc(phases), esc(lores), esc(sources))
+       "\n\n".join([
+           decl("REIGNS", reigns), decl("PHASES", phases),
+           decl("LORE", lores), decl("SOURCES", sources)
+       ]))
 
     OUT.write_text(kt, encoding="utf-8")
     print(f"  ✓ 生成 {OUT.relative_to(ROOT)}：{len(kt)} 字符")
