@@ -39,6 +39,12 @@ import kotlin.math.roundToInt
  *  - 事件面板默认收起，展开后末尾给「收起 ▲」方便回到地图
  *  - 全屏看图模式保持独立，只留图片与极简控制条，吃满整屏
  *
+ * 上游信息层接入（AtlasLore，数据全部来自 APK 内已内置的江山时序专题）：
+ *  - 在位与纪年：351 条正统纪年 + 59 条正史卷次史源，按当前帧年份给「在位君主 / 年号」
+ *  - 较上一阶段：223 条 Ghost Boundary 差分阶段说明，按 snap 与 224 幅帧精确对齐
+ *  - 点地溯源 / 点人溯事 / 政权小传 / 名关 / 交通走廊 / 史源卷次：701 条可检索词条，
+ *    输入即出卡、点开看详文，也可按分类 chips 浏览，点「看当年疆域」跳帧
+ *
  * 仍然零 WebView、零 JS 引擎、零 INTERNET 权限，全部数据取自 APK 内置 assets。
  * 上游：https://github.com/DeanChensj/jiangshan-map （GPL-3.0），署名见 ATTRIBUTION.md。
  */
@@ -64,6 +70,8 @@ fun AtlasMapScreen() {
     var query by remember { mutableStateOf("") }
     var showEvents by remember { mutableStateOf(false) }
     var fullscreen by remember { mutableStateOf(false) }
+    var openLore by remember { mutableStateOf<AtlasLore.Lore?>(null) }
+    var loreKind by remember { mutableStateOf("") }
     val last = (frames.size - 1).coerceAtLeast(0)
 
     LaunchedEffect(index) {
@@ -79,11 +87,20 @@ fun AtlasMapScreen() {
     val cur = frames.getOrNull(index)
     val frameHits = remember(query) { if (query.isBlank()) emptyList() else AtlasFrames.search(query, 12) }
     val eventHits = remember(query) { if (query.isBlank()) emptyList() else AtlasEvents.search(query, 12) }
+    val loreHits = remember(query) { if (query.isBlank()) emptyList() else AtlasLore.search(query, 10) }
     val curEvents = remember(index) { if (cur == null) emptyList() else AtlasEvents.forFrame(cur) }
+    // 上游信息层：按当前帧年份取正统纪年、按帧序号取 Ghost Boundary 差分阶段
+    val reign = remember(index) { if (cur == null) null else AtlasLore.reignFor(cur.yearStart) }
+    val phase = remember(index) { AtlasLore.phaseFor(index) }
+    val kindItems = remember(loreKind) {
+        if (loreKind.isEmpty()) emptyList() else AtlasLore.byKind(loreKind).take(8)
+    }
 
     fun jumpTo(i: Int) {
         index = i.coerceIn(0, last)
         query = ""
+        loreKind = ""
+        openLore = null
     }
 
     // 图片区：唯一的渲染路径，永远是一张 APK 内置位图。
@@ -203,7 +220,7 @@ fun AtlasMapScreen() {
                         .padding(10.dp)
                 ) {
                     ScienceText(
-                        "匹配 ${frameHits.size} 幅疆域 · ${eventHits.size} 条史事（点一下跳转）",
+                        "匹配 ${frameHits.size} 幅疆域 · ${eventHits.size} 条史事 · ${loreHits.size} 条词条（点一下跳转）",
                         color = Brand, fontSize = 12.sp
                     )
                     frameHits.forEach { f ->
@@ -222,11 +239,20 @@ fun AtlasMapScreen() {
                                 .clickable { AtlasFrames.frameForYear(e.year)?.let { jumpTo(it.index) } }
                         )
                     }
-                    if (frameHits.isEmpty() && eventHits.isEmpty()) {
-                        ScienceText("没有匹配，试试年份（如 755）、朝代（如 北宋）或事件名", color = InkSoft, fontSize = 12.sp)
+                    loreHits.forEach { l ->
+                        ScienceText(
+                            "〔${l.kind}〕${l.title}",
+                            color = Brand, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                                .clickable { openLore = l }
+                        )
+                    }
+                    if (frameHits.isEmpty() && eventHits.isEmpty() && loreHits.isEmpty()) {
+                        ScienceText("没有匹配，试试年份（如 755）、朝代（如 北宋）、地名或人名", color = InkSoft, fontSize = 12.sp)
                     }
                     ScienceText("✕ 关闭结果，回到地图", color = Brand, fontSize = 12.sp,
-                        modifier = Modifier.padding(top = 6.dp).clickable { query = "" })
+                        modifier = Modifier.padding(top = 6.dp)
+                            .clickable { query = ""; openLore = null; loreKind = "" })
                 }
             }
 
@@ -242,6 +268,97 @@ fun AtlasMapScreen() {
                     modifier = Modifier.weight(1f)
                 )
                 ScienceText("${index + 1}/${frames.size}", color = InkSoft, fontSize = 11.sp)
+            }
+
+            // ===== 上游信息层①：在位与纪年（Reigning Monarchs / regnal era）=====
+            if (reign != null) {
+                Column(
+                    Modifier.fillMaxWidth().background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 5.dp)
+                ) {
+                    ScienceText(
+                        "在位与纪年（最近的正统纪年）· ${yearLabel(reign.year)} · ${reign.monarch} · ${reign.era}",
+                        color = Brand, fontSize = 12.sp
+                    )
+                    ScienceText(reign.body, color = Ink, fontSize = 11.sp)
+                    if (cur != null && cur.yearStart > 1912) {
+                        ScienceText("上游正统纪年止于 1912 年，近代以后不列在位君主；本条为最近邻纪年。",
+                            color = InkSoft, fontSize = 11.sp)
+                    }
+                    val src = AtlasLore.sourceHint(2)
+                    if (src.isNotEmpty()) {
+                        ScienceText("史源卷次（按上游正史/编年登记）：$src 等 ${AtlasLore.sources.size} 种",
+                            color = InkSoft, fontSize = 11.sp)
+                    }
+                }
+            }
+
+            // ===== 上游信息层②：较上一阶段的疆域损益（Ghost Boundary Diff）=====
+            if (phase != null && phase.body.isNotEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 5.dp)
+                ) {
+                    ScienceText(
+                        "较上一阶段 · ${AtlasLore.dynastyLabel(cur?.dynasty ?: "")} · ${phase.title}",
+                        color = Brand, fontSize = 12.sp
+                    )
+                    ScienceText(phase.body, color = Ink, fontSize = 11.sp)
+                }
+            }
+
+            // ===== 上游信息层③：点地溯源 / 点人溯事等 701 条词条 =====
+            val kinds = listOf("点地溯源", "点人溯事", "政权小传", "名关形胜", "交通走廊", "史源卷次")
+            ScienceText("按专题速查（不打字也能翻）：", color = InkSoft, fontSize = 11.sp,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 3.dp))
+            for (r in 0..1) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp)) {
+                    for (k in kinds.subList(r * 3, r * 3 + 3)) {
+                        ScienceText(
+                            if (loreKind == k) "● $k" else k,
+                            color = if (loreKind == k) Brand else Ink, fontSize = 11.sp,
+                            modifier = Modifier.weight(1f).padding(4.dp)
+                                .clickable { loreKind = if (loreKind == k) "" else k; openLore = null }
+                        )
+                    }
+                }
+            }
+            if (kindItems.isNotEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 5.dp)
+                ) {
+                    ScienceText("$loreKind · ${AtlasLore.byKind(loreKind).size} 条（显示前 ${kindItems.size} 条，点开看详文）",
+                        color = Brand, fontSize = 12.sp)
+                    kindItems.forEach { l ->
+                        ScienceText("· ${l.title}", color = Ink, fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)
+                                .clickable { openLore = l })
+                    }
+                    ScienceText("收起 ▲", color = Brand, fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 4.dp).clickable { loreKind = "" })
+                }
+            }
+            // 词条详情：正文 + 易错/史源 + 跳到代表年份的疆域帧
+            val open = openLore
+            if (open != null) {
+                Column(
+                    Modifier.fillMaxWidth().background(CardBg)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    ScienceText("〔${open.kind}〕${open.title}", color = Brand, fontSize = 13.sp)
+                    ScienceText(open.body, color = Ink, fontSize = 12.sp)
+                    if (open.tip.isNotEmpty()) {
+                        ScienceText(open.tip, color = InkSoft, fontSize = 11.sp)
+                    }
+                    if (open.year != 0) {
+                        ScienceText("▶ 看 ${yearLabel(open.year)} 年疆域", color = Brand, fontSize = 12.sp,
+                            modifier = Modifier.padding(top = 6.dp)
+                                .clickable { AtlasFrames.frameForYear(open.year)?.let { jumpTo(it.index) } })
+                    }
+                    ScienceText("✕ 收起详情", color = Brand, fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 4.dp).clickable { openLore = null })
+                }
             }
 
             // 本时期发生了什么（文字介绍）：放到图片**上方**，默认就展示前 3 条，

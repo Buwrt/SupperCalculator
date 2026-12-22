@@ -158,6 +158,37 @@ def main():
     e = kt_code.find('ScienceText("${index + 1}/${frames.size}"', s)
     title_seg = kt_code[s:e] if s >= 0 and e > s else ""
     check("当前帧标题不再截成一行", bool(title_seg) and "maxLines = 1" not in title_seg)
+    # ---- 5. 上游信息层：在位纪年 / 史源 / Ghost 差分 / 点地溯源·点人溯事 ----
+    lore_kt = (KD / "AtlasLore.kt").read_text(encoding="utf-8") if (KD / "AtlasLore.kt").exists() else ""
+    def raw_of(name):
+        m = re.search(r'private const val %s = "([^"]*)"' % name, lore_kt)
+        return m.group(1).replace("\\n", "\n") if m else ""
+    r_rows = [x for x in raw_of("REIGNS_RAW").split("\n") if x.strip()]
+    p_rows = [x for x in raw_of("PHASES_RAW").split("\n") if x.strip()]
+    l_rows = [x for x in raw_of("LORE_RAW").split("\n") if x.strip()]
+    s_rows = [x for x in raw_of("SOURCES_RAW").split("\n") if x.strip()]
+    check("存在 AtlasLore.kt 上游信息层", bool(lore_kt))
+    check("生成脚本 gen_atlas_lore.py 齐备", (ROOT / "tools/gen_atlas_lore.py").is_file())
+    check("在位纪年 351 条", len(r_rows) == 351, f"{len(r_rows)} 条")
+    check("正史卷次史源 59 条", len(s_rows) == 59, f"{len(s_rows)} 条")
+    check("Ghost 差分阶段与 224 帧严格同序", len(p_rows) == len(items), f"{len(p_rows)} / {len(items)}")
+    check("阶段正文含 Ghost Boundary 差分说明",
+          sum(1 for x in p_rows if "Ghost Boundary" in x) >= 220)
+    check("可检索词条 701 条", len(l_rows) == 701, f"{len(l_rows)} 条")
+    kinds = set(x.split("\t")[0] for x in l_rows)
+    check("六类词条齐备",
+          kinds == {"点地溯源", "点人溯事", "政权小传", "名关形胜", "交通走廊", "史源卷次"},
+          str(sorted(kinds)))
+    check("信息层提供 reignFor / phaseFor / search / byKind",
+          all(k in lore_kt for k in ["fun reignFor(", "fun phaseFor(", "fun search(", "fun byKind("]))
+    lore_code = re.sub(r"/\*.*?\*/", "", lore_kt, flags=re.S)
+    lore_code = re.sub(r"//[^\n]*", "", lore_code)
+    check("信息层零网络零 WebView（代码）",
+          all(k not in lore_code for k in ["http://", "https://", "WebView", "INTERNET", "fetch("]))
+    check("舆图页显示在位与纪年", "在位与纪年" in kt and "AtlasLore.reignFor(" in kt)
+    check("舆图页显示较上一阶段疆域损益", "较上一阶段" in kt and "AtlasLore.phaseFor(" in kt)
+    check("舆图页接入点地/点人溯事检索", "AtlasLore.search(" in kt and "AtlasLore.byKind(" in kt)
+    check("词条详情可跳到代表年份疆域", "看 ${yearLabel(open.year)} 年疆域" in kt)
     # 用户要求版本号不要修改
     check("versionName 仍为 2.7.5", 'versionName = "2.7.5"' in g)
     check("versionCode 仍为 25", "versionCode = 25" in g)
