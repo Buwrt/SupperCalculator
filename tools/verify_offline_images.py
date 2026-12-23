@@ -74,20 +74,23 @@ def main():
     check("年份按时间有序", years == sorted(years), str(years[:3]))
     check("每幅都有 caption/说明", all(it.get("caption") for it in items))
 
-    # ---- 3. 应用层：零 WebView 残留 ----
+    # ---- 3. 应用层：图片版仍是纯 Compose 位图，WebView 只存在于独立交互屏 ----
     kt = SCREEN.read_text(encoding="utf-8") if SCREEN.exists() else ""
     kt_code = re.sub(r"/\*.*?\*/", "", kt, flags=re.S)
     kt_code = re.sub(r"//[^\n]*", "", kt_code)
-    for bad in ["WebView", "WebViewAssetLoader", "loadUrl(", "shouldInterceptRequest",
-                "setBlockNetworkLoads", "file:///android_asset"]:
-        check(f"舆图页无 {bad} 残留（代码）", bad not in kt_code)
-    check("舆图页使用 BitmapFactory 解码本地图片",
+    for bad in ["loadUrl(", "shouldInterceptRequest", "setBlockNetworkLoads",
+                "file:///android_asset", "WebViewAssetLoader"]:
+        check(f"图片版无 {bad} 残留（代码）", bad not in kt_code)
+    check("图片版使用 BitmapFactory 解码本地图片",
           "BitmapFactory.decodeStream" in kt_code)
-    check("舆图页从 assets/atlas_img 读取", "atlas_img/" in kt_code)
-    check("舆图页提供时间轴切朝", "Slider(" in kt_code and "jumpToYear" not in kt_code)
+    check("图片版从 assets/atlas_img 读取", "atlas_img/" in kt_code)
+    check("图片版提供时间轴切朝", "Slider(" in kt_code and "jumpToYear" not in kt_code)
+    check("图片版提供交互版入口并可返回",
+          "⇄ 交互版" in kt and "AtlasWebViewScreen(onBack" in kt_code)
 
     g = GRADLE.read_text(encoding="utf-8") if GRADLE.exists() else ""
-    check("build.gradle.kts 已移除 androidx.webkit", "androidx.webkit" not in g)
+    check("build.gradle.kts 声明 androidx.webkit 供交互版使用",
+          "androidx.webkit:webkit:1.12.1" in g)
 
     # ---- 4. v2.7.4：能搜时间、能看「这个时期发生了什么」 ----
     KD = ROOT / "app/src/main/kotlin/com/code/suppercalculator"
@@ -201,6 +204,35 @@ def main():
     # 用户要求版本号不要修改
     check("versionName 仍为 2.7.5", 'versionName = "2.7.5"' in g)
     check("versionCode 仍为 25", "versionCode = 25" in g)
+
+    # ---- 6. 议题 #2 方案二：恢复原有交互（WebView 标准源 + 布局补丁） ----
+    ATLAS = ROOT / "app/src/main/assets/atlas"
+    web_kt = (KD / "AtlasWebViewScreen.kt").read_text(encoding="utf-8") if (KD / "AtlasWebViewScreen.kt").exists() else ""
+    css = (ATLAS / "css/style.css").read_text(encoding="utf-8") if (ATLAS / "css/style.css").exists() else ""
+    fix_js = (ATLAS / "js/atlas_layout_fix.js").read_text(encoding="utf-8") if (ATLAS / "js/atlas_layout_fix.js").exists() else ""
+    html = (ATLAS / "index.html").read_text(encoding="utf-8") if (ATLAS / "index.html").exists() else ""
+    web_files = sorted(p for p in ATLAS.rglob("*") if p.is_file()) if ATLAS.is_dir() else []
+    check("存在 AtlasWebViewScreen.kt 交互屏", bool(web_kt))
+    check("交互版使用 WebViewAssetLoader 标准虚拟源",
+          "WebViewAssetLoader.Builder()" in web_kt and "AssetsPathHandler(ctx)" in web_kt)
+    check("交互版严格白名单只放行 appassets 虚拟域名",
+          'uri.host == ATLAS_HOST' in web_kt and "ByteArrayInputStream(ByteArray(0))" in web_kt)
+    check("交互版不注册 JS 接口 / 下载监听",
+          "addJavascriptInterface" not in web_kt and "setDownloadListener" not in web_kt)
+    check("交互版有布局自检（容器与 svg 高度回显）",
+          "|shell='+rh" in web_kt and "|svg='+vh" in web_kt and "__ATLAS_LAYOUT_FIX__" in web_kt)
+    check("CSS 已移除动态视口单位（议题 #2 根因）", "100dvh" not in css)
+    check("CSS 用 100vh + --atlas-vh 像素兜底",
+          "height: 100vh" in css and "height: var(--atlas-vh, 100vh)" in css)
+    check("存在 js/atlas_layout_fix.js 自愈脚本", bool(fix_js))
+    check("补丁脚本多次自愈且解除等待态",
+          "setProperty('--atlas-vh'" in fix_js and "is-awaiting-snapshot" in fix_js
+          and fix_js.count("setTimeout(apply") >= 3)
+    check("index.html 在 app.js 之前引入补丁脚本",
+          html.find("js/atlas_layout_fix.js") >= 0
+          and html.find("js/atlas_layout_fix.js") < html.find('id="atlas-app-script"'))
+    check("离线网页包 >= 193 文件", len(web_files) >= 193, f"{len(web_files)} 文件")
+    check("网页包门禁 verify_offline_atlas.py 齐备", (ROOT / "tools/verify_offline_atlas.py").is_file())
 
     # 综合解题台全学科
     gs = KD / "GeneralSolver.kt"

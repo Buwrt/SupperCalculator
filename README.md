@@ -3,6 +3,35 @@
 > 本包是在 **v2.6.6** 基础上做的「A + B」融合，前 5 个 Tab 与人文页样式**一字未改**。
 
 
+## 按议题 #2 恢复「原有交互」（方案二）
+
+仓库议题 #1 给出诊断证据（页面完整加载、DOM 已建出，但视觉布局塌了），
+#2 给出根因：旧 WebView 内核把动态视口单位算成 0px，且它写在 `100vh` 之后覆盖回退值，
+令 `#atlas-shell` 高度塌陷、grid 中间行与 `<svg>` 全为 0 —— 所以「白屏」不是数据没加载。
+
+**两个办法都有用，且定位互补**：
+
+| 办法 | 作用 | 现状 |
+| --- | --- | --- |
+| 方案一 · 原生图片 + 全屏看图 | 绕开 WebView 容器，保证一定能看到图 | 已稳定，仍是默认页与兜底 |
+| 方案二 · WebView 补丁 | 修好容器，恢复网页版原有交互 | 本版落地 |
+
+方案二具体做法：恢复 `assets/atlas` 的 194 文件离线网页包；`css/style.css` 固定
+`100vh` 并引入 `--atlas-vh`，新增 `js/atlas_layout_fix.js` 在 DOMContentLoaded / load /
+resize 与 3 个延时点用 `window.innerHeight` 写真实像素高度、解除 `is-awaiting-snapshot`；
+容器沿用 `WebViewAssetLoader` 标准虚拟源（`AtlasWebViewScreen.kt`），避免 file:// 怪癖。
+页顶自检会回显「容器 Npx · 补丁 N · 拦截 N 次」，白屏若复发能一眼定位。
+
+图片版状态条下方新增 **「⇄ 交互版（点城池 · 拖时间轴 · 朝代差分）」** 入口，
+进去后右上角「✕ 图片版」可随时退回。图片版、全屏看图、信息层与 224 幅 WebP 全部不动。
+
+离线三层不变：Manifest 零 `INTERNET` 权限（系统层）+ `shouldInterceptRequest` 严格放行
+`appassets.androidplatform.net`（应用层）+ 全部资源映射 APK 内置 assets（资源层）；
+`tools/verify_offline_atlas.py` 28 项门禁逐文件复检零外链、零 fetch、清单哈希。
+CI 门禁扩到 82 项，新增交互版布局补丁与容器约束断言。
+
+---
+
 ## v2.7.5 让地图重新看得见
 
 v2.7.4 补齐了时间搜索与同期史事，但状态条、搜索框、当前帧标题、事件面板、时间轴、
@@ -65,7 +94,7 @@ v2.7.4 补齐了时间搜索与同期史事，但状态条、搜索框、当前�
 这些能力的**文字内容**仍在人文库 4072 条里按教材逐章可查。
 
 零 WebView、零 JS 引擎、零 `INTERNET` 权限、224 幅 WebP 一字未改；
-CI 门禁扩到 70 项，新增 6 个 JVM 单测（`AtlasLoreTest`）。
+CI 门禁扩到 82 项，新增 6 个 JVM 单测（`AtlasLoreTest`）。
 
 ---
 

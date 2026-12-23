@@ -72,7 +72,15 @@ fun AtlasMapScreen() {
     var fullscreen by remember { mutableStateOf(false) }
     var openLore by remember { mutableStateOf<AtlasLore.Lore?>(null) }
     var loreKind by remember { mutableStateOf("") }
+    var interactive by remember { mutableStateOf(false) }
     val last = (frames.size - 1).coerceAtLeast(0)
+
+    // 议题 #2 方案二：保留原生图片版（稳定兜底），另给一个「交互版」入口，
+    // 恢复上游网页版的点城池 / 拖时间轴 / Ghost Boundary 等原有交互。
+    if (interactive) {
+        AtlasWebViewScreen(onBack = { interactive = false })
+        return
+    }
 
     LaunchedEffect(index) {
         val file = files.getOrNull(index)
@@ -209,6 +217,17 @@ fun AtlasMapScreen() {
                 ),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 3.dp)
             )
+
+            // 议题 #2 方案二：原生图片版之外，另给「交互版」入口，恢复上游网页版交互
+            Row(
+                Modifier.fillMaxWidth().background(CardBg).padding(horizontal = 14.dp, vertical = 5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ScienceText("⇄ 交互版（点城池 · 拖时间轴 · 朝代差分）", color = Brand, fontSize = 12.sp,
+                    modifier = Modifier.clickable { interactive = true })
+                Spacer(Modifier.width(8.dp))
+                ScienceText("与图片版同为离线内置", color = InkSoft, fontSize = 11.sp, maxLines = 1)
+            }
 
             // 搜索结果：整页内完整展开，不再自己开一个小滚动框
             if (query.isNotBlank()) {
